@@ -53,8 +53,15 @@ for (const pack of manifest.packs ?? [])
   if (!fs.existsSync(path.join(stage, pack.path)))
     throw new Error(`Compendium déclaré mais absent du paquet : ${pack.path}`);
 fs.rmSync(archive, { force: true });
-execFileSync("zip", ["-q", "-r", archive, "."], {
-  cwd: stage,
-  stdio: "inherit",
-});
+const windows = process.platform === "win32";
+execFileSync(
+  windows ? "tar.exe" : "zip",
+  windows
+    ? ["-a", "-c", "-f", archive, ...fs.readdirSync(stage)]
+    : ["-q", "-r", archive, "."],
+  {
+    cwd: stage,
+    stdio: "inherit",
+  },
+);
 console.log(path.relative(root, archive));
