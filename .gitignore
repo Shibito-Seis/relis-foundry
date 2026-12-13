@@ -3,3 +3,12 @@ build/
 scripts/*.map
 .DS_Store
 Thumbs.db
+
+# Documents de conception et de suivi privés
+RE-LIS_Bible*
+RE-LIS_Univers*
+RE_Lost_In_Space_Manuel*
+RE-LIS_Recette*
+REPRISE.md
+ETAT_PROJET.md
+relis-foundry-update-v*.zip
