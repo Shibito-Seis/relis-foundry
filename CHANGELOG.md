@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.9.3 — défilement et lecture au premier plan
+
+- Force une hauteur interne bornée et une piste verticale visible sur les listes des navigateurs de compendium, y compris sous Chromium/The Forge.
+- Remonte au premier plan la fiche ou le Journal ouvert par **Lire** après son rendu, avec l’API `bringToFront()` de Foundry 14 et un repli compatible pour les anciennes feuilles.
+- Protège par tests la barre visible, l’empilement de la fiche lue et le contrat DialogV2 0.4.1 à racine `div` sans attribut.
+- Passe le paquet à `0.9.3`, conserve le contenu en `1.4.1`, le schéma Item 7 et l’absence de migration. 10-D3 demeure en recette jusqu’à validation explicite.
+
 ## 0.9.2 — compétences et équipement initial 10-D3
 
 - Applique la règle validée des compétences libres : une compétence libre garantie, plus l’Intelligence positive et les éventuels bonus structurés d’Atout.

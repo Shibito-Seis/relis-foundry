@@ -150,12 +150,15 @@ describe("construction manuelle PF2e-like 10-D3", () => {
     expect(service).toContain("Lire");
     expect(service).toContain("render: attachBrowserListeners");
     expect(service).toContain("resizable: true");
+    expect(service).toContain("sheet.bringToFront()");
+    expect(service).toContain("sheet.bringToTop()");
     expect(style).toMatch(
       /\.relis-catalog-browser__entry\[hidden\]\s*\{\s*display:\s*none/u,
     );
     expect(style).toMatch(
-      /\.relis-catalog-browser__list[\s\S]*?overflow-y:\s*auto/u,
+      /\.relis-catalog-browser__list[\s\S]*?block-size:\s*clamp\(14rem, 50vh, 34rem\)[\s\S]*?overflow-y:\s*scroll/u,
     );
+    expect(style).toContain(".relis-catalog-browser__list::-webkit-scrollbar");
   });
 
   it("impose les sélecteurs Foundry, les plafonds de choix et le nettoyage sûr", () => {

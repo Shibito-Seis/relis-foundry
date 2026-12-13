@@ -289,6 +289,14 @@ export async function loadCatalogSelectionsFromPacks(
     .sort((left, right) => left.name.localeCompare(right.name, "fr"));
 }
 
+async function renderCatalogDocumentSheet(document: any): Promise<void> {
+  const sheet = document?.sheet;
+  if (!sheet) return;
+  await sheet.render(true);
+  if (typeof sheet.bringToFront === "function") sheet.bringToFront();
+  else if (typeof sheet.bringToTop === "function") sheet.bringToTop();
+}
+
 export async function openCatalogSelectionDocument(
   selection: CatalogSelection,
 ): Promise<void> {
@@ -301,7 +309,7 @@ export async function openCatalogSelectionDocument(
           entry.flags?.relis?.ancestryRelisId === selection.relisId,
       );
       if (journal) {
-        await journal.sheet?.render(true);
+        await renderCatalogDocumentSheet(journal);
         return;
       }
     }
@@ -309,7 +317,7 @@ export async function openCatalogSelectionDocument(
   const document = await fromUuid(selection.uuid);
   if (!document)
     throw new Error(`Source de catalogue introuvable : ${selection.name}.`);
-  await document.sheet?.render(true);
+  await renderCatalogDocumentSheet(document);
 }
 
 function normalizeCatalogSearch(value: unknown): string {

@@ -1720,9 +1720,28 @@
   display: grid;
   align-content: start;
   gap: 0.35rem;
+  block-size: clamp(14rem, 50vh, 34rem);
   min-height: 0;
-  overflow-y: auto;
-  scrollbar-gutter: stable;
+  overflow-x: hidden;
+  overflow-y: scroll;
+  scrollbar-color: #69e9f7 rgb(5 24 33 / 90%);
+  scrollbar-gutter: stable both-edges;
+  scrollbar-width: auto;
+}
+
+.relis-catalog-browser__list::-webkit-scrollbar {
+  width: 0.75rem;
+}
+
+.relis-catalog-browser__list::-webkit-scrollbar-track {
+  border: 1px solid #315d6c;
+  background: rgb(5 24 33 / 90%);
+}
+
+.relis-catalog-browser__list::-webkit-scrollbar-thumb {
+  border: 2px solid rgb(5 24 33 / 90%);
+  border-radius: 999px;
+  background: #69e9f7;
 }
 
 .relis-catalog-browser__entry {

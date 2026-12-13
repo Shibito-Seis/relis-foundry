@@ -1,6 +1,6 @@
 //#region src/config.ts
 var SYSTEM_ID = "relis";
-var PACKAGE_VERSION = "0.9.2";
+var PACKAGE_VERSION = "0.9.3";
 var RULES_VERSION = "1.0.0";
 var CONTENT_VERSION = "1.4.1";
 var ACTOR_TYPES = [
@@ -5167,20 +5167,27 @@ async function loadCatalogSelections(packId, predicate) {
 async function loadCatalogSelectionsFromPacks(packIds, predicate) {
 	return (await Promise.all(packIds.map((packId) => loadCatalogSelections(packId, predicate)))).flat().sort((left, right) => left.name.localeCompare(right.name, "fr"));
 }
+async function renderCatalogDocumentSheet(document) {
+	const sheet = document?.sheet;
+	if (!sheet) return;
+	await sheet.render(true);
+	if (typeof sheet.bringToFront === "function") sheet.bringToFront();
+	else if (typeof sheet.bringToTop === "function") sheet.bringToTop();
+}
 async function openCatalogSelectionDocument(selection) {
 	if (selection.type === "ancestry") {
 		const pack = game.packs?.get("relis.creation-ancestry-journals");
 		if (pack) {
 			const journal = (await pack.getDocuments()).find((entry) => entry.flags?.relis?.ancestryRelisId === selection.relisId);
 			if (journal) {
-				await journal.sheet?.render(true);
+				await renderCatalogDocumentSheet(journal);
 				return;
 			}
 		}
 	}
 	const document = await fromUuid(selection.uuid);
 	if (!document) throw new Error(`Source de catalogue introuvable : ${selection.name}.`);
-	await document.sheet?.render(true);
+	await renderCatalogDocumentSheet(document);
 }
 function normalizeCatalogSearch(value) {
 	return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/gu, "").toLocaleLowerCase("fr");
