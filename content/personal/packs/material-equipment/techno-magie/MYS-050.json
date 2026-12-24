@@ -32,12 +32,23 @@
         "bufferRecharge": "source compatible de Mana",
         "ceDoesNotRefillBuffer": true,
         "automationLot": "10-F"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Magie et techno-magie"],
+        "Sous-famille": ["Baguettes et focalisateurs rechargeables"],
+        "Technologie": ["technomagical"],
+        "Fonction": ["focus"],
+        "Conditionnement": ["1 outil rechargeable"],
+        "Technologie de batterie": ["technomagical"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.39,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -77,7 +88,8 @@
       "equipmentProfile": {
         "family": "manipulable",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "functionalCategory": "focus"
       },
       "condition": "intact",
       "wear": 0,
@@ -94,7 +106,7 @@
       },
       "identified": true
     },
-    "level": 2,
+    "level": 3,
     "energyProfile": {
       "kind": "internal",
       "format": "focalizer",
@@ -113,7 +125,22 @@
       "rechargeMethodId": "technomagical",
       "rechargeable": true
     },
-    "supplyProfile": {}
+    "supplyProfile": {},
+    "referencePrice": {
+      "amount": 5000,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "techno-magie"
 }

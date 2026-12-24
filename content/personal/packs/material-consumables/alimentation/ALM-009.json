@@ -21,12 +21,21 @@
         "5 ans",
         "exige 0,5 L d’eau et 10 minutes ; sinon qualité de repos dégradée",
         "033/034"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Alimentation"],
+        "Sous-famille": ["Rations et aliments conservés"],
+        "Fonction": ["alimentation"],
+        "Conditionnement": ["1 sachet"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.175,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -79,7 +88,7 @@
       },
       "identified": true
     },
-    "level": null,
+    "level": 0,
     "consumableProfile": {
       "kind": "utility",
       "effectSummary": "exige 0,5 L d’eau et 10 minutes ; sinon qualité de repos dégradée"
@@ -89,6 +98,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 10,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "alimentation"

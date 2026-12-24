@@ -35,12 +35,48 @@
         "unitaryFormulaId": "one-plus-dexterity",
         "automationLot": "10-F",
         "mayLoadOneByOne": true
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["handgun"],
+        "Sous-famille": ["Revolvers"],
+        "Technologie": ["Balistique"],
+        "Accès": ["martial"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": [".357 Magnum"],
+        "Usage": ["ranged"],
+        "Portée": ["12/36"],
+        "Cadence": ["single"],
+        "Alimentation": ["internal"],
+        "Mains": ["one"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": ["Balistique", "Localisable"],
+        "Signature": ["loud"],
+        "Calibre": ["BAL-357M"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "balistique",
+          "family": "Balistique",
+          "value": null
+        },
+        {
+          "id": "localisable",
+          "family": "Localisable",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.97,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -146,7 +182,7 @@
       "feedInterface": "cylinder",
       "internalCapacity": 6,
       "batterySlotCount": null,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": ["ballistic"],
       "acousticSignature": "loud",
       "ammunitionConsumption": {

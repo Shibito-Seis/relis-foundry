@@ -24,12 +24,26 @@
         "Empl.": "2",
         "Signature": "Énergétique détectable",
         "Prix": "1 400"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Protections localisées"],
+        "Sous-famille": ["Casques"],
+        "Accès": ["specialized"],
+        "Fonction": ["protection"],
+        "Protection": ["light"],
+        "Port": ["helmet"],
+        "Emplacement": ["helmet"],
+        "Conditionnement": ["1 pièce"],
+        "Technologie": ["Protection énergétique"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.1,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -68,9 +82,9 @@
       },
       "equipmentProfile": {
         "family": "wearable",
-        "wearForm": "mainHelmet",
+        "wearForm": "helmet",
         "slotsConfigured": true,
-        "bodySlots": ["mainHelmet"]
+        "bodySlots": ["helmet"]
       },
       "condition": "intact",
       "wear": 0,

@@ -28,12 +28,93 @@
         "Empl.": "7",
         "Prix": "12 000"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["heavyLauncher"],
+        "Sous-famille": ["Répéteurs"],
+        "Technologie": ["Laser"],
+        "Accès": ["heavy"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["ranged"],
+        "Portée": ["28/84"],
+        "Cadence": ["single", "volley", "burst", "automatic", "suppression"],
+        "Alimentation": ["energy"],
+        "Mains": ["two"],
+        "Compétence": ["heavyWeapons"],
+        "Dégâts": ["photonic"],
+        "Source": ["energy"],
+        "Traits": [
+          "Automatique",
+          "Énergétique",
+          "Lourde 3",
+          "Rafale",
+          "Salve",
+          "Suppression",
+          "Lourde"
+        ],
+        "Compatibilité": ["Batterie spéciale de 120 CE"],
+        "Signature": ["silent"],
+        "Format électrique": ["special"],
+        "Classe de puissance": ["special"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "nativeCell": {
+        "slots": 1,
+        "format": "special",
+        "interface": "cell",
+        "powerClass": "special",
+        "technology": null,
+        "cost": null,
+        "capacity": 120
+      },
+      "authorizedModes": [
+        "single",
+        "volley",
+        "burst",
+        "automatic",
+        "suppression"
+      ],
+      "firingCondition": "Une Chaleur après un tir automatique ou de suppression.",
+      "weaponTraits": [
+        {
+          "id": "automatique",
+          "family": "Automatique",
+          "value": null
+        },
+        {
+          "id": "energetique",
+          "family": "Énergétique",
+          "value": null
+        },
+        {
+          "id": "lourde",
+          "family": "Lourde",
+          "value": "3"
+        },
+        {
+          "id": "rafale",
+          "family": "Rafale",
+          "value": null
+        },
+        {
+          "id": "salve",
+          "family": "Salve",
+          "value": null
+        },
+        {
+          "id": "suppression",
+          "family": "Suppression",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 9.2,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -117,7 +198,7 @@
       "attackMode": "ranged",
       "defenseTarget": "cae",
       "handsMode": "two",
-      "skillId": "melee",
+      "skillId": "heavyWeapons",
       "attributeId": "dexterity",
       "accuracy": -1,
       "damageDice": 1,
@@ -126,7 +207,7 @@
       "damageAttribute": "none",
       "damageFormula": "1d8 Photonique / CAE",
       "damageTypes": ["photonic"],
-      "damageSources": ["ballistic"],
+      "damageSources": ["energy"],
       "penetration": null,
       "rangeKind": "increments",
       "range": "28/84",
@@ -143,7 +224,7 @@
       "feedInterface": "",
       "internalCapacity": null,
       "batterySlotCount": 1,
-      "modeIds": ["volley", "burst", "automatic", "suppression"],
+      "modeIds": ["single", "volley", "burst", "automatic", "suppression"],
       "ammunitionFamilyIds": [],
       "acousticSignature": "silent",
       "ammunitionConsumption": {
@@ -152,7 +233,11 @@
       "reloadActions": null,
       "reloadProcedure": "",
       "energyConsumption": {
-        "single": 2
+        "single": 2,
+        "volley": 6,
+        "burst": 12,
+        "automatic": 24,
+        "suppression": 20
       }
     },
     "energyProfile": {

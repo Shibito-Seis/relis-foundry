@@ -4,7 +4,7 @@
   "type": "ammunition",
   "tags": ["materiel", "techno-magie"],
   "system": {
-    "description": "<p><strong>Faille brève</strong> appartient au catalogue techno magie.</p><p>1. Flux. 6. FLX-1-05. harnais personnel.</p>",
+    "description": "<p>Faille brève · Flux · 6 charges. Fonction verrouillée · FLX-1-05.</p><p>Support requis · harnais personnel. Amorce, CE, Débit et Actions restent nécessaires.</p>",
     "traits": [],
     "requirementRefs": [],
     "effectRefs": [
@@ -30,12 +30,29 @@
         "FLX-1-05",
         "harnais personnel"
       ],
-      "formulaRef": "FLX-1-05"
+      "formulaRef": "FLX-1-05",
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Cartouches techno-magiques"],
+        "Sous-famille": ["Flux"],
+        "Fonction": ["cartouche MYS"],
+        "Conditionnement": ["6 charges"],
+        "Compatibilité": ["harnais personnel"],
+        "Technologie": ["technomagical"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "cartridge": {
+        "source": "Flux",
+        "charges": 6,
+        "formula": "FLX-1-05",
+        "compatible": "harnais personnel"
+      }
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.14,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -88,7 +105,7 @@
       },
       "identified": true
     },
-    "level": 1,
+    "level": 2,
     "ammunitionProfile": {
       "familyId": "technomagical",
       "variantId": "technomagical",
@@ -98,6 +115,21 @@
       "specialTraits": [],
       "recoverable": false,
       "loadOrder": 0
+    },
+    "referencePrice": {
+      "amount": 900,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "technomagical"

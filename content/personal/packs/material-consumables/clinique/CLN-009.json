@@ -20,12 +20,22 @@
         "1 prélèvement",
         "permet un don, un échantillon ou un prélèvement contrôlé sans contamination ordinaire",
         "037"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Soins"],
+        "Sous-famille": ["Sang, perfusion et transfusion"],
+        "Accès": ["Médical"],
+        "Fonction": ["medical"],
+        "Conditionnement": ["1 unité · 1 prélèvement"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.11,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -87,6 +97,22 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 25,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "clinique"

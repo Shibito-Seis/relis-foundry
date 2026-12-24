@@ -4,7 +4,7 @@
   "type": "equipment",
   "tags": ["materiel", "utilitaire"],
   "system": {
-    "description": "<p><strong>Trousse technique universelle</strong> appartient au catalogue utilitaire.</p><p>1. 2. 20. réparations mécaniques Terrain ; +2 Ingénierie adaptée. 021/024.</p>",
+    "description": "<p><strong>Trousse technique universelle</strong> appartient au catalogue utilitaire.</p><p>1. 2. 20. réparations mécaniques Terrain ; +2 Ingénierie adaptée. 021/024.</p><p>Permet aussi le nettoyage mécanique et l’entretien courant d’une arme. La mécanique de précision exige les outils adaptés.</p>",
     "traits": [],
     "requirementRefs": [],
     "effectRefs": [],
@@ -19,12 +19,21 @@
         "20",
         "réparations mécaniques Terrain ; +2 Ingénierie adaptée",
         "021/024"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Outillage"],
+        "Sous-famille": ["Trousses techniques et scientifiques"],
+        "Fonction": ["tool"],
+        "Conditionnement": ["1 ensemble · 20"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 2.3,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -61,7 +70,9 @@
         "labelSnapshot": "",
         "missingPolicy": "diagnose"
       },
-      "equipmentProfile": {},
+      "equipmentProfile": {
+        "functionalCategory": "tool"
+      },
       "condition": "intact",
       "wear": 0,
       "charges": {
@@ -84,7 +95,22 @@
       "maximum": null,
       "rechargeable": false
     },
-    "supplyProfile": {}
+    "supplyProfile": {},
+    "referencePrice": {
+      "amount": 150,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "utilitaire"
 }

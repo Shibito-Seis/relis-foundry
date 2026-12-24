@@ -1,0 +1,185 @@
+{
+  "relisId": "MAT-D3-230",
+  "name": "Lanceur léger de choc",
+  "type": "weapon",
+  "folder": "Équipement initial",
+  "tags": ["materiel", "creation"],
+  "system": {
+    "description": "<p>La crosse courte permet de pointer le lanceur dans une coursive encombrée. Une capsule de choc occupe son logement unique. Après le tir, le porteur doit recharger avant de tenter une autre interception.</p>",
+    "traits": [],
+    "requirementRefs": [],
+    "effectRefs": [],
+    "catalog": {
+      "kind": "weapon",
+      "sourceSection": "10-D3 · Équipement initial",
+      "creationKey": "230",
+      "columns": {
+        "Traits": "1 interne ; 186 ou 187 ; ne pas doubler les dégâts",
+        "Fiab.": "3",
+        "Struct.": "S",
+        "Empl.": "1"
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["heavyLauncher"],
+        "Sous-famille": ["Lanceurs de capsules"],
+        "Technologie": ["Projection physique"],
+        "Accès": ["heavy"],
+        "Conditionnement": ["Unité"],
+        "Compatibilité": ["Capsule de choc", "CAPSULE-D3"],
+        "Usage": ["ranged"],
+        "Portée": ["8/24"],
+        "Cadence": ["single"],
+        "Alimentation": ["internal"],
+        "Mains": ["two"],
+        "Compétence": ["heavyWeapons"],
+        "Source": ["Impact physique"],
+        "Fonction": ["ranged"],
+        "Dégâts": ["blunt"],
+        "Traits": ["Non létale"],
+        "Signature": ["loud"],
+        "Calibre": ["CAPSULE-D3"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "feed": {
+        "magazine": null,
+        "ammunition": "MAT-D3-226",
+        "capacity": 1
+      },
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "non-letale",
+          "family": "Non létale",
+          "value": null
+        }
+      ],
+      "variablePayload": true
+    },
+    "physical": {
+      "quantity": 1,
+      "unit": "count",
+      "massEach": 2.4,
+      "volumeEach": null,
+      "bulkEach": null,
+      "containerRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "container",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "locationKey": "",
+      "custodianRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Actor",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "ownershipState": "owned",
+      "accessibility": "stored",
+      "maintenanceRefs": [],
+      "equipState": "stored",
+      "bodyId": "",
+      "hands": 0,
+      "hostRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Item",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "equipmentProfile": {
+        "functionalCategory": "",
+        "family": "manipulable",
+        "slotsConfigured": true,
+        "bodySlots": [],
+        "effectSummary": "1 interne ; 186 ou 187 ; ne pas doubler les dégâts"
+      },
+      "condition": "intact",
+      "wear": 0,
+      "charges": {
+        "current": null,
+        "maximum": null,
+        "unit": "charge"
+      },
+      "expiresAt": {
+        "worldTime": null,
+        "calendarId": "",
+        "displayOverride": "",
+        "precision": "exact"
+      },
+      "identified": true
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 1350,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    },
+    "weaponProfile": {
+      "familyId": "heavyLauncher",
+      "support": "personal",
+      "access": "heavy",
+      "attackMode": "ranged",
+      "defenseTarget": "cap",
+      "handsMode": "two",
+      "skillId": "heavyWeapons",
+      "attributeId": "force",
+      "accuracy": 0,
+      "damageDice": null,
+      "damageDie": "",
+      "damageBonus": null,
+      "damageAttribute": "none",
+      "damageFormula": "Selon capsule",
+      "damageTypes": [],
+      "damageSources": ["ballistic"],
+      "penetration": null,
+      "rangeKind": "increments",
+      "range": "8/24",
+      "rangeOptimal": 8,
+      "rangeMaximum": 24,
+      "recoil": 1,
+      "feedKind": "internal",
+      "hybridPhysicalFeedKind": "",
+      "chamberingId": "CAPSULE-D3",
+      "chamberId": "CAPSULE-D3",
+      "pressureClassId": "specializedProjectile",
+      "pressureClass": "specializedProjectile",
+      "feedInterfaceId": "internalMagazine",
+      "feedInterface": "internalMagazine",
+      "internalCapacity": 1,
+      "batterySlotCount": null,
+      "modeIds": ["single"],
+      "ammunitionFamilyIds": ["projectile"],
+      "acousticSignature": "loud",
+      "ammunitionConsumption": {
+        "single": 1
+      },
+      "reloadActions": 1,
+      "reloadProcedure": "Recharger séparément chaque alimentation.",
+      "energyConsumption": {
+        "single": null
+      },
+      "technoBladeVariant": ""
+    }
+  }
+}

@@ -115,12 +115,12 @@ describe("compendiums canoniques 10-K2-P", () => {
       });
   });
 
-  it("recalcule les 111 armes et couvre arcs, carreaux et rechargement unitaire", () => {
+  it("recalcule les 134 armes et couvre arcs, carreaux et rechargement unitaire", () => {
     const entries = entriesById();
     const weapons = [...entries.values()].filter(
       ({ type }) => type === "weapon",
     );
-    expect(weapons).toHaveLength(111);
+    expect(weapons).toHaveLength(134);
     for (const weapon of weapons) {
       expect(weapon.system.weaponProfile.familyId, weapon.relisId).not.toBe("");
       expect(weapon.system.weaponProfile.skillId, weapon.relisId).not.toBe("");
@@ -163,8 +163,9 @@ describe("compendiums canoniques 10-K2-P", () => {
   it("stocke les boîtes comme quantités réelles et réserve l’interface aux chargeurs", () => {
     const entries = entriesById();
     expect(entries.get("BAL-357M").system).toMatchObject({
-      physical: { quantity: 30 },
-      referencePrice: { quantityBasis: 30 },
+      physical: { quantity: 1 },
+      catalog: { packSize: 30 },
+      referencePrice: { quantityBasis: 1, amount: 3 },
       ammunitionProfile: { feedInterfaceIds: [], feedInterfaces: [] },
     });
     for (const ammunition of [...entries.values()].filter(
@@ -191,9 +192,9 @@ describe("compendiums canoniques 10-K2-P", () => {
     }
   });
 
-  it("publie 5 100 descriptions lisibles sans tableau technique brut", () => {
+  it("publie 5 294 descriptions lisibles sans tableau technique brut", () => {
     const entries = [...entriesById().values()];
-    expect(entries).toHaveLength(5100);
+    expect(entries).toHaveLength(5294);
     for (const entry of entries) {
       expect(
         String(entry.system.description ?? "").trim(),
@@ -705,4 +706,59 @@ describe("compendiums canoniques 10-K2-P", () => {
       "Combat et protection",
     );
   });
+});
+
+import {
+  materialDiagnostics,
+  magazineCompatibility,
+  ammunitionCompatibility,
+  powerSourceCompatibility,
+} from "../src/rules/personal-material";
+import { classificationErrors } from "../src/rules/equipment-classification";
+import { stock } from "../src/rules/creation-loadout";
+import materialRules from "../content/personal/material-rules.json";
+it("recoupe les 761 modèles, 194 ajouts, 221 arbitrages et leurs interfaces", () => {
+  const entries = entriesById(),
+    item = (k) => ({ ...entries.get(stock[k].relisId), id: k });
+  expect(Object.keys(materialRules.patches)).toHaveLength(761);
+  expect(materialRules.additions).toHaveLength(194);
+  expect(materialRules.needs).toHaveLength(221);
+  for (const need of materialRules.needs) {
+    expect(["item", "right", "body", "excluded", "bundle"]).toContain(
+      need.kind,
+    );
+    for (const component of need.components)
+      expect(entries.has(component.relisId), need.label).toBe(true);
+  }
+  for (const [k, row] of Object.entries(stock)) {
+    const x = item(k),
+      s = x.system;
+    expect(s.level, k).toBe(row.level);
+    expect(s.referencePrice?.amount ?? null, k).toBe(row.price);
+    expect(s.physical.massEach, k).toBe(row.g === null ? null : row.g / 1000);
+    expect(
+      classificationErrors(s.physical.equipmentProfile ?? {}, x.type),
+      k,
+    ).toEqual([]);
+    expect(materialDiagnostics(x), k).toEqual([]);
+    if (row.type === "weapon")
+      expect(s.catalog.facets.Technologie?.length, k).toBeGreaterThan(0);
+    if (row.feed) {
+      const [m, b, n] = row.feed;
+      if (m) {
+        expect(magazineCompatibility(item(m), x), k).toEqual([]);
+        expect(
+          item(m).system.magazineProfile.capacity,
+          k,
+        ).toBeGreaterThanOrEqual(n);
+      }
+      expect(ammunitionCompatibility(item(b), m ? item(m) : x), k).toEqual([]);
+    }
+    if (row.battery) {
+      const bat = item(row.battery);
+      expect(bat.system.energyProfile.format, k).toBe(s.energyProfile.format);
+      if (x.type === "weapon")
+        expect(powerSourceCompatibility(bat, x), k).toEqual([]);
+    }
+  }
 });

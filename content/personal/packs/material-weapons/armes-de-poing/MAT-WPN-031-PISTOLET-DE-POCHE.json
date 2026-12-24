@@ -35,12 +35,53 @@
         "unitaryFormulaId": "one-plus-dexterity",
         "automationLot": "10-F",
         "mayLoadOneByOne": true
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["handgun"],
+        "Sous-famille": ["Pistolets"],
+        "Technologie": ["Balistique"],
+        "Accès": ["common"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": [".22 LR", "Montage optique compact", "Module furtif"],
+        "Usage": ["ranged"],
+        "Portée": ["8/24"],
+        "Cadence": ["single"],
+        "Alimentation": ["detachable"],
+        "Mains": ["one"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": ["Balistique", "Localisable"],
+        "Signature": ["loud"],
+        "Calibre": ["BAL-22LR"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "feed": {
+        "magazine": "MAT-CTR-CHG-001-PISTOLET-DE-POCHE",
+        "ammunition": "BAL-22LR",
+        "capacity": 4
+      },
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "balistique",
+          "family": "Balistique",
+          "value": null
+        },
+        {
+          "id": "localisable",
+          "family": "Localisable",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.44,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -80,7 +121,12 @@
       "equipmentProfile": {
         "family": "manipulable",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "providedSlots": {
+          "optic": 1,
+          "utility": 1
+        },
+        "interfaceIds": ["compactSight", "mount193"]
       },
       "condition": "intact",
       "wear": 0,
@@ -146,7 +192,7 @@
       "feedInterface": "boxMagazine",
       "internalCapacity": null,
       "batterySlotCount": null,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": ["ballistic"],
       "acousticSignature": "loud",
       "ammunitionConsumption": {

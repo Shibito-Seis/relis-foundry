@@ -33,12 +33,48 @@
         "unitaryFormulaId": "one-plus-dexterity",
         "automationLot": "10-F",
         "mayLoadOneByOne": true
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["heavyLauncher"],
+        "Sous-famille": ["Lance-grenades"],
+        "Technologie": ["Projection physique"],
+        "Accès": ["heavy"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Grenade basse vélocité 40 × 46 mm"],
+        "Usage": ["ranged"],
+        "Portée": ["14/42 ; explosion propre à la grenade"],
+        "Cadence": ["single"],
+        "Alimentation": ["internal"],
+        "Mains": ["two"],
+        "Compétence": ["heavyWeapons"],
+        "Source": ["explosive"],
+        "Traits": ["Explosif", "Lourde 1", "Lourde"],
+        "Signature": ["detonating"],
+        "Calibre": ["GL-40B"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "explosif",
+          "family": "Explosif",
+          "value": null
+        },
+        {
+          "id": "lourde",
+          "family": "Lourde",
+          "value": "1"
+        }
+      ],
+      "variablePayload": true
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 6.2,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -118,7 +154,7 @@
       "attackMode": "ranged",
       "defenseTarget": "profile",
       "handsMode": "two",
-      "skillId": "melee",
+      "skillId": "heavyWeapons",
       "attributeId": "dexterity",
       "accuracy": 0,
       "damageDice": 1,
@@ -144,7 +180,7 @@
       "feedInterface": "cylinder",
       "internalCapacity": 6,
       "batterySlotCount": null,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": ["grenade"],
       "acousticSignature": "detonating",
       "ammunitionConsumption": {

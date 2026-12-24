@@ -20,12 +20,22 @@
         "Consommation": "—",
         "Enc.": "0",
         "Prix": "500"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · protections"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Utilitaire"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.18,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -70,7 +80,11 @@
         "slot": "Utilitaire",
         "effectSummary": "Contient un consommable ; l'utiliser coûte toujours l'Action normale",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "requiredSlots": {
+          "utility": 1
+        },
+        "hostTypes": ["armor", "equipment", "weapon"]
       },
       "condition": "intact",
       "wear": 0,

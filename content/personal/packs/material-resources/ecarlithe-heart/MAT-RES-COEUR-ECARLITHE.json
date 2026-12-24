@@ -13,12 +13,24 @@
       "sourceSection": "93–99",
       "colorState": "colorless",
       "installable": true,
-      "attunementState": "unattuned"
+      "attunementState": "unattuned",
+      "facets": {
+        "Catégorie": ["Ressources"],
+        "Famille": ["Valeurs et cristaux"],
+        "Sous-famille": ["ecarlithe-heart"],
+        "Technologie": ["pranaCrystal"],
+        "Fonction": ["ecarlithe-heart"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["crystalSocket"],
+        "Technologie de batterie": ["pranaCrystal"]
+      },
+      "saleAtCreation": false,
+      "levelState": "independent"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.085,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -109,6 +121,22 @@
       "subjectName": "",
       "completedAt": "",
       "history": []
+    },
+    "level": null,
+    "referencePrice": {
+      "amount": 15000,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "ecarlithe-heart"

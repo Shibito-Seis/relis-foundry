@@ -17,7 +17,22 @@
         "unités/charges",
         "ARM axiaux/siège",
         "sécurité maximale"
-      ]
+      ],
+      "measure": {
+        "uniteTemoin": "charge",
+        "gTemoin": 80000,
+        "crTemoin": 20000,
+        "calcul": "Quantité physique du manifeste × témoin / 100 si quantité pour 1 DS. Ne pas additionner US et contenu."
+      },
+      "facets": {
+        "Catégorie": ["Ressources"],
+        "Famille": ["Stocks"],
+        "Sous-famille": ["Catalogue des munitions"],
+        "Fonction": ["stock"],
+        "Conditionnement": ["unités/charges"]
+      },
+      "saleAtCreation": false,
+      "levelState": "independent"
     },
     "physical": {
       "quantity": 1,
@@ -86,7 +101,8 @@
       "currencyId": "",
       "currencyLabel": "",
       "denomination": 1
-    }
+    },
+    "level": null
   },
   "folder": "ressource-stock"
 }

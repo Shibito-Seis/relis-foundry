@@ -25,12 +25,26 @@
         "Signature": "Très détectable",
         "Enc.": "8",
         "Prix": "2 500"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Batteries"],
+        "Famille": ["Réserves électriques"],
+        "Sous-famille": ["Batteries"],
+        "Technologie": ["electric"],
+        "Fonction": ["power"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["cell"],
+        "Technologie de batterie": ["electric"],
+        "Format électrique": ["industrial"],
+        "Classe de puissance": ["industrial"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 2.9,
       "volumeEach": null,
       "bulkEach": 8,
       "containerRef": {

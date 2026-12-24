@@ -27,12 +27,39 @@
         "Empl.": "14",
         "Enc.": "16",
         "Prix": "55 000"
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Châssis et exo-armures"],
+        "Sous-famille": ["Exo"],
+        "Accès": ["specialized"],
+        "Fonction": ["protection"],
+        "Protection": ["exo"],
+        "Port": ["armor"],
+        "Emplacement": ["armor"],
+        "Conditionnement": ["1 pièce"],
+        "Alimentation": ["cell"],
+        "Compatibilité": ["Bloc industriel"],
+        "Technologie": ["Hexatech"],
+        "Format électrique": ["industrial"],
+        "Classe de puissance": ["industrial"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "cell": "MAT-RES-BAT-005-BLOC-INDUSTRIEL",
+      "nativeCell": {
+        "slots": 1,
+        "format": "industrial",
+        "interface": "cell",
+        "powerClass": "industrial",
+        "technology": null,
+        "capacity": 96
       }
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 39,
       "volumeEach": null,
       "bulkEach": 16,
       "containerRef": {
@@ -71,9 +98,14 @@
       },
       "equipmentProfile": {
         "family": "wearable",
-        "wearForm": "mainArmor",
+        "wearForm": "armor",
         "slotsConfigured": true,
-        "bodySlots": ["mainArmor"]
+        "bodySlots": ["armor"],
+        "interfaceIds": ["cell", "exoReinforced"],
+        "providedSlots": {
+          "power": 1,
+          "plates": 2
+        }
       },
       "condition": "intact",
       "wear": 0,
@@ -120,7 +152,12 @@
       "kind": "",
       "current": null,
       "maximum": null,
-      "rechargeable": false
+      "rechargeable": false,
+      "format": "industrial",
+      "formatId": "industrial",
+      "powerClass": "industrial",
+      "powerClassId": "industrial",
+      "interfaceId": "cell"
     },
     "supplyProfile": {}
   },

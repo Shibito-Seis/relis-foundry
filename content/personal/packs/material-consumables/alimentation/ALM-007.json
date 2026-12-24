@@ -21,12 +21,21 @@
         "18 mois",
         "sans produit animal ; compatible avec la majorité des profils terriens",
         "033"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Alimentation"],
+        "Sous-famille": ["Rations et aliments conservés"],
+        "Fonction": ["alimentation"],
+        "Conditionnement": ["1 paquet"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.94,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -79,7 +88,7 @@
       },
       "identified": true
     },
-    "level": 1,
+    "level": 0,
     "consumableProfile": {
       "kind": "utility",
       "effectSummary": "sans produit animal ; compatible avec la majorité des profils terriens"
@@ -89,6 +98,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 14,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "alimentation"

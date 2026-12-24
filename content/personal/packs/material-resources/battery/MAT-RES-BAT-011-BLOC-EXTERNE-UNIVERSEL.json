@@ -25,12 +25,26 @@
         "Signature": "Détectable",
         "Enc.": "5",
         "Prix": "1 500"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Batteries"],
+        "Famille": ["Réserves électriques"],
+        "Sous-famille": ["Batteries"],
+        "Technologie": ["hybrid"],
+        "Fonction": ["power"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["cell"],
+        "Technologie de batterie": ["hybrid"],
+        "Format électrique": ["heavy"],
+        "Classe de puissance": ["standard"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.85,
       "volumeEach": null,
       "bulkEach": 5,
       "containerRef": {

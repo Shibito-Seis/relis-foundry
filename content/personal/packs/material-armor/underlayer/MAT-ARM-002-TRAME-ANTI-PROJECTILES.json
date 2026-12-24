@@ -24,12 +24,26 @@
         "Empl.": "1",
         "Équip.": "3 Actions",
         "Prix": "350"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Sous-couches"],
+        "Sous-famille": ["Trame anti-projectiles"],
+        "Accès": ["common"],
+        "Fonction": ["protection"],
+        "Protection": ["underlayer"],
+        "Port": ["underlayer"],
+        "Emplacement": ["underlayer"],
+        "Conditionnement": ["1 pièce"],
+        "Technologie": ["Protection balistique"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.45,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {

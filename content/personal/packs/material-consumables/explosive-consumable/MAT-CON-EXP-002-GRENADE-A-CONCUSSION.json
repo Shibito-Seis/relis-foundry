@@ -20,12 +20,21 @@
         "Déf.": "CAP",
         "Effet principal": "2d6 Contondant Non létal ; étourdissement selon résultat",
         "Prix": "180"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Explosifs"],
+        "Sous-famille": ["grenade"],
+        "Fonction": ["consommable spécialisé"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.29,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -98,7 +107,8 @@
       "kind": "grenade",
       "actionCost": 1,
       "area": "Explosion 2",
-      "effectSummary": "2d6 Contondant Non létal ; étourdissement selon résultat"
+      "effectSummary": "2d6 Contondant Non létal ; étourdissement selon résultat",
+      "activation": "1+1 Actions"
     },
     "energyProfile": {
       "kind": "",

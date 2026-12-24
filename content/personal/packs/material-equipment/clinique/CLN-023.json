@@ -20,12 +20,22 @@
         "3 ans",
         "multiplicateur ×0,01 ; pose et retrait par procédure médicale",
         "037"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Matériel médical"],
+        "Sous-famille": ["Contraception et aide à la conception"],
+        "Accès": ["Médical"],
+        "Fonction": ["medical"],
+        "Conditionnement": ["1 unité · 3 ans"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.016,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -62,7 +72,9 @@
         "labelSnapshot": "",
         "missingPolicy": "diagnose"
       },
-      "equipmentProfile": {},
+      "equipmentProfile": {
+        "functionalCategory": "medical"
+      },
       "condition": "intact",
       "wear": 0,
       "charges": {
@@ -84,7 +96,23 @@
       "maximum": null,
       "rechargeable": false
     },
-    "supplyProfile": {}
+    "supplyProfile": {},
+    "level": 2,
+    "referencePrice": {
+      "amount": 800,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "clinique"
 }

@@ -19,12 +19,21 @@
         "30 jours",
         "identité, rôle, autorisations et journal d’accès",
         "ne donne aucun droit non accordé"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Informatique et liaisons"],
+        "Sous-famille": ["Communication, sécurité et données"],
+        "Fonction": ["document"],
+        "Conditionnement": ["1 ensemble · unité du catalogue"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.022,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -61,7 +70,9 @@
         "labelSnapshot": "",
         "missingPolicy": "diagnose"
       },
-      "equipmentProfile": {},
+      "equipmentProfile": {
+        "functionalCategory": "document"
+      },
       "condition": "intact",
       "wear": 0,
       "charges": {
@@ -84,7 +95,22 @@
       "maximum": null,
       "rechargeable": false
     },
-    "supplyProfile": {}
+    "supplyProfile": {},
+    "referencePrice": {
+      "amount": 50,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "utilitaire"
 }

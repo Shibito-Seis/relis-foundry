@@ -10,7 +10,20 @@
     "effectRefs": [],
     "catalog": {
       "kind": "physical-currency",
-      "sourceSection": "10-E4-P / 10-J1"
+      "sourceSection": "10-E4-P / 10-J1",
+      "measure": {
+        "gParSupport": 5,
+        "crFacial": 1
+      },
+      "facets": {
+        "Catégorie": ["Ressources"],
+        "Famille": ["Valeurs et cristaux"],
+        "Sous-famille": ["-E4-P / 10-J1"],
+        "Fonction": ["monnaie"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": false,
+      "levelState": "independent"
     },
     "physical": {
       "quantity": 1,
@@ -79,7 +92,8 @@
       "currencyId": "credit",
       "currencyLabel": "Crédit",
       "denomination": 1
-    }
+    },
+    "level": null
   },
   "folder": "physical-currency"
 }

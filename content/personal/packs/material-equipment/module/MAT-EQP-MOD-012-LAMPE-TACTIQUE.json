@@ -20,12 +20,22 @@
         "Installation": "1 Action",
         "Enc.": "0",
         "Prix": "100"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · armes"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Utilitaire"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.08,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -70,7 +80,11 @@
         "slot": "Utilitaire",
         "effectSummary": "Éclairage directionnel ; peut révéler le porteur",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "requiredSlots": {
+          "utility": 1
+        },
+        "hostTypes": ["weapon"]
       },
       "condition": "intact",
       "wear": 0,

@@ -113,6 +113,8 @@ describe("construction manuelle PF2e-like 10-D3", () => {
     globalThis.game = { user: { isGM: true } };
     globalThis.fromUuid = vi.fn().mockResolvedValue({
       documentName: "Item",
+      type: "ancestry",
+      system: { meta: { relisId: "CRE-ANC-012-ELFE" }, catalog: {} },
       toObject: () => ({
         name: "Elfe",
         type: "ancestry",

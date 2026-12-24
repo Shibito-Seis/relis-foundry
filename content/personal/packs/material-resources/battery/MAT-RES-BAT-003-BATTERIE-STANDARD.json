@@ -25,12 +25,26 @@
         "Signature": "Détectable",
         "Enc.": "1",
         "Prix": "300"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Batteries"],
+        "Famille": ["Réserves électriques"],
+        "Sous-famille": ["Batteries"],
+        "Technologie": ["electric"],
+        "Fonction": ["power"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["cell"],
+        "Technologie de batterie": ["electric"],
+        "Format électrique": ["standard"],
+        "Classe de puissance": ["standard"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.35,
       "volumeEach": null,
       "bulkEach": 1,
       "containerRef": {

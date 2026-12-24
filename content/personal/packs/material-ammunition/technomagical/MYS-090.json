@@ -4,7 +4,7 @@
   "type": "ammunition",
   "tags": ["materiel", "techno-magie"],
   "system": {
-    "description": "<p><strong>Courbe de projectile</strong> appartient au catalogue techno magie.</p><p>0. Flux. 8. FLX-0-07. défense portée ou CIB légère.</p>",
+    "description": "<p>Courbe de projectile · Flux · 8 charges. Fonction verrouillée · FLX-0-07.</p><p>Support requis · défense portée ou CIB légère. Amorce, CE, Débit et Actions restent nécessaires.</p>",
     "traits": [],
     "requirementRefs": [],
     "effectRefs": [
@@ -30,12 +30,29 @@
         "FLX-0-07",
         "défense portée ou CIB légère"
       ],
-      "formulaRef": "FLX-0-07"
+      "formulaRef": "FLX-0-07",
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Cartouches techno-magiques"],
+        "Sous-famille": ["Flux"],
+        "Fonction": ["cartouche MYS"],
+        "Conditionnement": ["8 charges"],
+        "Compatibilité": ["défense portée ou CIB légère"],
+        "Technologie": ["technomagical"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "cartridge": {
+        "source": "Flux",
+        "charges": 8,
+        "formula": "FLX-0-07",
+        "compatible": "défense portée ou CIB légère"
+      }
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.16,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -88,7 +105,7 @@
       },
       "identified": true
     },
-    "level": 0,
+    "level": 1,
     "ammunitionProfile": {
       "familyId": "technomagical",
       "variantId": "technomagical",
@@ -98,6 +115,21 @@
       "specialTraits": [],
       "recoverable": false,
       "loadOrder": 0
+    },
+    "referencePrice": {
+      "amount": 375,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "technomagical"

@@ -18,12 +18,22 @@
         "1",
         "Balance thermique −1 vers 0 contre chaleur",
         "exige eau suffisante"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Matériel professionnel"],
+        "Sous-famille": ["Vêtements, hygiène et portage"],
+        "Fonction": ["underclothing"],
+        "Conditionnement": ["1 ensemble · unité du catalogue"],
+        "Port": ["clothing"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.64,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -60,7 +70,13 @@
         "labelSnapshot": "",
         "missingPolicy": "diagnose"
       },
-      "equipmentProfile": {},
+      "equipmentProfile": {
+        "functionalCategory": "underclothing",
+        "wearForm": "clothing",
+        "family": "wearable",
+        "slotsConfigured": true,
+        "bodySlots": []
+      },
       "condition": "intact",
       "wear": 0,
       "charges": {
@@ -83,7 +99,22 @@
       "maximum": null,
       "rechargeable": false
     },
-    "supplyProfile": {}
+    "supplyProfile": {},
+    "referencePrice": {
+      "amount": 100,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "utilitaire"
 }

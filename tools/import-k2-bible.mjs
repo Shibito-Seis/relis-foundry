@@ -1,3 +1,5 @@
+import { URL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -2326,6 +2328,7 @@ for (const table of chamberTables) {
         {
           kind: "ammunition-standard",
           sourceSection: table.heading,
+          ...(packagedQuantity > 1 ? { packSize: packagedQuantity } : {}),
           columns: columnsObject(table.header, row),
         },
         {
@@ -2333,10 +2336,10 @@ for (const table of chamberTables) {
             amount: priceColumn >= 0 ? priceValue(row[priceColumn]) : null,
             currencyRef: reference("MAT-RES-CREDIT", "resource", "Crédit"),
             unit: "count",
-            quantityBasis: packagedQuantity,
+            quantityBasis: 1,
             sourceRefs: [],
           },
-          physical: { ...physicalBase(), quantity: packagedQuantity },
+          physical: { ...physicalBase(), quantity: 1 },
           ammunitionProfile: {
             familyId: ammunitionFamilyId(relisId),
             variantId: "standard",
@@ -2777,7 +2780,7 @@ for (const [prefix, expectedCount] of [
           }
         : type === "consumable"
           ? {
-              level: integerValue(row[2]),
+              level: null,
               consumableProfile: {
                 kind:
                   prefix === "PHA"
@@ -2796,7 +2799,7 @@ for (const [prefix, expectedCount] of [
             }
           : type === "ammunition"
             ? {
-                level: integerValue(row[2]),
+                level: null,
                 ammunitionProfile: {
                   familyId: "technomagical",
                   variantId: "technomagical",
@@ -2809,7 +2812,7 @@ for (const [prefix, expectedCount] of [
                 },
               }
             : {
-                level: integerValue(row[2]),
+                level: null,
                 energyProfile: {
                   kind: "",
                   current: null,
@@ -3204,6 +3207,23 @@ for (const entry of entries) {
     entry.system.description = `<p><strong>${escapedName}</strong>.</p>${description}`;
 }
 
+// Les tables atypiques et les profils de création sont résolus par identifiant stable.
+const material = JSON.parse(
+  fs.readFileSync(
+    new URL("../content/personal/material-rules.json", import.meta.url),
+    "utf8",
+  ),
+);
+for (const entry of entries) {
+  const patch = material.patches[entry.relisId];
+  if (!patch) continue;
+  entry.system = {
+    ...entry.system,
+    ...patch,
+    catalog: { ...entry.system.catalog, ...patch.catalog },
+  };
+}
+entries.push(...material.additions);
 const expected = {
   ancestry: 28,
   profile: 52,
@@ -3216,13 +3236,13 @@ const expected = {
   talent: 1054,
   action: 42,
   power: 252,
-  weapon: 111,
-  armor: 80,
-  equipment: 147,
-  consumable: 267,
-  ammunition: 66,
+  weapon: 134,
+  armor: 85,
+  equipment: 289,
+  consumable: 282,
+  ammunition: 68,
   resource: 62,
-  container: 28,
+  container: 35,
 };
 
 for (const [type, count] of Object.entries(expected)) {
@@ -3232,6 +3252,32 @@ for (const [type, count] of Object.entries(expected)) {
 }
 
 const dryRun = argv.includes("--dry-run");
+if (dryRun && argv.includes("--audit-material")) {
+  const errors = [];
+  for (const { pack, ...entry } of entries.filter((x) =>
+    x.pack.startsWith("material-"),
+  )) {
+    const file = path.join(
+      outputRoot,
+      pack,
+      entry.folder ? slug(entry.folder).toLocaleLowerCase("fr") : "",
+      entry.relisId + ".json",
+    );
+    const actual = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (!isDeepStrictEqual(actual, JSON.parse(JSON.stringify(entry))))
+      errors.push([
+        entry.relisId,
+        Object.keys(actual).filter(
+          (k) => !isDeepStrictEqual(actual[k], entry[k]),
+        ),
+        Object.keys(entry.system).filter(
+          (k) => !isDeepStrictEqual(entry.system[k], actual.system[k]),
+        ),
+      ]);
+  }
+  if (errors.length)
+    throw Error(JSON.stringify([errors.length, ...errors.slice(0, 4)]));
+}
 if (!dryRun) {
   fs.rmSync(outputRoot, { recursive: true, force: true });
   fs.mkdirSync(outputRoot, { recursive: true });

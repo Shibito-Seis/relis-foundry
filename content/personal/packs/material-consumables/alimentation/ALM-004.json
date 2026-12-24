@@ -21,12 +21,21 @@
         "18 mois",
         "compatible casque/combinaison équipée ; consomme raccord et temps",
         "033/046"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Alimentation"],
+        "Sous-famille": ["Rations et aliments conservés"],
+        "Fonction": ["alimentation"],
+        "Conditionnement": ["1 circuit"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.64,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -89,6 +98,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 40,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "alimentation"

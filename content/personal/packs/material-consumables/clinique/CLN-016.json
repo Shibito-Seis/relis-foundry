@@ -20,12 +20,22 @@
         "500 mL",
         "remonte le volume circulant temporaire ; ne restaure ni globules ni PV",
         "037"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Soins"],
+        "Sous-famille": ["Sang, perfusion et transfusion"],
+        "Accès": ["Médical"],
+        "Fonction": ["medical"],
+        "Conditionnement": ["1 unité · 500 mL"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.535,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -87,6 +97,22 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 40,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "clinique"

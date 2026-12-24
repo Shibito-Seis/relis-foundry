@@ -20,12 +20,22 @@
         "2 tests",
         "effectue un crossmatch donneur-produit-receveur ; obligatoire si la compatibilité d’Ascendance est inconnue",
         "037/038"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Soins"],
+        "Sous-famille": ["Diagnostic et suivi"],
+        "Accès": ["Médical"],
+        "Fonction": ["medical"],
+        "Conditionnement": ["1 unité · 2 tests"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.19,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -87,6 +97,22 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "level": 2,
+    "referencePrice": {
+      "amount": 180,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "clinique"

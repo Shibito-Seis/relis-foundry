@@ -13,12 +13,21 @@
       "sourceSection": "93",
       "colorState": "black",
       "installable": false,
-      "attunementState": "not-applicable"
+      "attunementState": "not-applicable",
+      "facets": {
+        "Catégorie": ["Ressources"],
+        "Famille": ["Valeurs et cristaux"],
+        "Sous-famille": ["ecarlithe-raw"],
+        "Fonction": ["ecarlithe-raw"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": false,
+      "levelState": "independent"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.18,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -99,6 +108,22 @@
       "subjectName": "",
       "completedAt": "",
       "history": []
+    },
+    "level": null,
+    "referencePrice": {
+      "amount": 6000,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "ecarlithe-raw"

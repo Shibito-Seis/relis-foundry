@@ -33,12 +33,68 @@
         "unitaryFormulaId": "one-plus-dexterity",
         "automationLot": "10-F",
         "mayLoadOneByOne": true
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["physicalLongGun"],
+        "Sous-famille": ["Carabines"],
+        "Technologie": ["Électromagnétique"],
+        "Accès": ["specialized"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Fléchette ferromagnétique 4 mm", "Cellule légère"],
+        "Usage": ["ranged"],
+        "Portée": ["24/72"],
+        "Cadence": ["single"],
+        "Alimentation": ["hybrid"],
+        "Mains": ["two"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": [
+          "Électromagnétique",
+          "Localisable",
+          "Pénétration 2",
+          "Pénétration"
+        ],
+        "Signature": ["discreet"],
+        "Calibre": ["EM-4"],
+        "Format électrique": ["light"],
+        "Classe de puissance": ["light"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "nativeCell": {
+        "slots": 1,
+        "format": "light",
+        "interface": "cell",
+        "powerClass": "light",
+        "technology": null,
+        "cost": null
+      },
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "electromagnetique",
+          "family": "Électromagnétique",
+          "value": null
+        },
+        {
+          "id": "localisable",
+          "family": "Localisable",
+          "value": null
+        },
+        {
+          "id": "penetration",
+          "family": "Pénétration",
+          "value": "2"
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 3.45,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -122,7 +178,7 @@
       "attackMode": "ranged",
       "defenseTarget": "cap",
       "handsMode": "two",
-      "skillId": "melee",
+      "skillId": "shooting",
       "attributeId": "dexterity",
       "accuracy": 1,
       "damageDice": 1,
@@ -148,7 +204,7 @@
       "feedInterface": "cassette",
       "internalCapacity": null,
       "batterySlotCount": 1,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": ["projectile"],
       "acousticSignature": "discreet",
       "ammunitionConsumption": {

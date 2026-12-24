@@ -1,0 +1,106 @@
+{
+  "relisId": "MAT-D3-105",
+  "name": "Rupture de Flux",
+  "type": "equipment",
+  "folder": "Équipement initial",
+  "tags": ["materiel", "creation"],
+  "system": {
+    "description": "<p>Ce support de dissipation aide le praticien à distinguer la limite d’un courant de Flux pour y appliquer sa technique. Le geste et son coût restent entièrement à sa charge.</p>",
+    "traits": [],
+    "requirementRefs": [],
+    "effectRefs": [],
+    "catalog": {
+      "kind": "utilitaire",
+      "sourceSection": "10-D3 · Équipement initial",
+      "creationKey": "105",
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Magie et techno-magie"],
+        "Sous-famille": ["Flux"],
+        "Accès": ["Spécialisée"],
+        "Fonction": ["focus"],
+        "Conditionnement": ["Unité"],
+        "Technologie": ["Flux"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
+    },
+    "physical": {
+      "quantity": 1,
+      "unit": "count",
+      "massEach": 0.18,
+      "volumeEach": null,
+      "bulkEach": null,
+      "containerRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "container",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "locationKey": "",
+      "custodianRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Actor",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "ownershipState": "owned",
+      "accessibility": "stored",
+      "maintenanceRefs": [],
+      "equipState": "stored",
+      "bodyId": "",
+      "hands": 0,
+      "hostRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Item",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "equipmentProfile": {
+        "functionalCategory": "focus",
+        "family": "manipulable",
+        "slotsConfigured": true,
+        "bodySlots": []
+      },
+      "condition": "intact",
+      "wear": 0,
+      "charges": {
+        "current": null,
+        "maximum": null,
+        "unit": "charge"
+      },
+      "expiresAt": {
+        "worldTime": null,
+        "calendarId": "",
+        "displayOverride": "",
+        "precision": "exact"
+      },
+      "identified": true
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 310,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
+  }
+}

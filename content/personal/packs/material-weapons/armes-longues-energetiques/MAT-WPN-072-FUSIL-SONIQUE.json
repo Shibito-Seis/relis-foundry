@@ -28,12 +28,52 @@
         "Empl.": "3",
         "Prix": "4 800"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["energyLongGun"],
+        "Sous-famille": ["Fusils soniques"],
+        "Technologie": ["Sonique"],
+        "Accès": ["specialized"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["ranged"],
+        "Portée": ["18/54"],
+        "Cadence": ["single"],
+        "Alimentation": ["energy"],
+        "Mains": ["two"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["sonic"],
+        "Source": ["energy"],
+        "Traits": ["Énergétique"],
+        "Compatibilité": ["Cellule standard"],
+        "Signature": ["detonating"],
+        "Format électrique": ["standard"],
+        "Classe de puissance": ["standard"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "nativeCell": {
+        "slots": 1,
+        "format": "standard",
+        "interface": "cell",
+        "powerClass": "standard",
+        "technology": null,
+        "cost": null
+      },
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "energetique",
+          "family": "Énergétique",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 3.9,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -117,7 +157,7 @@
       "attackMode": "ranged",
       "defenseTarget": "cae",
       "handsMode": "two",
-      "skillId": "melee",
+      "skillId": "shooting",
       "attributeId": "dexterity",
       "accuracy": 0,
       "damageDice": 1,
@@ -143,7 +183,7 @@
       "feedInterface": "",
       "internalCapacity": null,
       "batterySlotCount": 1,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": [],
       "acousticSignature": "detonating",
       "ammunitionConsumption": {

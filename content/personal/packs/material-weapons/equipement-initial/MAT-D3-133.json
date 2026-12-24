@@ -1,0 +1,181 @@
+{
+  "relisId": "MAT-D3-133",
+  "name": "Projecteur médical compact",
+  "type": "weapon",
+  "folder": "Équipement initial",
+  "tags": ["materiel", "creation"],
+  "system": {
+    "description": "<p>Le projecteur envoie un dard médical vers un blessé difficile à atteindre. La cassette reçoit trois dards, chacun associé à une dose injectable d’antiémétique d’urgence, de Nacre ou d’Azur. Le tir ne cause aucun dégât direct.</p>",
+    "traits": [],
+    "requirementRefs": [],
+    "effectRefs": [],
+    "catalog": {
+      "kind": "weapon",
+      "sourceSection": "10-D3 · Équipement initial",
+      "creationKey": "133",
+      "columns": {
+        "Traits": "3 DARD-9 ; usage médical non offensif, règle ci-après",
+        "Fiab.": "3",
+        "Struct.": "L",
+        "Empl.": "1"
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["handgun"],
+        "Sous-famille": ["Projecteurs de dards"],
+        "Technologie": ["Projection physique"],
+        "Accès": ["specialized"],
+        "Conditionnement": ["Unité"],
+        "Compatibilité": [
+          "Dard médical 9 mm vide",
+          "Antiémétique d’urgence",
+          "Relais somatique Nacre",
+          "Tampon de stase Azur"
+        ],
+        "Usage": ["ranged"],
+        "Portée": ["6/18"],
+        "Cadence": ["single"],
+        "Alimentation": ["detachable"],
+        "Mains": ["one"],
+        "Compétence": ["shooting"],
+        "Fonction": ["ranged"],
+        "Signature": ["discreet"],
+        "Calibre": ["DARD-9"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "compatibleAgents": ["PHA-014", "MAT-D3-227", "MAT-D3-228"],
+      "feed": {
+        "magazine": "MAT-D3-M133",
+        "ammunition": "DARD-9",
+        "capacity": 3
+      },
+      "authorizedModes": ["single"],
+      "weaponTraits": []
+    },
+    "physical": {
+      "quantity": 1,
+      "unit": "count",
+      "massEach": 0.5,
+      "volumeEach": null,
+      "bulkEach": null,
+      "containerRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "container",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "locationKey": "",
+      "custodianRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Actor",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "ownershipState": "owned",
+      "accessibility": "stored",
+      "maintenanceRefs": [],
+      "equipState": "stored",
+      "bodyId": "",
+      "hands": 0,
+      "hostRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Item",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "equipmentProfile": {
+        "functionalCategory": "",
+        "family": "manipulable",
+        "slotsConfigured": true,
+        "bodySlots": [],
+        "effectSummary": "3 DARD-9 ; usage médical non offensif, règle ci-après"
+      },
+      "condition": "intact",
+      "wear": 0,
+      "charges": {
+        "current": null,
+        "maximum": null,
+        "unit": "charge"
+      },
+      "expiresAt": {
+        "worldTime": null,
+        "calendarId": "",
+        "displayOverride": "",
+        "precision": "exact"
+      },
+      "identified": true
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 900,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    },
+    "weaponProfile": {
+      "familyId": "handgun",
+      "support": "personal",
+      "access": "specialized",
+      "attackMode": "ranged",
+      "defenseTarget": "cap",
+      "handsMode": "one",
+      "skillId": "shooting",
+      "attributeId": "dexterity",
+      "accuracy": 0,
+      "damageDice": null,
+      "damageDie": "",
+      "damageBonus": null,
+      "damageAttribute": "none",
+      "damageFormula": "0",
+      "damageTypes": [],
+      "damageSources": [],
+      "penetration": null,
+      "rangeKind": "increments",
+      "range": "6/18",
+      "rangeOptimal": 6,
+      "rangeMaximum": 18,
+      "recoil": 0,
+      "feedKind": "detachable",
+      "hybridPhysicalFeedKind": "",
+      "chamberingId": "DARD-9",
+      "chamberId": "DARD-9",
+      "pressureClassId": "specializedProjectile",
+      "pressureClass": "specializedProjectile",
+      "feedInterfaceId": "d3133",
+      "feedInterface": "d3133",
+      "internalCapacity": null,
+      "batterySlotCount": null,
+      "modeIds": ["single"],
+      "ammunitionFamilyIds": ["dart"],
+      "acousticSignature": "discreet",
+      "ammunitionConsumption": {
+        "single": 1
+      },
+      "reloadActions": 1,
+      "reloadProcedure": "Recharger séparément chaque alimentation.",
+      "energyConsumption": {
+        "single": null
+      },
+      "technoBladeVariant": ""
+    }
+  }
+}

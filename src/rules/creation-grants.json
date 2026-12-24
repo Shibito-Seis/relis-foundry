@@ -1,0 +1,1726 @@
+[
+  {
+    "id": "base",
+    "role": "Commun",
+    "label": "Réveil",
+    "guidance": "Matériel personnel et deux rations. Le badge ne crée aucun droit.",
+    "options": ["130 UTL55 ALM3*2 UTL57 229"]
+  },
+  {
+    "id": "tenue",
+    "role": "Commun",
+    "label": "Tenue",
+    "guidance": "Une tenue distincte de la combinaison de survie.",
+    "options": ["UTL33", "136"]
+  },
+  {
+    "id": "choix",
+    "role": "Commun",
+    "label": "Arme légère",
+    "guidance": "Arme légère ou levier de bris comme outil dangereux improvisé avec accord explicite du MJ.",
+    "options": ["WPN31", "WPN4", "127", "WPN5", "WPN83*3", "194"]
+  },
+  {
+    "id": "CRE-PRO-001-CIVIL-ORDINAIRE::profil",
+    "label": "Civil ordinaire",
+    "role": "profil",
+    "guidance": "Objet personnel, contact civil, souvenir utile",
+    "options": ["@objet_personnel", "@contact_civil", "@souvenir_utile"]
+  },
+  {
+    "id": "CRE-PRO-002-ELEVE-PRIMAIRE::profil",
+    "label": "Élève primaire",
+    "role": "profil",
+    "guidance": "Mascotte sociale, petit objet caché",
+    "options": ["@mascotte_sociale", "@petit_objet_caché"]
+  },
+  {
+    "id": "CRE-PRO-003-COLLEGIEN::profil",
+    "label": "Collégien",
+    "role": "profil",
+    "guidance": "Tablette scolaire, accès éducatif",
+    "options": ["UTL55", "@accès_éducatif"]
+  },
+  {
+    "id": "CRE-PRO-004-LYCEEN::profil",
+    "label": "Lycéen",
+    "role": "profil",
+    "guidance": "Dossier scolaire, groupe d’amis",
+    "options": ["@dossier_scolaire", "@groupe_amis"]
+  },
+  {
+    "id": "CRE-PRO-005-ETUDIANT-SUPERIEUR::profil",
+    "label": "Étudiant supérieur",
+    "role": "profil",
+    "guidance": "Spécialité universitaire, mentor",
+    "options": ["@spécialité_universitaire", "@mentor"]
+  },
+  {
+    "id": "CRE-PRO-006-JEUNE-PRODIGE::profil",
+    "label": "Jeune prodige",
+    "role": "profil",
+    "guidance": "Réputation de génie, prototype",
+    "options": ["@réputation", "@prototype"]
+  },
+  {
+    "id": "CRE-PRO-007-PROFESSEUR-ENSEIGNANT::profil",
+    "label": "Professeur / enseignant",
+    "role": "profil",
+    "guidance": "Réseau d’élèves ou de collègues",
+    "options": ["@réseau_élèves", "@réseau_collègues"]
+  },
+  {
+    "id": "CRE-PRO-008-APPRENTI-STAGIAIRE::profil",
+    "label": "Apprenti / stagiaire",
+    "role": "profil",
+    "guidance": "Maître d’apprentissage, accès atelier",
+    "options": ["@maître_apprentissage", "@accès_atelier"]
+  },
+  {
+    "id": "CRE-PRO-009-ORPHELIN-D-EVACUATION::profil",
+    "label": "Orphelin d’évacuation",
+    "role": "profil",
+    "guidance": "Sympathie de l’équipage, objet familial",
+    "options": ["@sympathie_équipage", "@objet_familial"]
+  },
+  {
+    "id": "CRE-PRO-010-PILOTE::profil",
+    "label": "Pilote",
+    "role": "profil",
+    "guidance": "Licence, combinaison de vol",
+    "options": ["@licence", "121"]
+  },
+  {
+    "id": "CRE-PRO-011-NAVIGATEUR-SPATIAL::profil",
+    "label": "Navigateur spatial",
+    "role": "profil",
+    "guidance": "Cartes stellaires",
+    "options": ["@cartes_stellaires"]
+  },
+  {
+    "id": "CRE-PRO-012-ASTRO-NAVIGATEUR::profil",
+    "label": "Astro-navigateur",
+    "role": "profil",
+    "guidance": "Cartes anormales, intuition des flux",
+    "options": ["@cartes_anormales", "@intuition_flux"]
+  },
+  {
+    "id": "CRE-PRO-013-TECHNICIEN-DE-CRYOSTASE::profil",
+    "label": "Technicien de cryostase",
+    "role": "profil",
+    "guidance": "Accès capsules, outils cryo",
+    "options": ["@accès_capsules", "88"]
+  },
+  {
+    "id": "CRE-PRO-014-OPERATEUR-SYSTEMES::profil",
+    "label": "Opérateur systèmes",
+    "role": "profil",
+    "guidance": "Terminal personnel, codes mineurs",
+    "options": ["UTL55", "@codes_mineurs"]
+  },
+  {
+    "id": "CRE-PRO-015-RESPONSABLE-LOGISTIQUE::profil",
+    "label": "Responsable logistique",
+    "role": "profil",
+    "guidance": "Accès soute, inventaire caché",
+    "options": ["@accès_soute", "@inventaire_caché"]
+  },
+  {
+    "id": "CRE-PRO-016-TRANSPORTEUR-CONVOYEUR::profil",
+    "label": "Transporteur / convoyeur",
+    "role": "profil",
+    "guidance": "Ancienne cargaison, contacts de fret",
+    "options": ["@ancienne_cargaison", "@contacts_fret"]
+  },
+  {
+    "id": "CRE-PRO-017-MEDECIN::profil",
+    "label": "Médecin",
+    "role": "profil",
+    "guidance": "Trousse avancée, accès dossiers médicaux",
+    "options": ["UTL11 107 CLN9", "@accès_dossiers_médicaux"]
+  },
+  {
+    "id": "CRE-PRO-018-CHIRURGIEN::profil",
+    "label": "Chirurgien",
+    "role": "profil",
+    "guidance": "Outils chirurgicaux",
+    "options": ["8"]
+  },
+  {
+    "id": "CRE-PRO-019-INFIRMIER-SECOURISTE::profil",
+    "label": "Infirmier / secouriste",
+    "role": "profil",
+    "guidance": "Kit de terrain",
+    "options": ["UTL11"]
+  },
+  {
+    "id": "CRE-PRO-020-BIOLOGISTE::profil",
+    "label": "Biologiste",
+    "role": "profil",
+    "guidance": "Échantillonneur, notes de recherche",
+    "options": ["UTL9", "@notes_recherche"]
+  },
+  {
+    "id": "CRE-PRO-021-XENOBIOLOGISTE::profil",
+    "label": "Xénobiologiste",
+    "role": "profil",
+    "guidance": "Base de données alien",
+    "options": ["@base_alien"]
+  },
+  {
+    "id": "CRE-PRO-022-BOTANISTE-AGRONOME::profil",
+    "label": "Botaniste / agronome",
+    "role": "profil",
+    "guidance": "Graines, protocole agricole",
+    "options": ["5", "@protocole_agricole"]
+  },
+  {
+    "id": "CRE-PRO-023-COLONISATEUR::profil",
+    "label": "Colonisateur",
+    "role": "profil",
+    "guidance": "Plan de colonie",
+    "options": ["@plan_colonie"]
+  },
+  {
+    "id": "CRE-PRO-024-PSYCHOLOGUE-PSYCHIATRE::profil",
+    "label": "Psychologue / psychiatre",
+    "role": "profil",
+    "guidance": "Dossiers comportementaux, protocole de crise",
+    "options": ["@dossiers_comportementaux", "@protocole_crise"]
+  },
+  {
+    "id": "CRE-PRO-025-PATIENT-EXPERIMENTAL-COBAYE::profil",
+    "label": "Patient expérimental / cobaye",
+    "role": "profil",
+    "guidance": "Dossier secret, anomalie corporelle mineure",
+    "options": ["@dossier_secret", "@anomalie_mineure"]
+  },
+  {
+    "id": "CRE-PRO-026-INGENIEUR::profil",
+    "label": "Ingénieur",
+    "role": "profil",
+    "guidance": "Outils d’ingénieur",
+    "options": ["UTL1"]
+  },
+  {
+    "id": "CRE-PRO-027-MECANICIEN::profil",
+    "label": "Mécanicien",
+    "role": "profil",
+    "guidance": "Caisse à outils, pièces",
+    "options": ["UTL1", "197"]
+  },
+  {
+    "id": "CRE-PRO-028-INFORMATICIEN-CYBERSECURITE::profil",
+    "label": "Informaticien / cybersécurité",
+    "role": "profil",
+    "guidance": "Deck, accès réseau",
+    "options": ["50", "@accès_réseau"]
+  },
+  {
+    "id": "CRE-PRO-029-INTERFACEUR-IAA::profil",
+    "label": "Interfaceur IAA",
+    "role": "profil",
+    "guidance": "Protocole de dialogue IAA",
+    "options": ["@protocole_IAA"]
+  },
+  {
+    "id": "CRE-PRO-030-ROBOTICIEN::profil",
+    "label": "Roboticien",
+    "role": "profil",
+    "guidance": "Drone incomplet",
+    "options": ["44"]
+  },
+  {
+    "id": "CRE-PRO-031-CHERCHEUR-TECHNO-MAGIQUE::profil",
+    "label": "Chercheur techno-magique",
+    "role": "profil",
+    "guidance": "Catalyseur expérimental",
+    "options": ["35"]
+  },
+  {
+    "id": "CRE-PRO-032-OUVRIER-INDUSTRIEL::profil",
+    "label": "Ouvrier industriel",
+    "role": "profil",
+    "guidance": "Outils lourds, accès atelier",
+    "options": ["195", "@accès_atelier"]
+  },
+  {
+    "id": "CRE-PRO-033-MINEUR-FOREUR::profil",
+    "label": "Mineur / foreur",
+    "role": "profil",
+    "guidance": "Foreuse, connaissance géologique",
+    "options": ["165", "@connaissance_géologique"]
+  },
+  {
+    "id": "CRE-PRO-034-SOLDAT::profil",
+    "label": "Soldat",
+    "role": "profil",
+    "guidance": "Arme de service, contact militaire",
+    "options": ["WPN32", "@contact_militaire"]
+  },
+  {
+    "id": "CRE-PRO-035-AGENT-DE-SECURITE::profil",
+    "label": "Agent de sécurité",
+    "role": "profil",
+    "guidance": "Badge, accès sécurité",
+    "options": ["UTL57", "@accès_sécurité"]
+  },
+  {
+    "id": "CRE-PRO-036-MERCENAIRE::profil",
+    "label": "Mercenaire",
+    "role": "profil",
+    "guidance": "Ancien contrat, arme personnelle",
+    "options": ["@ancien_contrat", "WPN31", "WPN32", "WPN4", "WPN5", "WPN13"]
+  },
+  {
+    "id": "CRE-PRO-037-TUEUR-A-GAGES::profil",
+    "label": "Tueur à gages",
+    "role": "profil",
+    "guidance": "Fausse identité, arme dissimulée",
+    "options": ["@fausse_identité", "WPN31"]
+  },
+  {
+    "id": "CRE-PRO-038-ANCIEN-CRIMINEL::profil",
+    "label": "Ancien criminel",
+    "role": "profil",
+    "guidance": "Contact louche, cache personnelle",
+    "options": ["@contact_louche", "@cache_personnelle"]
+  },
+  {
+    "id": "CRE-PRO-039-SURVIVALISTE-CHASSEUR::profil",
+    "label": "Survivaliste / chasseur",
+    "role": "profil",
+    "guidance": "Matériel de survie",
+    "options": ["UTL23 UTL30", "UTL19"]
+  },
+  {
+    "id": "CRE-PRO-040-POMPIER-SAUVETEUR::profil",
+    "label": "Pompier / sauveteur",
+    "role": "profil",
+    "guidance": "Équipement de secours",
+    "options": ["CLN48 UTL11", "UTL26"]
+  },
+  {
+    "id": "CRE-PRO-041-ARTIFICIER-DEMOLISSEUR::profil",
+    "label": "Artificier / démolisseur",
+    "role": "profil",
+    "guidance": "Charges contrôlées, kit de neutralisation",
+    "options": ["43", "80"]
+  },
+  {
+    "id": "CRE-PRO-042-SPORTIF-DE-HAUT-NIVEAU::profil",
+    "label": "Sportif de haut niveau",
+    "role": "profil",
+    "guidance": "Réputation sportive, équipement adapté",
+    "options": ["@réputation_sportive", "UTL26"]
+  },
+  {
+    "id": "CRE-PRO-043-DIPLOMATE::profil",
+    "label": "Diplomate",
+    "role": "profil",
+    "guidance": "Contact politique",
+    "options": ["@contact_politique"]
+  },
+  {
+    "id": "CRE-PRO-044-LINGUISTE::profil",
+    "label": "Linguiste",
+    "role": "profil",
+    "guidance": "Traducteur avancé",
+    "options": ["@Lexique_expert"]
+  },
+  {
+    "id": "CRE-PRO-045-ARCHIVISTE-HISTORIEN::profil",
+    "label": "Archiviste / historien",
+    "role": "profil",
+    "guidance": "Archives personnelles",
+    "options": ["@archives_personnelles"]
+  },
+  {
+    "id": "CRE-PRO-046-MARCHAND-ENTREPRENEUR::profil",
+    "label": "Marchand / entrepreneur",
+    "role": "profil",
+    "guidance": "Contrat, stock privé, crédits modestes",
+    "options": ["@contrat", "@stock_privé", "@crédits_modestes"]
+  },
+  {
+    "id": "CRE-PRO-047-JOURNALISTE-ENQUETEUR::profil",
+    "label": "Journaliste / enquêteur",
+    "role": "profil",
+    "guidance": "Source confidentielle",
+    "options": ["@source_confidentielle"]
+  },
+  {
+    "id": "CRE-PRO-048-ARTISTE-CELEBRITE::profil",
+    "label": "Artiste / célébrité",
+    "role": "profil",
+    "guidance": "Réputation, fan survivant",
+    "options": ["@réputation", "@fan_survivant"]
+  },
+  {
+    "id": "CRE-PRO-049-CADRE-ADMINISTRATEUR::profil",
+    "label": "Cadre / administrateur",
+    "role": "profil",
+    "guidance": "Autorité civile, accès administratif",
+    "options": ["@autorité_civile", "@accès_administratif"]
+  },
+  {
+    "id": "CRE-PRO-050-JURISTE-MAGISTRAT::profil",
+    "label": "Juriste / magistrat",
+    "role": "profil",
+    "guidance": "Code légal, contact institutionnel",
+    "options": ["@code_légal", "@contact_institutionnel"]
+  },
+  {
+    "id": "CRE-PRO-051-PRETRE-GUIDE-SPIRITUEL::profil",
+    "label": "Prêtre / guide spirituel",
+    "role": "profil",
+    "guidance": "Communauté de fidèles, symbole rituel",
+    "options": ["@communauté", "@symbole_rituel"]
+  },
+  {
+    "id": "CRE-PRO-052-HERITIER-PRIVILEGIE::profil",
+    "label": "Héritier / privilégié",
+    "role": "profil",
+    "guidance": "Nom influent, accès ou biens personnels",
+    "options": ["@nom_influent", "@accès", "@biens_personnels"]
+  },
+  {
+    "id": "PRO-VOI-001-BRETTEUR::voie",
+    "label": "Bretteur",
+    "role": "voie",
+    "guidance": "Arme de mêlée standard au choix, protection légère, kit d'entretien d'arme.",
+    "options": [
+      "WPN4 ARM11 UTL1",
+      "WPN4 ARM1 UTL1",
+      "WPN5 ARM11 UTL1",
+      "WPN5 ARM1 UTL1",
+      "WPN6 ARM11 UTL1",
+      "WPN6 ARM1 UTL1",
+      "WPN7 ARM11 UTL1",
+      "WPN7 ARM1 UTL1",
+      "WPN8 ARM11 UTL1",
+      "WPN8 ARM1 UTL1",
+      "WPN9 ARM11 UTL1",
+      "WPN9 ARM1 UTL1",
+      "WPN10 ARM11 UTL1",
+      "WPN10 ARM1 UTL1",
+      "WPN11 ARM11 UTL1",
+      "WPN11 ARM1 UTL1",
+      "WPN12 ARM11 UTL1",
+      "WPN12 ARM1 UTL1",
+      "WPN13 ARM11 UTL1",
+      "WPN13 ARM1 UTL1",
+      "WPN14 ARM11 UTL1",
+      "WPN14 ARM1 UTL1",
+      "WPN17 ARM11 UTL1",
+      "WPN17 ARM1 UTL1",
+      "WPN19 ARM11 UTL1",
+      "WPN19 ARM1 UTL1",
+      "WPN21 ARM11 UTL1",
+      "WPN21 ARM1 UTL1"
+    ]
+  },
+  {
+    "id": "PRO-VOI-002-BRISEUR::voie",
+    "label": "Briseur",
+    "role": "voie",
+    "guidance": "Arme de mêlée lourde simple ou outil de bris, protection renforcée légère, gants ou harnais de manutention.",
+    "options": [
+      "WPN12 ARM13 169",
+      "WPN12 ARM13 177",
+      "WPN19 ARM13 169",
+      "WPN19 ARM13 177"
+    ]
+  },
+  {
+    "id": "PRO-VOI-003-TIREUR::voie",
+    "label": "Tireur",
+    "role": "voie",
+    "guidance": "Arme à distance standard, 2 recharges, kit d'entretien ou accessoire de visée basique.",
+    "options": [
+      "WPN31 MOD1",
+      "WPN31 MOD2",
+      "WPN31 UTL1",
+      "WPN32 MOD1",
+      "WPN32 MOD2",
+      "WPN32 UTL1",
+      "WPN45 MOD1",
+      "WPN45 MOD2",
+      "WPN45 UTL1",
+      "WPN46 MOD1",
+      "WPN46 MOD2",
+      "WPN46 UTL1",
+      "WPN53 MOD1",
+      "WPN53 MOD2",
+      "WPN53 UTL1",
+      "WPN77 UTL1",
+      "WPN80 UTL1",
+      "WPN83*3 UTL1"
+    ]
+  },
+  {
+    "id": "PRO-VOI-004-SOLDAT::voie",
+    "label": "Soldat",
+    "role": "voie",
+    "guidance": "Arme polyvalente, protection tactique légère, kit de combat simple.",
+    "options": [
+      "WPN46 ARM13 UTL47 UTL24",
+      "WPN45 ARM13 UTL47 UTL24",
+      "WPN32 ARM13 UTL47 UTL24"
+    ]
+  },
+  {
+    "id": "PRO-VOI-005-MEDECIN::voie",
+    "label": "Médecin",
+    "role": "voie",
+    "guidance": "Trousse médicale de terrain, scanner médical léger, consommables de soin de base.",
+    "options": ["UTL11 107 PHA1 PHA2"]
+  },
+  {
+    "id": "PRO-VOI-006-CHANNELER::voie",
+    "label": "Channeler",
+    "role": "voie",
+    "guidance": "Focus ou catalyseur organique, bracelet ou stabilisateur de flux, objet rituel personnel.",
+    "options": [
+      "163 150 @objet_rituel",
+      "163 207 @objet_rituel",
+      "38 150 @objet_rituel",
+      "38 207 @objet_rituel"
+    ]
+  },
+  {
+    "id": "PRO-VOI-007-TECHNO-MAGE::voie",
+    "label": "Techno-mage",
+    "role": "voie",
+    "guidance": "Catalyseur techno-magique basique, outil de calibration, composants mineurs.",
+    "options": ["36 7 MYS65"]
+  },
+  {
+    "id": "PRO-VOI-008-INGENIEUR::voie",
+    "label": "Ingénieur",
+    "role": "voie",
+    "guidance": "Trousse d'ingénierie, outils de réparation, pièces ou patchs techniques.",
+    "options": ["UTL1 197", "UTL1 196"]
+  },
+  {
+    "id": "PRO-VOI-009-PILOTE::voie",
+    "label": "Pilote",
+    "role": "voie",
+    "guidance": "Combinaison de vol légère, interface de navigation personnelle, licence ou accès de pilotage.",
+    "options": ["121 71 @licence", "121 71 @accès_pilotage"]
+  },
+  {
+    "id": "PRO-VOI-010-INTERFACEUR::voie",
+    "label": "Interfaceur",
+    "role": "voie",
+    "guidance": "Terminal renforcé ou deck d'interface, clé de diagnostic, outils logiciels de base.",
+    "options": ["208 45 @Suite_de_base", "50 45 @Suite_de_base"]
+  },
+  {
+    "id": "PRO-VOI-011-EXPLORATEUR::voie",
+    "label": "Explorateur",
+    "role": "voie",
+    "guidance": "Kit d'exploration, scanner portable, corde/harnais ou kit de prélèvement léger.",
+    "options": [
+      "UTL15 UTL23 UTL24 9 UTL27",
+      "UTL15 UTL23 UTL24 9 UTL26",
+      "UTL15 UTL23 UTL24 9 UTL9"
+    ]
+  },
+  {
+    "id": "PRO-VOI-012-EMISSAIRE::voie",
+    "label": "Émissaire",
+    "role": "voie",
+    "guidance": "Module de communication ou traducteur, tenue/accréditation protocolaire, dossier diplomatique basique.",
+    "options": [
+      "UTL49 UTL38 @dossier_diplomatique",
+      "UTL49 @accréditation @dossier_diplomatique",
+      "@Traducteur UTL38 @dossier_diplomatique",
+      "@Traducteur @accréditation @dossier_diplomatique"
+    ]
+  },
+  {
+    "id": "PRO-SPE-01-01-FORME-EQUILIBREE::principale",
+    "label": "Bretteur — Forme équilibrée",
+    "role": "principale",
+    "guidance": "Lame polyvalente, sabre ou épée courte équilibrée ; protection légère adaptée au duel.",
+    "options": ["WPN14 ARM11", "205 ARM11", "WPN13 ARM11"]
+  },
+  {
+    "id": "PRO-SPE-01-01-FORME-EQUILIBREE::secondaire",
+    "label": "Bretteur — Forme équilibrée",
+    "role": "secondaire",
+    "guidance": "Lame polyvalente, sabre ou épée courte équilibrée ; protection légère adaptée au duel.",
+    "options": ["ARM65"]
+  },
+  {
+    "id": "PRO-SPE-01-02-FORME-DEFENSIVE::principale",
+    "label": "Bretteur — Forme défensive",
+    "role": "principale",
+    "guidance": "Lame de garde, bouclier léger ou gantelet de parade.",
+    "options": ["WPN14", "WPN97", "167"]
+  },
+  {
+    "id": "PRO-SPE-01-02-FORME-DEFENSIVE::secondaire",
+    "label": "Bretteur — Forme défensive",
+    "role": "secondaire",
+    "guidance": "Lame de garde, bouclier léger ou gantelet de parade.",
+    "options": ["ARM65"]
+  },
+  {
+    "id": "PRO-SPE-01-03-FORME-AGRESSIVE::principale",
+    "label": "Bretteur — Forme agressive",
+    "role": "principale",
+    "guidance": "Grande lame légère, hache courte, double lame ou arme à haut impact.",
+    "options": ["WPN14", "WPN9", "161", "WPN19"]
+  },
+  {
+    "id": "PRO-SPE-01-03-FORME-AGRESSIVE::secondaire",
+    "label": "Bretteur — Forme agressive",
+    "role": "secondaire",
+    "guidance": "Grande lame légère, hache courte, double lame ou arme à haut impact.",
+    "options": ["WPN4"]
+  },
+  {
+    "id": "PRO-SPE-01-04-FORME-MOBILE::principale",
+    "label": "Bretteur — Forme mobile",
+    "role": "principale",
+    "guidance": "Arme légère/agile, harnais de mobilité ou bottes d'adhérence.",
+    "options": ["WPN4 178", "WPN4 147"]
+  },
+  {
+    "id": "PRO-SPE-01-04-FORME-MOBILE::secondaire",
+    "label": "Bretteur — Forme mobile",
+    "role": "secondaire",
+    "guidance": "Arme légère/agile, harnais de mobilité ou bottes d'adhérence.",
+    "options": ["WPN4"]
+  },
+  {
+    "id": "PRO-SPE-01-05-FORME-ANTI-TIR::principale",
+    "label": "Bretteur — Forme anti-tir",
+    "role": "principale",
+    "guidance": "Lame renforcée, bouclier réactif léger ou module de déviation basique.",
+    "options": ["185", "WPN97 148", "WPN14 160"]
+  },
+  {
+    "id": "PRO-SPE-01-05-FORME-ANTI-TIR::secondaire",
+    "label": "Bretteur — Forme anti-tir",
+    "role": "secondaire",
+    "guidance": "Lame renforcée, bouclier réactif léger ou module de déviation basique.",
+    "options": ["ARM50"]
+  },
+  {
+    "id": "PRO-SPE-01-06-FORME-TECHNO-LAME::principale",
+    "label": "Bretteur — Forme techno-lame",
+    "role": "principale",
+    "guidance": "Lame énergétique simple ou arme vibrante avancée.",
+    "options": ["184", "222"]
+  },
+  {
+    "id": "PRO-SPE-01-06-FORME-TECHNO-LAME::secondaire",
+    "label": "Bretteur — Forme techno-lame",
+    "role": "secondaire",
+    "guidance": "Lame énergétique simple ou arme vibrante avancée.",
+    "options": ["221"]
+  },
+  {
+    "id": "PRO-SPE-01-07-FORME-PRANA::principale",
+    "label": "Bretteur — Forme Prana",
+    "role": "principale",
+    "guidance": "Focus corporel, bandelettes conductrices, catalyseur interne ou arme compatible Prana.",
+    "options": ["164", "146", "@Catalyseur_interne", "142"]
+  },
+  {
+    "id": "PRO-SPE-01-07-FORME-PRANA::secondaire",
+    "label": "Bretteur — Forme Prana",
+    "role": "secondaire",
+    "guidance": "Focus corporel, bandelettes conductrices, catalyseur interne ou arme compatible Prana.",
+    "options": ["213"]
+  },
+  {
+    "id": "PRO-SPE-02-01-ARMES-LOURDES-DE-MELEE::principale",
+    "label": "Briseur — Armes lourdes de mêlée",
+    "role": "principale",
+    "guidance": "Marteau, hache lourde, masse, grande lame ou arme de bris.",
+    "options": ["WPN10", "174", "WPN19", "WPN14", "WPN12"]
+  },
+  {
+    "id": "PRO-SPE-02-01-ARMES-LOURDES-DE-MELEE::secondaire",
+    "label": "Briseur — Armes lourdes de mêlée",
+    "role": "secondaire",
+    "guidance": "Marteau, hache lourde, masse, grande lame ou arme de bris.",
+    "options": ["ARM65"]
+  },
+  {
+    "id": "PRO-SPE-02-02-REMPART-VIVANT::principale",
+    "label": "Briseur — Rempart vivant",
+    "role": "principale",
+    "guidance": "Armure renforcée légère, grand bouclier ou module d'ancrage.",
+    "options": ["ARM13", "WPN98", "138"]
+  },
+  {
+    "id": "PRO-SPE-02-02-REMPART-VIVANT::secondaire",
+    "label": "Briseur — Rempart vivant",
+    "role": "secondaire",
+    "guidance": "Armure renforcée légère, grand bouclier ou module d'ancrage.",
+    "options": ["ARM50"]
+  },
+  {
+    "id": "PRO-SPE-02-03-LUTTEUR::principale",
+    "label": "Briseur — Lutteur",
+    "role": "principale",
+    "guidance": "Gants de saisie, harnais de lutte, entraves ou exosangle courte.",
+    "options": ["170", "176", "UTL60", "162"]
+  },
+  {
+    "id": "PRO-SPE-02-03-LUTTEUR::secondaire",
+    "label": "Briseur — Lutteur",
+    "role": "secondaire",
+    "guidance": "Gants de saisie, harnais de lutte, entraves ou exosangle courte.",
+    "options": ["ARM65"]
+  },
+  {
+    "id": "PRO-SPE-02-04-BERSERKER-CONTROLE::principale",
+    "label": "Briseur — Berserker contrôlé",
+    "role": "principale",
+    "guidance": "Injecteur de combat léger, capteurs de rythme corporel, arme brutale.",
+    "options": ["64 CLN2 WPN19"]
+  },
+  {
+    "id": "PRO-SPE-02-04-BERSERKER-CONTROLE::secondaire",
+    "label": "Briseur — Berserker contrôlé",
+    "role": "secondaire",
+    "guidance": "Injecteur de combat léger, capteurs de rythme corporel, arme brutale.",
+    "options": ["CLN2"]
+  },
+  {
+    "id": "PRO-SPE-02-05-BRISEUR-D-ARMURE::principale",
+    "label": "Briseur — Briseur d'armure",
+    "role": "principale",
+    "guidance": "Arme perforante, masse à impact ou outil anti-blindage.",
+    "options": ["WPN11", "WPN19", "194"]
+  },
+  {
+    "id": "PRO-SPE-02-05-BRISEUR-D-ARMURE::secondaire",
+    "label": "Briseur — Briseur d'armure",
+    "role": "secondaire",
+    "guidance": "Arme perforante, masse à impact ou outil anti-blindage.",
+    "options": ["WPN12"]
+  },
+  {
+    "id": "PRO-SPE-02-06-COLOSSE::principale",
+    "label": "Briseur — Colosse",
+    "role": "principale",
+    "guidance": "Harnais de portage, gants de force ou armure de manutention légère.",
+    "options": ["177", "168", "145"]
+  },
+  {
+    "id": "PRO-SPE-02-06-COLOSSE::secondaire",
+    "label": "Briseur — Colosse",
+    "role": "secondaire",
+    "guidance": "Harnais de portage, gants de force ou armure de manutention légère.",
+    "options": ["217"]
+  },
+  {
+    "id": "PRO-SPE-02-07-ANTI-MONSTRE::principale",
+    "label": "Briseur — Anti-monstre",
+    "role": "principale",
+    "guidance": "Arme lourde à allonge, grappin, charges d'arrêt ou kit de chasse lourde.",
+    "options": ["WPN21", "172 UTL27", "EXP2*2", "WPN21 172 UTL27 97"]
+  },
+  {
+    "id": "PRO-SPE-02-07-ANTI-MONSTRE::secondaire",
+    "label": "Briseur — Anti-monstre",
+    "role": "secondaire",
+    "guidance": "Arme lourde à allonge, grappin, charges d'arrêt ou kit de chasse lourde.",
+    "options": ["220"]
+  },
+  {
+    "id": "PRO-SPE-03-01-SNIPER::principale",
+    "label": "Tireur — Sniper",
+    "role": "principale",
+    "guidance": "Fusil de précision balistique, fusil de précision laser/énergétique ou fusil de précision électromagnétique.",
+    "options": ["201", "203", "202"]
+  },
+  {
+    "id": "PRO-SPE-03-01-SNIPER::secondaire",
+    "label": "Tireur — Sniper",
+    "role": "secondaire",
+    "guidance": "Fusil de précision balistique, fusil de précision laser/énergétique ou fusil de précision électromagnétique.",
+    "options": ["181"]
+  },
+  {
+    "id": "PRO-SPE-03-02-PISTOLERO::principale",
+    "label": "Tireur — Pistolero",
+    "role": "principale",
+    "guidance": "Paire de pistolets légers ou pistolet lourd avec holster tactique.",
+    "options": ["WPN31*2", "198 62"]
+  },
+  {
+    "id": "PRO-SPE-03-02-PISTOLERO::secondaire",
+    "label": "Tireur — Pistolero",
+    "role": "secondaire",
+    "guidance": "Paire de pistolets légers ou pistolet lourd avec holster tactique.",
+    "options": ["62"]
+  },
+  {
+    "id": "PRO-SPE-03-03-TIREUR-DISCRET::principale",
+    "label": "Tireur — Tireur discret",
+    "role": "principale",
+    "guidance": "Arme silencieuse, carabine compacte ou pistolet discret avec module furtif.",
+    "options": ["132", "152", "WPN31 193"]
+  },
+  {
+    "id": "PRO-SPE-03-03-TIREUR-DISCRET::secondaire",
+    "label": "Tireur — Tireur discret",
+    "role": "secondaire",
+    "guidance": "Arme silencieuse, carabine compacte ou pistolet discret avec module furtif.",
+    "options": ["218"]
+  },
+  {
+    "id": "PRO-SPE-03-04-AKIMBO::principale",
+    "label": "Tireur — Akimbo",
+    "role": "principale",
+    "guidance": "Deux armes de poing synchronisées, harnais de rechargement rapide.",
+    "options": ["WPN31*2 119 61"]
+  },
+  {
+    "id": "PRO-SPE-03-04-AKIMBO::secondaire",
+    "label": "Tireur — Akimbo",
+    "role": "secondaire",
+    "guidance": "Deux armes de poing synchronisées, harnais de rechargement rapide.",
+    "options": ["62"]
+  },
+  {
+    "id": "PRO-SPE-03-05-AUTOMATIQUE::principale",
+    "label": "Tireur — Automatique",
+    "role": "principale",
+    "guidance": "Fusil d'assaut, pistolet-mitrailleur ou arme à rafales.",
+    "options": ["166", "190", "131"]
+  },
+  {
+    "id": "PRO-SPE-03-05-AUTOMATIQUE::secondaire",
+    "label": "Tireur — Automatique",
+    "role": "secondaire",
+    "guidance": "Fusil d'assaut, pistolet-mitrailleur ou arme à rafales.",
+    "options": ["WPN31"]
+  },
+  {
+    "id": "PRO-SPE-03-06-ARMES-LOURDES::principale",
+    "label": "Tireur — Armes lourdes",
+    "role": "principale",
+    "guidance": "Lanceur léger, mitrailleuse portable, canon court ou arme anti-blindage simple.",
+    "options": ["230", "191", "151", "139"]
+  },
+  {
+    "id": "PRO-SPE-03-06-ARMES-LOURDES::secondaire",
+    "label": "Tireur — Armes lourdes",
+    "role": "secondaire",
+    "guidance": "Lanceur léger, mitrailleuse portable, canon court ou arme anti-blindage simple.",
+    "options": ["217"]
+  },
+  {
+    "id": "PRO-SPE-03-07-TIR-TECHNO-MAGIQUE::principale",
+    "label": "Tireur — Tir techno-magique",
+    "role": "principale",
+    "guidance": "Arme à munitions chargées, catalyseur de tir ou modulateur énergétique.",
+    "options": ["WPN32 192", "WPN31 155"]
+  },
+  {
+    "id": "PRO-SPE-03-07-TIR-TECHNO-MAGIQUE::secondaire",
+    "label": "Tireur — Tir techno-magique",
+    "role": "secondaire",
+    "guidance": "Arme à munitions chargées, catalyseur de tir ou modulateur énergétique.",
+    "options": ["212"]
+  },
+  {
+    "id": "PRO-SPE-04-01-FANTASSIN-TACTIQUE::principale",
+    "label": "Soldat — Fantassin tactique",
+    "role": "principale",
+    "guidance": "Fusil polyvalent, grenades utilitaires, kit de couverture.",
+    "options": ["166 EXP3*2 UTL29"]
+  },
+  {
+    "id": "PRO-SPE-04-01-FANTASSIN-TACTIQUE::secondaire",
+    "label": "Soldat — Fantassin tactique",
+    "role": "secondaire",
+    "guidance": "Fusil polyvalent, grenades utilitaires, kit de couverture.",
+    "options": ["EXP3"]
+  },
+  {
+    "id": "PRO-SPE-04-02-COMMANDO::principale",
+    "label": "Soldat — Commando",
+    "role": "principale",
+    "guidance": "Arme compacte, lame de combat, kit infiltration/assaut.",
+    "options": ["WPN31 WPN13 31 24", "WPN31 WPN13 UTL47 62"]
+  },
+  {
+    "id": "PRO-SPE-04-02-COMMANDO::secondaire",
+    "label": "Soldat — Commando",
+    "role": "secondaire",
+    "guidance": "Arme compacte, lame de combat, kit infiltration/assaut.",
+    "options": ["WPN4"]
+  },
+  {
+    "id": "PRO-SPE-04-03-GRENADIER::principale",
+    "label": "Soldat — Grenadier",
+    "role": "principale",
+    "guidance": "Lance-grenades léger, grenades d'entraînement ou charges contrôlées.",
+    "options": ["186", "43 186"]
+  },
+  {
+    "id": "PRO-SPE-04-03-GRENADIER::secondaire",
+    "label": "Soldat — Grenadier",
+    "role": "secondaire",
+    "guidance": "Lance-grenades léger, grenades d'entraînement ou charges contrôlées.",
+    "options": ["ARM50"]
+  },
+  {
+    "id": "PRO-SPE-04-04-DEFENSEUR::principale",
+    "label": "Soldat — Défenseur",
+    "role": "principale",
+    "guidance": "Bouclier tactique, armure légère renforcée ou module d'interception.",
+    "options": ["WPN98", "ARM13", "WPN98 180"]
+  },
+  {
+    "id": "PRO-SPE-04-04-DEFENSEUR::secondaire",
+    "label": "Soldat — Défenseur",
+    "role": "secondaire",
+    "guidance": "Bouclier tactique, armure légère renforcée ou module d'interception.",
+    "options": ["ARM65"]
+  },
+  {
+    "id": "PRO-SPE-04-05-CHEF-D-ESCOUADE::principale",
+    "label": "Soldat — Chef d'escouade",
+    "role": "principale",
+    "guidance": "Commlink tactique, balises d'ordre, interface de coordination.",
+    "options": ["UTL49 UTL54*2 67"]
+  },
+  {
+    "id": "PRO-SPE-04-05-CHEF-D-ESCOUADE::secondaire",
+    "label": "Soldat — Chef d'escouade",
+    "role": "secondaire",
+    "guidance": "Commlink tactique, balises d'ordre, interface de coordination.",
+    "options": ["UTL54"]
+  },
+  {
+    "id": "PRO-SPE-04-06-COMBAT-MIXTE::principale",
+    "label": "Soldat — Combat mixte",
+    "role": "principale",
+    "guidance": "Arme à distance et arme de mêlée secondaire améliorée.",
+    "options": [
+      "WPN31 WPN13 84",
+      "WPN32 WPN13 84",
+      "WPN45 WPN13 84",
+      "WPN46 WPN13 84"
+    ]
+  },
+  {
+    "id": "PRO-SPE-04-06-COMBAT-MIXTE::secondaire",
+    "label": "Soldat — Combat mixte",
+    "role": "secondaire",
+    "guidance": "Arme à distance et arme de mêlée secondaire améliorée.",
+    "options": ["WPN4"]
+  },
+  {
+    "id": "PRO-SPE-04-07-ARMURE-LOURDE::principale",
+    "label": "Soldat — Armure lourde",
+    "role": "principale",
+    "guidance": "Protection tactique renforcée, harnais d'armure ou plaques modulaires.",
+    "options": ["ARM13", "175", "ARM11 MOD17"]
+  },
+  {
+    "id": "PRO-SPE-04-07-ARMURE-LOURDE::secondaire",
+    "label": "Soldat — Armure lourde",
+    "role": "secondaire",
+    "guidance": "Protection tactique renforcée, harnais d'armure ou plaques modulaires.",
+    "options": ["ARM65"]
+  },
+  {
+    "id": "PRO-SPE-05-01-MEDECINE-DE-TERRAIN::principale",
+    "label": "Médecin — Médecine de terrain",
+    "role": "principale",
+    "guidance": "Kit de stabilisation rapide, injecteurs, pansements intelligents.",
+    "options": ["UTL11 65 PHA2"]
+  },
+  {
+    "id": "PRO-SPE-05-01-MEDECINE-DE-TERRAIN::secondaire",
+    "label": "Médecin — Médecine de terrain",
+    "role": "secondaire",
+    "guidance": "Kit de stabilisation rapide, injecteurs, pansements intelligents.",
+    "options": ["PHA3"]
+  },
+  {
+    "id": "PRO-SPE-05-02-CHIRURGIEN::principale",
+    "label": "Médecin — Chirurgien",
+    "role": "principale",
+    "guidance": "Outils chirurgicaux portables, scanner fin, module stérile.",
+    "options": ["8 106 86"]
+  },
+  {
+    "id": "PRO-SPE-05-02-CHIRURGIEN::secondaire",
+    "label": "Médecin — Chirurgien",
+    "role": "secondaire",
+    "guidance": "Outils chirurgicaux portables, scanner fin, module stérile.",
+    "options": ["UTL39"]
+  },
+  {
+    "id": "PRO-SPE-05-03-XENOBIOLOGISTE::principale",
+    "label": "Médecin — Xénobiologiste",
+    "role": "principale",
+    "guidance": "Échantillonneur, contenants scellés, analyseur biologique.",
+    "options": ["UTL9 UTL42 15"]
+  },
+  {
+    "id": "PRO-SPE-05-03-XENOBIOLOGISTE::secondaire",
+    "label": "Médecin — Xénobiologiste",
+    "role": "secondaire",
+    "guidance": "Échantillonneur, contenants scellés, analyseur biologique.",
+    "options": ["CLN9"]
+  },
+  {
+    "id": "PRO-SPE-05-04-CRYOTECHNICIEN-MEDICAL::principale",
+    "label": "Médecin — Cryotechnicien médical",
+    "role": "principale",
+    "guidance": "Interface cryo, outils de réveil, stabilisateur post-stase.",
+    "options": ["69 88 117"]
+  },
+  {
+    "id": "PRO-SPE-05-04-CRYOTECHNICIEN-MEDICAL::secondaire",
+    "label": "Médecin — Cryotechnicien médical",
+    "role": "secondaire",
+    "guidance": "Interface cryo, outils de réveil, stabilisateur post-stase.",
+    "options": ["CLN48"]
+  },
+  {
+    "id": "PRO-SPE-05-05-ANTI-CONTAMINATION::principale",
+    "label": "Médecin — Anti-contamination",
+    "role": "principale",
+    "guidance": "Kit de quarantaine, filtres, antidotes de base, scellés biologiques.",
+    "options": ["CLN21 109 ARM6 21 109"]
+  },
+  {
+    "id": "PRO-SPE-05-05-ANTI-CONTAMINATION::secondaire",
+    "label": "Médecin — Anti-contamination",
+    "role": "secondaire",
+    "guidance": "Kit de quarantaine, filtres, antidotes de base, scellés biologiques.",
+    "options": ["UTL39"]
+  },
+  {
+    "id": "PRO-SPE-05-06-CYBERMEDECIN::principale",
+    "label": "Médecin — Cybermédecin",
+    "role": "principale",
+    "guidance": "Outils prothétiques, connecteurs IAA/implants, sondes neuro-techniques.",
+    "options": ["90 1 114"]
+  },
+  {
+    "id": "PRO-SPE-05-06-CYBERMEDECIN::secondaire",
+    "label": "Médecin — Cybermédecin",
+    "role": "secondaire",
+    "guidance": "Outils prothétiques, connecteurs IAA/implants, sondes neuro-techniques.",
+    "options": ["1"]
+  },
+  {
+    "id": "PRO-SPE-05-07-VITALISTE::principale",
+    "label": "Médecin — Vitaliste",
+    "role": "principale",
+    "guidance": "Focus de soin énergétique, catalyseur vital, bandages conducteurs.",
+    "options": ["3 42 25 MYS77"]
+  },
+  {
+    "id": "PRO-SPE-05-07-VITALISTE::secondaire",
+    "label": "Médecin — Vitaliste",
+    "role": "secondaire",
+    "guidance": "Focus de soin énergétique, catalyseur vital, bandages conducteurs.",
+    "options": ["213"]
+  },
+  {
+    "id": "PRO-SPE-06-01-EVOCATEUR::principale",
+    "label": "Channeler — Évocateur",
+    "role": "principale",
+    "guidance": "Focus offensif, cristal de canalisation, catalyseur élémentaire ou matrice d’arsenal.",
+    "options": ["MYS49 MYS67", "158", "153", "188"]
+  },
+  {
+    "id": "PRO-SPE-06-01-EVOCATEUR::secondaire",
+    "label": "Channeler — Évocateur",
+    "role": "secondaire",
+    "guidance": "Focus offensif, cristal de canalisation, catalyseur élémentaire ou matrice d’arsenal.",
+    "options": ["212"]
+  },
+  {
+    "id": "PRO-SPE-06-02-PRANISTE::principale",
+    "label": "Channeler — Praniste",
+    "role": "principale",
+    "guidance": "Bracelets corporels, sceaux internes, catalyseur Prana.",
+    "options": ["27 @Sceaux_internes 39"]
+  },
+  {
+    "id": "PRO-SPE-06-02-PRANISTE::secondaire",
+    "label": "Channeler — Praniste",
+    "role": "secondaire",
+    "guidance": "Bracelets corporels, sceaux internes, catalyseur Prana.",
+    "options": ["213"]
+  },
+  {
+    "id": "PRO-SPE-06-03-GARDIEN-DE-FLUX::principale",
+    "label": "Channeler — Gardien de flux",
+    "role": "principale",
+    "guidance": "Focus défensif, talisman de barrière, stabilisateur de CAE.",
+    "options": ["56 120 116"]
+  },
+  {
+    "id": "PRO-SPE-06-03-GARDIEN-DE-FLUX::secondaire",
+    "label": "Channeler — Gardien de flux",
+    "role": "secondaire",
+    "guidance": "Focus défensif, talisman de barrière, stabilisateur de CAE.",
+    "options": ["212"]
+  },
+  {
+    "id": "PRO-SPE-06-04-VITALISTE::principale",
+    "label": "Channeler — Vitaliste",
+    "role": "principale",
+    "guidance": "Focus de soin, catalyseur organique, bandes de transfert énergétique.",
+    "options": ["3 38 26"]
+  },
+  {
+    "id": "PRO-SPE-06-04-VITALISTE::secondaire",
+    "label": "Channeler — Vitaliste",
+    "role": "secondaire",
+    "guidance": "Focus de soin, catalyseur organique, bandes de transfert énergétique.",
+    "options": ["MYS77"]
+  },
+  {
+    "id": "PRO-SPE-06-05-DISSIPATEUR::principale",
+    "label": "Channeler — Dissipateur",
+    "role": "principale",
+    "guidance": "Outil de rupture de flux, anneau de dissipation, jauge d'instabilité.",
+    "options": ["105 20 76"]
+  },
+  {
+    "id": "PRO-SPE-06-05-DISSIPATEUR::secondaire",
+    "label": "Channeler — Dissipateur",
+    "role": "secondaire",
+    "guidance": "Outil de rupture de flux, anneau de dissipation, jauge d'instabilité.",
+    "options": ["MYS70"]
+  },
+  {
+    "id": "PRO-SPE-06-06-SURCHARGE::principale",
+    "label": "Channeler — Surchargé",
+    "role": "principale",
+    "guidance": "Régulateur instable, limiteur d'urgence, catalyseur renforcé.",
+    "options": ["100 81 40"]
+  },
+  {
+    "id": "PRO-SPE-06-06-SURCHARGE::secondaire",
+    "label": "Channeler — Surchargé",
+    "role": "secondaire",
+    "guidance": "Régulateur instable, limiteur d'urgence, catalyseur renforcé.",
+    "options": ["215"]
+  },
+  {
+    "id": "PRO-SPE-06-07-INVOCATEUR::principale",
+    "label": "Channeler — Invocateur",
+    "role": "principale",
+    "guidance": "Relique d'ancrage, pacte scellé, matrice d'invocation mineure.",
+    "options": ["102 @pacte_scellé 83"]
+  },
+  {
+    "id": "PRO-SPE-06-07-INVOCATEUR::secondaire",
+    "label": "Channeler — Invocateur",
+    "role": "secondaire",
+    "guidance": "Relique d'ancrage, pacte scellé, matrice d'invocation mineure.",
+    "options": ["212"]
+  },
+  {
+    "id": "PRO-SPE-07-01-CATALYSEURS::principale",
+    "label": "Techno-mage — Catalyseurs",
+    "role": "principale",
+    "guidance": "Catalyseur modulable, batteries de charge, outils de conversion.",
+    "options": ["37 BAT3 48 BAT3"]
+  },
+  {
+    "id": "PRO-SPE-07-01-CATALYSEURS::secondaire",
+    "label": "Techno-mage — Catalyseurs",
+    "role": "secondaire",
+    "guidance": "Catalyseur modulable, batteries de charge, outils de conversion.",
+    "options": ["BAT1"]
+  },
+  {
+    "id": "PRO-SPE-07-02-ARMEMENT-TECHNO-MAGIQUE::principale",
+    "label": "Techno-mage — Armement techno-magique",
+    "role": "principale",
+    "guidance": "Arme hybride légère, modulateur de munitions ou amplificateur de lame.",
+    "options": ["WPN13 137", "WPN32 192", "WPN14 137"]
+  },
+  {
+    "id": "PRO-SPE-07-02-ARMEMENT-TECHNO-MAGIQUE::secondaire",
+    "label": "Techno-mage — Armement techno-magique",
+    "role": "secondaire",
+    "guidance": "Arme hybride légère, modulateur de munitions ou amplificateur de lame.",
+    "options": ["7"]
+  },
+  {
+    "id": "PRO-SPE-07-03-CHAMPS-ET-BOUCLIERS::principale",
+    "label": "Techno-mage — Champs et boucliers",
+    "role": "principale",
+    "guidance": "Projecteur de champ léger, générateur CAE ou plaques énergétiques.",
+    "options": ["134", "171", "199"]
+  },
+  {
+    "id": "PRO-SPE-07-03-CHAMPS-ET-BOUCLIERS::secondaire",
+    "label": "Techno-mage — Champs et boucliers",
+    "role": "secondaire",
+    "guidance": "Projecteur de champ léger, générateur CAE ou plaques énergétiques.",
+    "options": ["215"]
+  },
+  {
+    "id": "PRO-SPE-07-04-ARTEFACTS::principale",
+    "label": "Techno-mage — Artefacts",
+    "role": "principale",
+    "guidance": "Kit d'identification, gants isolants, boîtier de confinement.",
+    "options": ["63 4 47"]
+  },
+  {
+    "id": "PRO-SPE-07-04-ARTEFACTS::secondaire",
+    "label": "Techno-mage — Artefacts",
+    "role": "secondaire",
+    "guidance": "Kit d'identification, gants isolants, boîtier de confinement.",
+    "options": ["4"]
+  },
+  {
+    "id": "PRO-SPE-07-05-MODULES-DE-VAISSEAU::principale",
+    "label": "Techno-mage — Modules de vaisseau",
+    "role": "principale",
+    "guidance": "Interface module, outils d'énergie hybride, schémas de câblage.",
+    "options": ["6 89 @schémas 211"]
+  },
+  {
+    "id": "PRO-SPE-07-05-MODULES-DE-VAISSEAU::secondaire",
+    "label": "Techno-mage — Modules de vaisseau",
+    "role": "secondaire",
+    "guidance": "Interface module, outils d'énergie hybride, schémas de câblage.",
+    "options": ["211"]
+  },
+  {
+    "id": "PRO-SPE-07-06-RITUELS-TECHNIQUES::principale",
+    "label": "Techno-mage — Rituels techniques",
+    "role": "principale",
+    "guidance": "Craies conductrices, balises de cercle, stabilisateurs de procédure.",
+    "options": ["MYS65 MYS79 MYS66"]
+  },
+  {
+    "id": "PRO-SPE-07-06-RITUELS-TECHNIQUES::secondaire",
+    "label": "Techno-mage — Rituels techniques",
+    "role": "secondaire",
+    "guidance": "Craies conductrices, balises de cercle, stabilisateurs de procédure.",
+    "options": ["MYS65"]
+  },
+  {
+    "id": "PRO-SPE-07-07-SURCHARGE-CONTROLEE::principale",
+    "label": "Techno-mage — Surcharge contrôlée",
+    "role": "principale",
+    "guidance": "Régulateur de surcharge, dissipateur d'urgence, catalyseur à verrou.",
+    "options": ["101 54 41"]
+  },
+  {
+    "id": "PRO-SPE-07-07-SURCHARGE-CONTROLEE::secondaire",
+    "label": "Techno-mage — Surcharge contrôlée",
+    "role": "secondaire",
+    "guidance": "Régulateur de surcharge, dissipateur d'urgence, catalyseur à verrou.",
+    "options": ["215"]
+  },
+  {
+    "id": "PRO-SPE-08-01-REPARATEUR-DE-CRISE::principale",
+    "label": "Ingénieur — Réparateur de crise",
+    "role": "principale",
+    "guidance": "Outils rapides, mousse de colmatage, soudeur portable.",
+    "options": ["UTL1 CLN46 115"]
+  },
+  {
+    "id": "PRO-SPE-08-01-REPARATEUR-DE-CRISE::secondaire",
+    "label": "Ingénieur — Réparateur de crise",
+    "role": "secondaire",
+    "guidance": "Outils rapides, mousse de colmatage, soudeur portable.",
+    "options": ["CLN46"]
+  },
+  {
+    "id": "PRO-SPE-08-02-MODULES-DE-VAISSEAU::principale",
+    "label": "Ingénieur — Modules de vaisseau",
+    "role": "principale",
+    "guidance": "Kit module, câbles lourds, interface maintenance vaisseau.",
+    "options": ["79 29 6 UTL1"]
+  },
+  {
+    "id": "PRO-SPE-08-02-MODULES-DE-VAISSEAU::secondaire",
+    "label": "Ingénieur — Modules de vaisseau",
+    "role": "secondaire",
+    "guidance": "Kit module, câbles lourds, interface maintenance vaisseau.",
+    "options": ["211"]
+  },
+  {
+    "id": "PRO-SPE-08-03-DRONES::principale",
+    "label": "Ingénieur — Drones",
+    "role": "principale",
+    "guidance": "Mini-drone utilitaire ou châssis de drone incomplet.",
+    "options": ["189", "44"]
+  },
+  {
+    "id": "PRO-SPE-08-03-DRONES::secondaire",
+    "label": "Ingénieur — Drones",
+    "role": "secondaire",
+    "guidance": "Mini-drone utilitaire ou châssis de drone incomplet.",
+    "options": ["214"]
+  },
+  {
+    "id": "PRO-SPE-08-04-ROBOTIQUE::principale",
+    "label": "Ingénieur — Robotique",
+    "role": "principale",
+    "guidance": "Outils robotiques, pièces de servomoteur, interface corps IAA.",
+    "options": ["91 112 68"]
+  },
+  {
+    "id": "PRO-SPE-08-04-ROBOTIQUE::secondaire",
+    "label": "Ingénieur — Robotique",
+    "role": "secondaire",
+    "guidance": "Outils robotiques, pièces de servomoteur, interface corps IAA.",
+    "options": ["211"]
+  },
+  {
+    "id": "PRO-SPE-08-05-SABOTEUR::principale",
+    "label": "Ingénieur — Saboteur",
+    "role": "principale",
+    "guidance": "Charges contrôlées, outils de neutralisation, pièges mécaniques simples.",
+    "options": ["43 80 UTL62"]
+  },
+  {
+    "id": "PRO-SPE-08-05-SABOTEUR::secondaire",
+    "label": "Ingénieur — Saboteur",
+    "role": "secondaire",
+    "guidance": "Charges contrôlées, outils de neutralisation, pièges mécaniques simples.",
+    "options": ["214"]
+  },
+  {
+    "id": "PRO-SPE-08-06-CONSTRUCTEUR-DE-TERRAIN::principale",
+    "label": "Ingénieur — Constructeur de terrain",
+    "role": "principale",
+    "guidance": "Kit d'abri, ancrages, imprimante de terrain limitée ou plaques légères.",
+    "options": ["UTL8 19 179", "UTL8 19 200"]
+  },
+  {
+    "id": "PRO-SPE-08-06-CONSTRUCTEUR-DE-TERRAIN::secondaire",
+    "label": "Ingénieur — Constructeur de terrain",
+    "role": "secondaire",
+    "guidance": "Kit d'abri, ancrages, imprimante de terrain limitée ou plaques légères.",
+    "options": ["UTL29"]
+  },
+  {
+    "id": "PRO-SPE-08-07-ARMURIER::principale",
+    "label": "Ingénieur — Armurier",
+    "role": "principale",
+    "guidance": "Outils d'armurier, pièces d'armes, kit de modification simple.",
+    "options": ["87 94 78"]
+  },
+  {
+    "id": "PRO-SPE-08-07-ARMURIER::secondaire",
+    "label": "Ingénieur — Armurier",
+    "role": "secondaire",
+    "guidance": "Outils d'armurier, pièces d'armes, kit de modification simple.",
+    "options": ["UTL1"]
+  },
+  {
+    "id": "PRO-SPE-09-01-PILOTE-DE-NAVETTE::principale",
+    "label": "Pilote — Pilote de navette",
+    "role": "principale",
+    "guidance": "Interface navette, carte de procédures, combinaison de vol renforcée.",
+    "options": ["70 @procédures_navette 129"]
+  },
+  {
+    "id": "PRO-SPE-09-01-PILOTE-DE-NAVETTE::secondaire",
+    "label": "Pilote — Pilote de navette",
+    "role": "secondaire",
+    "guidance": "Interface navette, carte de procédures, combinaison de vol renforcée.",
+    "options": ["@procédures_navette"]
+  },
+  {
+    "id": "PRO-SPE-09-02-PILOTE-DE-CHASSE::principale",
+    "label": "Pilote — Pilote de chasse",
+    "role": "principale",
+    "guidance": "Interface réflexe, casque de visée, harnais anti-G.",
+    "options": ["72 34 58"]
+  },
+  {
+    "id": "PRO-SPE-09-02-PILOTE-DE-CHASSE::secondaire",
+    "label": "Pilote — Pilote de chasse",
+    "role": "secondaire",
+    "guidance": "Interface réflexe, casque de visée, harnais anti-G.",
+    "options": ["@procédures_chasse"]
+  },
+  {
+    "id": "PRO-SPE-09-03-MAN-UVRES-D-EVASION::principale",
+    "label": "Pilote — Manœuvres d'évasion",
+    "role": "principale",
+    "guidance": "Module d'alerte trajectoire, simulateur personnel, capteurs de collision.",
+    "options": ["13 @Simulateur_de_trajectoire 32"]
+  },
+  {
+    "id": "PRO-SPE-09-03-MAN-UVRES-D-EVASION::secondaire",
+    "label": "Pilote — Manœuvres d'évasion",
+    "role": "secondaire",
+    "guidance": "Module d'alerte trajectoire, simulateur personnel, capteurs de collision.",
+    "options": ["@procédures_évasion"]
+  },
+  {
+    "id": "PRO-SPE-09-04-AS-DU-CRASH-CONTROLE::principale",
+    "label": "Pilote — As du crash contrôlé",
+    "role": "principale",
+    "guidance": "Kit d'urgence cockpit, balises d'impact, harnais de survie crash.",
+    "options": ["UTL11 UTL54 22 60"]
+  },
+  {
+    "id": "PRO-SPE-09-04-AS-DU-CRASH-CONTROLE::secondaire",
+    "label": "Pilote — As du crash contrôlé",
+    "role": "secondaire",
+    "guidance": "Kit d'urgence cockpit, balises d'impact, harnais de survie crash.",
+    "options": ["@procédures_crash"]
+  },
+  {
+    "id": "PRO-SPE-09-05-COMBAT-EMBARQUE::principale",
+    "label": "Pilote — Combat embarqué",
+    "role": "principale",
+    "guidance": "Interface armement secondaire, viseur embarqué, protocole tourelles.",
+    "options": ["66 125 @protocole_tourelles"]
+  },
+  {
+    "id": "PRO-SPE-09-05-COMBAT-EMBARQUE::secondaire",
+    "label": "Pilote — Combat embarqué",
+    "role": "secondaire",
+    "guidance": "Interface armement secondaire, viseur embarqué, protocole tourelles.",
+    "options": ["@protocole_tourelles"]
+  },
+  {
+    "id": "PRO-SPE-09-06-PILOTAGE-ASSISTE-PAR-XIREA::principale",
+    "label": "Pilote — Pilotage assisté par Xirea",
+    "role": "principale",
+    "guidance": "Clé d'accès IA, module de dialogue cockpit, protocole assisté.",
+    "options": ["@clé_IA @Dialogue_cockpit @protocole_assisté"]
+  },
+  {
+    "id": "PRO-SPE-09-06-PILOTAGE-ASSISTE-PAR-XIREA::secondaire",
+    "label": "Pilote — Pilotage assisté par Xirea",
+    "role": "secondaire",
+    "guidance": "Clé d'accès IA, module de dialogue cockpit, protocole assisté.",
+    "options": ["@protocole_assisté"]
+  },
+  {
+    "id": "PRO-SPE-09-07-VEHICULES-TERRESTRES::principale",
+    "label": "Pilote — Véhicules terrestres",
+    "role": "principale",
+    "guidance": "Interface rover/moto, outils de terrain, harnais de conduite hostile.",
+    "options": ["73 UTL1 59"]
+  },
+  {
+    "id": "PRO-SPE-09-07-VEHICULES-TERRESTRES::secondaire",
+    "label": "Pilote — Véhicules terrestres",
+    "role": "secondaire",
+    "guidance": "Interface rover/moto, outils de terrain, harnais de conduite hostile.",
+    "options": ["@procédures_rover"]
+  },
+  {
+    "id": "PRO-SPE-10-01-PIRATAGE-OFFENSIF::principale",
+    "label": "Interfaceur — Piratage offensif",
+    "role": "principale",
+    "guidance": "Deck d'intrusion, scripts d'attaque, clés de forçage.",
+    "options": ["50 @Scripts 46"]
+  },
+  {
+    "id": "PRO-SPE-10-01-PIRATAGE-OFFENSIF::secondaire",
+    "label": "Interfaceur — Piratage offensif",
+    "role": "secondaire",
+    "guidance": "Deck d'intrusion, scripts d'attaque, clés de forçage.",
+    "options": ["211"]
+  },
+  {
+    "id": "PRO-SPE-10-02-DEFENSE-NUMERIQUE::principale",
+    "label": "Interfaceur — Défense numérique",
+    "role": "principale",
+    "guidance": "Pare-feu portable, routines de défense, analyseur d'intrusion.",
+    "options": ["@Pare-feu_personnel @Routine_de_défense @Moniteur_d’intégrité"]
+  },
+  {
+    "id": "PRO-SPE-10-02-DEFENSE-NUMERIQUE::secondaire",
+    "label": "Interfaceur — Défense numérique",
+    "role": "secondaire",
+    "guidance": "Pare-feu portable, routines de défense, analyseur d'intrusion.",
+    "options": ["@Routine_simple"]
+  },
+  {
+    "id": "PRO-SPE-10-03-DIALOGUE-IAA::principale",
+    "label": "Interfaceur — Dialogue IAA",
+    "role": "principale",
+    "guidance": "Interface sociale IAA, protocole de traduction émotionnelle, logs relationnels.",
+    "options": ["@Module_social_IAA @traduction_émotionnelle @logs UTL55"]
+  },
+  {
+    "id": "PRO-SPE-10-03-DIALOGUE-IAA::secondaire",
+    "label": "Interfaceur — Dialogue IAA",
+    "role": "secondaire",
+    "guidance": "Interface sociale IAA, protocole de traduction émotionnelle, logs relationnels.",
+    "options": ["@logs"]
+  },
+  {
+    "id": "PRO-SPE-10-04-XIREA-PROFOND::principale",
+    "label": "Interfaceur — Xirea profond",
+    "role": "principale",
+    "guidance": "Clé d'accès limitée, terminal sécurisé, protocole de dialogue Xirea.",
+    "options": ["@clé_limitée 123 @protocole_Xirea"]
+  },
+  {
+    "id": "PRO-SPE-10-04-XIREA-PROFOND::secondaire",
+    "label": "Interfaceur — Xirea profond",
+    "role": "secondaire",
+    "guidance": "Clé d'accès limitée, terminal sécurisé, protocole de dialogue Xirea.",
+    "options": ["@protocole_Xirea"]
+  },
+  {
+    "id": "PRO-SPE-10-05-DRONES-LOGICIELS::principale",
+    "label": "Interfaceur — Drones logiciels",
+    "role": "principale",
+    "guidance": "Agents logiciels, routines autonomes, espace de calcul personnel.",
+    "options": ["@Agents_logiciels @Routine_autonome @Quota_de_calcul"]
+  },
+  {
+    "id": "PRO-SPE-10-05-DRONES-LOGICIELS::secondaire",
+    "label": "Interfaceur — Drones logiciels",
+    "role": "secondaire",
+    "guidance": "Agents logiciels, routines autonomes, espace de calcul personnel.",
+    "options": ["@Routine_simple"]
+  },
+  {
+    "id": "PRO-SPE-10-06-GUERRE-ELECTRONIQUE::principale",
+    "label": "Interfaceur — Guerre électronique",
+    "role": "principale",
+    "guidance": "Brouilleur léger, capteurs passifs, analyseur de signal.",
+    "options": ["28 33 17"]
+  },
+  {
+    "id": "PRO-SPE-10-06-GUERRE-ELECTRONIQUE::secondaire",
+    "label": "Interfaceur — Guerre électronique",
+    "role": "secondaire",
+    "guidance": "Brouilleur léger, capteurs passifs, analyseur de signal.",
+    "options": ["214"]
+  },
+  {
+    "id": "PRO-SPE-10-07-INTERFACE-TECHNO-MAGIQUE::principale",
+    "label": "Interfaceur — Interface techno-magique",
+    "role": "principale",
+    "guidance": "Convertisseur signal/flux, sonde hybride, pare-feu techno-magique.",
+    "options": ["49 10 @Pare-feu_hybride"]
+  },
+  {
+    "id": "PRO-SPE-10-07-INTERFACE-TECHNO-MAGIQUE::secondaire",
+    "label": "Interfaceur — Interface techno-magique",
+    "role": "secondaire",
+    "guidance": "Convertisseur signal/flux, sonde hybride, pare-feu techno-magique.",
+    "options": ["10"]
+  },
+  {
+    "id": "PRO-SPE-11-01-SURVIVALISTE-PLANETAIRE::principale",
+    "label": "Explorateur — Survivaliste planétaire",
+    "role": "principale",
+    "guidance": "Kit de survie avancé, filtre, allume-feu, couverture thermique.",
+    "options": ["UTL19 UTL23 UTL30 UTL23 UTL30 CLN48"]
+  },
+  {
+    "id": "PRO-SPE-11-01-SURVIVALISTE-PLANETAIRE::secondaire",
+    "label": "Explorateur — Survivaliste planétaire",
+    "role": "secondaire",
+    "guidance": "Kit de survie avancé, filtre, allume-feu, couverture thermique.",
+    "options": ["UTL23"]
+  },
+  {
+    "id": "PRO-SPE-11-02-RECONNAISSANCE::principale",
+    "label": "Explorateur — Reconnaissance",
+    "role": "principale",
+    "guidance": "Camouflage léger, jumelles/scanner discret, balises silencieuses.",
+    "options": ["31 181 24", "31 206 24"]
+  },
+  {
+    "id": "PRO-SPE-11-02-RECONNAISSANCE::secondaire",
+    "label": "Explorateur — Reconnaissance",
+    "role": "secondaire",
+    "guidance": "Camouflage léger, jumelles/scanner discret, balises silencieuses.",
+    "options": ["UTL54"]
+  },
+  {
+    "id": "PRO-SPE-11-03-CARTOGRAPHE::principale",
+    "label": "Explorateur — Cartographe",
+    "role": "principale",
+    "guidance": "Drone cartographique simple, balises de route, module de carte.",
+    "options": ["55 UTL54 UTL15"]
+  },
+  {
+    "id": "PRO-SPE-11-03-CARTOGRAPHE::secondaire",
+    "label": "Explorateur — Cartographe",
+    "role": "secondaire",
+    "guidance": "Drone cartographique simple, balises de route, module de carte.",
+    "options": ["UTL54"]
+  },
+  {
+    "id": "PRO-SPE-11-04-XENOPISTE::principale",
+    "label": "Explorateur — Xénopiste",
+    "role": "principale",
+    "guidance": "Kit de pistage, pièges non létaux, analyseur de traces.",
+    "options": ["97 96 18"]
+  },
+  {
+    "id": "PRO-SPE-11-04-XENOPISTE::secondaire",
+    "label": "Explorateur — Xénopiste",
+    "role": "secondaire",
+    "guidance": "Kit de pistage, pièges non létaux, analyseur de traces.",
+    "options": ["220"]
+  },
+  {
+    "id": "PRO-SPE-11-05-PRELEVEUR-SCIENTIFIQUE::principale",
+    "label": "Explorateur — Préleveur scientifique",
+    "role": "principale",
+    "guidance": "Kit d'échantillons, contenants stériles, scanner de terrain.",
+    "options": ["UTL9 CLN9 9"]
+  },
+  {
+    "id": "PRO-SPE-11-05-PRELEVEUR-SCIENTIFIQUE::secondaire",
+    "label": "Explorateur — Préleveur scientifique",
+    "role": "secondaire",
+    "guidance": "Kit d'échantillons, contenants stériles, scanner de terrain.",
+    "options": ["CLN9"]
+  },
+  {
+    "id": "PRO-SPE-11-06-SCANNEUR-D-ANOMALIES::principale",
+    "label": "Explorateur — Scanneur d'anomalies",
+    "role": "principale",
+    "guidance": "Détecteur d'anomalie, jauge de flux, balises de mesure.",
+    "options": ["51 75 23"]
+  },
+  {
+    "id": "PRO-SPE-11-06-SCANNEUR-D-ANOMALIES::secondaire",
+    "label": "Explorateur — Scanneur d'anomalies",
+    "role": "secondaire",
+    "guidance": "Détecteur d'anomalie, jauge de flux, balises de mesure.",
+    "options": ["MYS71"]
+  },
+  {
+    "id": "PRO-SPE-11-07-COLONISATION-AVANCEE::principale",
+    "label": "Explorateur — Colonisation avancée",
+    "role": "principale",
+    "guidance": "Kit d'analyse sol/eau, graines tests, module d'habitabilité.",
+    "options": ["14 5 @Contrôle_d’habitabilité UTL9"]
+  },
+  {
+    "id": "PRO-SPE-11-07-COLONISATION-AVANCEE::secondaire",
+    "label": "Explorateur — Colonisation avancée",
+    "role": "secondaire",
+    "guidance": "Kit d'analyse sol/eau, graines tests, module d'habitabilité.",
+    "options": ["5"]
+  },
+  {
+    "id": "PRO-SPE-12-01-COMMANDANT::principale",
+    "label": "Émissaire — Commandant",
+    "role": "principale",
+    "guidance": "Interface de commandement, codes d'ordre, insigne ou accréditation d'autorité.",
+    "options": ["67 @codes_ordre @insigne", "67 @codes_ordre @accréditation"]
+  },
+  {
+    "id": "PRO-SPE-12-01-COMMANDANT::secondaire",
+    "label": "Émissaire — Commandant",
+    "role": "secondaire",
+    "guidance": "Interface de commandement, codes d'ordre, insigne ou accréditation d'autorité.",
+    "options": ["@accréditation_mineure"]
+  },
+  {
+    "id": "PRO-SPE-12-02-NEGOCIATEUR::principale",
+    "label": "Émissaire — Négociateur",
+    "role": "principale",
+    "guidance": "Traducteur avancé, dossier diplomatique, tenue protocolaire.",
+    "options": ["@Lexique_expert @dossier_diplomatique UTL38"]
+  },
+  {
+    "id": "PRO-SPE-12-02-NEGOCIATEUR::secondaire",
+    "label": "Émissaire — Négociateur",
+    "role": "secondaire",
+    "guidance": "Traducteur avancé, dossier diplomatique, tenue protocolaire.",
+    "options": ["@dossier_diplomatique"]
+  },
+  {
+    "id": "PRO-SPE-12-03-MARCHAND::principale",
+    "label": "Émissaire — Marchand",
+    "role": "principale",
+    "guidance": "Terminal commercial, contrats vierges, base de prix et troc.",
+    "options": ["UTL55 @contrats @base_prix"]
+  },
+  {
+    "id": "PRO-SPE-12-03-MARCHAND::secondaire",
+    "label": "Émissaire — Marchand",
+    "role": "secondaire",
+    "guidance": "Terminal commercial, contrats vierges, base de prix et troc.",
+    "options": ["@base_prix"]
+  },
+  {
+    "id": "PRO-SPE-12-04-MANIPULATEUR::principale",
+    "label": "Émissaire — Manipulateur",
+    "role": "principale",
+    "guidance": "Faux dossiers, module de voix, outils de discrétion sociale.",
+    "options": ["@faux_dossiers 126 53"]
+  },
+  {
+    "id": "PRO-SPE-12-04-MANIPULATEUR::secondaire",
+    "label": "Émissaire — Manipulateur",
+    "role": "secondaire",
+    "guidance": "Faux dossiers, module de voix, outils de discrétion sociale.",
+    "options": ["@dossier_couverture"]
+  },
+  {
+    "id": "PRO-SPE-12-05-MENEUR-INSPIRANT::principale",
+    "label": "Émissaire — Meneur inspirant",
+    "role": "principale",
+    "guidance": "Commlink de groupe, symbole fédérateur, module de moral.",
+    "options": ["UTL49 @symbole @Coordination_morale"]
+  },
+  {
+    "id": "PRO-SPE-12-05-MENEUR-INSPIRANT::secondaire",
+    "label": "Émissaire — Meneur inspirant",
+    "role": "secondaire",
+    "guidance": "Commlink de groupe, symbole fédérateur, module de moral.",
+    "options": ["@symbole"]
+  },
+  {
+    "id": "PRO-SPE-12-06-PREMIER-CONTACT::principale",
+    "label": "Émissaire — Premier contact",
+    "role": "principale",
+    "guidance": "Traducteur culturel, protocole non-humain, kit d'offrandes ou d'échantillons.",
+    "options": [
+      "@Guide_culturel @protocole_non_humain @offrandes",
+      "@Guide_culturel @protocole_non_humain UTL9"
+    ]
+  },
+  {
+    "id": "PRO-SPE-12-06-PREMIER-CONTACT::secondaire",
+    "label": "Émissaire — Premier contact",
+    "role": "secondaire",
+    "guidance": "Traducteur culturel, protocole non-humain, kit d'offrandes ou d'échantillons.",
+    "options": ["@protocole_non_humain"]
+  },
+  {
+    "id": "PRO-SPE-12-07-AGENT-POLITIQUE::principale",
+    "label": "Émissaire — Agent politique",
+    "role": "principale",
+    "guidance": "Dossiers de faction, sceaux administratifs, outils de propagande.",
+    "options": ["@dossiers_faction @sceaux @Dossier_de_campagne"]
+  },
+  {
+    "id": "PRO-SPE-12-07-AGENT-POLITIQUE::secondaire",
+    "label": "Émissaire — Agent politique",
+    "role": "secondaire",
+    "guidance": "Dossiers de faction, sceaux administratifs, outils de propagande.",
+    "options": ["@dossier_faction"]
+  }
+]

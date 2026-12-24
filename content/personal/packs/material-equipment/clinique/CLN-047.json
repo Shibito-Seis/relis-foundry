@@ -20,12 +20,22 @@
         "8 h/cellule",
         "déplace la Balance thermique personnelle d’un cran vers 0 si la puissance suffit",
         "046"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Matériel médical"],
+        "Sous-famille": ["Respiration, EVA et température"],
+        "Accès": ["Spécialisé"],
+        "Fonction": ["medical"],
+        "Conditionnement": ["1 unité · 8 h/cellule"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.32,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -62,7 +72,9 @@
         "labelSnapshot": "",
         "missingPolicy": "diagnose"
       },
-      "equipmentProfile": {},
+      "equipmentProfile": {
+        "functionalCategory": "medical"
+      },
       "condition": "intact",
       "wear": 0,
       "charges": {
@@ -84,7 +96,23 @@
       "maximum": null,
       "rechargeable": false
     },
-    "supplyProfile": {}
+    "supplyProfile": {},
+    "level": 2,
+    "referencePrice": {
+      "amount": 750,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "clinique"
 }

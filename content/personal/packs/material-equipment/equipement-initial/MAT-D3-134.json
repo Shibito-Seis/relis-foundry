@@ -1,0 +1,163 @@
+{
+  "relisId": "MAT-D3-134",
+  "name": "Écran énergétique de poignet",
+  "type": "equipment",
+  "folder": "Équipement initial",
+  "tags": ["materiel", "creation"],
+  "system": {
+    "description": "<p>Porté à l’avant-bras, cet écran intercepte les atteintes énergétiques sans relever la CAE. Sa cellule légère dépense 1 CE à l’activation puis 1 CE par tranche de dix minutes entamée. L’écran absorbe 1d4 dans la limite des dégâts et de ses 4 RB. À épuisement, le champ tombe. Une minute et 1 CE restaurent 4 RB avant réactivation.</p>",
+    "traits": [],
+    "requirementRefs": [],
+    "effectRefs": [],
+    "catalog": {
+      "kind": "barrier",
+      "sourceSection": "10-D3 · Équipement initial",
+      "creationKey": "134",
+      "columns": {
+        "Empl.": 1
+      },
+      "facets": {
+        "Catégorie": ["Champs et barrières"],
+        "Famille": ["Générateurs de champ"],
+        "Sous-famille": ["énergie"],
+        "Accès": ["specialized"],
+        "Fonction": ["generator"],
+        "Protection": ["barrier"],
+        "Port": ["bracelet"],
+        "Emplacement": ["Avant-bras", "bracelet"],
+        "Conditionnement": ["Unité"],
+        "Compatibilité": ["Cellule légère standard", "Avant-bras libre"],
+        "Alimentation": ["cell"],
+        "Technologie": ["Champ énergétique"],
+        "Format électrique": ["light"],
+        "Classe de puissance": ["light"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "cell": "MAT-RES-BAT-002-CELLULE-LEGERE-STANDARD",
+      "nativeCell": {
+        "slots": 1,
+        "format": "light",
+        "interface": "cell",
+        "powerClass": "light",
+        "technology": "electric",
+        "cost": "1 CE à l’activation puis 1 CE par tranche de 10 min entamée"
+      },
+      "forearm": true,
+      "personalField": true
+    },
+    "physical": {
+      "quantity": 1,
+      "unit": "count",
+      "massEach": 1.25,
+      "volumeEach": null,
+      "bulkEach": null,
+      "containerRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "container",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "locationKey": "",
+      "custodianRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Actor",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "ownershipState": "owned",
+      "accessibility": "stored",
+      "maintenanceRefs": [],
+      "equipState": "stored",
+      "bodyId": "",
+      "hands": 0,
+      "hostRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Item",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "equipmentProfile": {
+        "functionalCategory": "generator",
+        "family": "wearable",
+        "slotsConfigured": true,
+        "bodySlots": ["bracelet"],
+        "wearForm": "bracelet",
+        "requiredSlots": {},
+        "interfaceIds": ["cell"],
+        "providedSlots": {
+          "power": 1
+        }
+      },
+      "condition": "intact",
+      "wear": 0,
+      "charges": {
+        "current": null,
+        "maximum": null,
+        "unit": "charge"
+      },
+      "expiresAt": {
+        "worldTime": null,
+        "calendarId": "",
+        "displayOverride": "",
+        "precision": "exact"
+      },
+      "identified": true
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 950,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    },
+    "protectionProfile": {
+      "kind": "barrier",
+      "access": "specialized",
+      "barrierCurrent": 4,
+      "barrierMaximum": 4,
+      "barrierKind": "personal",
+      "barrierCompatibilities": ["Énergie uniquement"],
+      "absorptionFormula": "1d4",
+      "activationCost": 1,
+      "upkeep": "1 CE/10 min",
+      "rechargeRatePerCe": 4,
+      "rechargeDuration": "1 minute",
+      "interception": "Personnel",
+      "collapseEffect": "Effondrement à 0 RB ; réactivation après restauration d’au moins 1 RB.",
+      "constraintSummary": "Un seul champ actif. Sans bonus CAE. Solidité 1, PV 8. Activation et entretien 1 CE chacun."
+    },
+    "energyProfile": {
+      "kind": "",
+      "format": "light",
+      "formatId": "light",
+      "powerClass": "light",
+      "powerClassId": "light",
+      "technology": "electric",
+      "technologyId": "electric",
+      "interfaceId": "cell",
+      "current": null,
+      "maximum": null,
+      "rechargeable": false
+    },
+    "supplyProfile": {}
+  }
+}

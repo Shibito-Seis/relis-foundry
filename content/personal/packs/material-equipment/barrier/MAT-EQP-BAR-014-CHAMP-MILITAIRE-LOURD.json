@@ -25,12 +25,36 @@
         "Gén. Sol./PV": "6/30",
         "Empl.": "10",
         "Prix": "22 000"
+      },
+      "facets": {
+        "Catégorie": ["Champs et barrières"],
+        "Famille": ["Générateurs de champ"],
+        "Sous-famille": ["Champs"],
+        "Fonction": ["generator"],
+        "Protection": ["barrier"],
+        "Conditionnement": ["1 pièce"],
+        "Alimentation": ["cell"],
+        "Compatibilité": ["Bloc industriel"],
+        "Technologie": ["Champ énergétique"],
+        "Format électrique": ["industrial"],
+        "Classe de puissance": ["industrial"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "cell": "MAT-RES-BAT-005-BLOC-INDUSTRIEL",
+      "nativeCell": {
+        "slots": 1,
+        "format": "industrial",
+        "interface": "cell",
+        "powerClass": "industrial",
+        "technology": null,
+        "capacity": 96
       }
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 7.9,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -71,7 +95,11 @@
         "family": "manipulable",
         "functionalCategory": "generator",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "interfaceIds": ["cell"],
+        "providedSlots": {
+          "power": 1
+        }
       },
       "condition": "intact",
       "wear": 0,
@@ -108,7 +136,12 @@
       "kind": "",
       "current": null,
       "maximum": null,
-      "rechargeable": false
+      "rechargeable": false,
+      "format": "industrial",
+      "formatId": "industrial",
+      "powerClass": "industrial",
+      "powerClassId": "industrial",
+      "interfaceId": "cell"
     },
     "supplyProfile": {},
     "protectionProfile": {

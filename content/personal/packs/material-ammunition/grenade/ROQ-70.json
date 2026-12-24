@@ -17,12 +17,23 @@
         "Interface": "tube compatible",
         "Prix standard": "250",
         "Conditionnement": "unité"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Projectiles"],
+        "Sous-famille": ["grenade"],
+        "Fonction": ["munition"],
+        "Conditionnement": ["unité"],
+        "Compatibilité": ["Roquette 70 mm"],
+        "Calibre": ["ROQ-70"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.3,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -104,7 +115,8 @@
       "specialTraits": [],
       "recoverable": false,
       "loadOrder": 0
-    }
+    },
+    "level": 2
   },
   "folder": "grenade"
 }

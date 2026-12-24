@@ -20,12 +20,22 @@
         "24 h par cellule",
         "mesure Oxygénation, CO2-C, pouls et confiance du signal ; ne mesure pas l’air de la salle",
         "037"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Matériel médical"],
+        "Sous-famille": ["Diagnostic et suivi"],
+        "Accès": ["Médical"],
+        "Fonction": ["medical"],
+        "Conditionnement": ["1 unité · 24 h par cellule"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.18,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -62,7 +72,9 @@
         "labelSnapshot": "",
         "missingPolicy": "diagnose"
       },
-      "equipmentProfile": {},
+      "equipmentProfile": {
+        "functionalCategory": "medical"
+      },
       "condition": "intact",
       "wear": 0,
       "charges": {
@@ -84,7 +96,23 @@
       "maximum": null,
       "rechargeable": false
     },
-    "supplyProfile": {}
+    "supplyProfile": {},
+    "level": 1,
+    "referencePrice": {
+      "amount": 600,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "clinique"
 }

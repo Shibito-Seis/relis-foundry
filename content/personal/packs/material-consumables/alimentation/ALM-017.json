@@ -20,12 +20,21 @@
         "30 j / 72 portions",
         "5 j froid",
         "stolons ; cycle court et fragile"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Alimentation"],
+        "Sous-famille": ["Fruits terrestres cultivables"],
+        "Fonction": ["alimentation"],
+        "Conditionnement": ["150 g"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.15,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -78,7 +87,7 @@
       },
       "identified": true
     },
-    "level": 150,
+    "level": 0,
     "consumableProfile": {
       "kind": "utility",
       "effectSummary": "5 j froid"
@@ -88,6 +97,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 4,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "alimentation"

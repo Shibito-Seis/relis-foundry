@@ -33,12 +33,58 @@
         "unitaryFormulaId": "one-plus-dexterity",
         "automationLot": "10-F",
         "mayLoadOneByOne": true
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["physicalLongGun"],
+        "Sous-famille": ["Fusils à pompe"],
+        "Technologie": ["Balistique"],
+        "Accès": ["common"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Calibre 12, chambre 70 mm", "Rail optique"],
+        "Usage": ["ranged"],
+        "Portée": ["8/24"],
+        "Cadence": ["single"],
+        "Alimentation": ["internal"],
+        "Mains": ["two"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": ["Balistique", "Brutale 2", "Dispersion", "Brutale"],
+        "Signature": ["loud"],
+        "Calibre": ["CART-12"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "feed": {
+        "magazine": null,
+        "ammunition": "CART-12",
+        "capacity": 6
+      },
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "balistique",
+          "family": "Balistique",
+          "value": null
+        },
+        {
+          "id": "brutale",
+          "family": "Brutale",
+          "value": "2"
+        },
+        {
+          "id": "dispersion",
+          "family": "Dispersion",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 3.3,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -78,7 +124,11 @@
       "equipmentProfile": {
         "family": "manipulable",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "providedSlots": {
+          "optic": 1
+        },
+        "interfaceIds": ["sightRail"]
       },
       "condition": "intact",
       "wear": 0,
@@ -118,7 +168,7 @@
       "attackMode": "ranged",
       "defenseTarget": "cap",
       "handsMode": "two",
-      "skillId": "melee",
+      "skillId": "shooting",
       "attributeId": "dexterity",
       "accuracy": 0,
       "damageDice": 1,
@@ -144,7 +194,7 @@
       "feedInterface": "tubularMagazine",
       "internalCapacity": 6,
       "batterySlotCount": null,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": ["shotgun"],
       "acousticSignature": "loud",
       "ammunitionConsumption": {

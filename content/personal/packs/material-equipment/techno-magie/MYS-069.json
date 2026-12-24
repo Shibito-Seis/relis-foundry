@@ -18,12 +18,22 @@
         "20 m",
         "relie jusqu’à quatre nœuds rituels",
         "rupture coupe la liaison"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Magie et techno-magie"],
+        "Sous-famille": ["Réactifs et nécessaires rituels"],
+        "Fonction": ["tool"],
+        "Conditionnement": ["20 m"],
+        "Technologie": ["Conduction"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.13,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -60,7 +70,9 @@
         "labelSnapshot": "",
         "missingPolicy": "diagnose"
       },
-      "equipmentProfile": {},
+      "equipmentProfile": {
+        "functionalCategory": "tool"
+      },
       "condition": "intact",
       "wear": 0,
       "charges": {
@@ -76,14 +88,29 @@
       },
       "identified": true
     },
-    "level": null,
+    "level": 1,
     "energyProfile": {
       "kind": "",
       "current": null,
       "maximum": null,
       "rechargeable": false
     },
-    "supplyProfile": {}
+    "supplyProfile": {},
+    "referencePrice": {
+      "amount": 120,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "techno-magie"
 }

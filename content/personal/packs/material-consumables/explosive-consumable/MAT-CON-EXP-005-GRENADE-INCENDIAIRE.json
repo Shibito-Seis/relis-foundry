@@ -20,12 +20,21 @@
         "Déf.": "CAE",
         "Effet principal": "2d6 Thermique ; zone inflammable 2 tours",
         "Prix": "300"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Explosifs"],
+        "Sous-famille": ["grenade"],
+        "Fonction": ["consommable spécialisé"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.33,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -98,7 +107,8 @@
       "kind": "grenade",
       "actionCost": 1,
       "area": "Explosion 2",
-      "effectSummary": "2d6 Thermique ; zone inflammable 2 tours"
+      "effectSummary": "2d6 Thermique ; zone inflammable 2 tours",
+      "activation": "1+1 Actions"
     },
     "energyProfile": {
       "kind": "",

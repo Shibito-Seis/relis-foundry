@@ -19,12 +19,21 @@
         "2 personnes",
         "cordes, harnais, pitons ; +2 sécurisation",
         "ancrage réel requis"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Survie"],
+        "Sous-famille": ["Bivouac et environnement"],
+        "Fonction": ["tool"],
+        "Conditionnement": ["1 ensemble · 2 personnes"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 2.45,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -61,7 +70,9 @@
         "labelSnapshot": "",
         "missingPolicy": "diagnose"
       },
-      "equipmentProfile": {},
+      "equipmentProfile": {
+        "functionalCategory": "tool"
+      },
       "condition": "intact",
       "wear": 0,
       "charges": {
@@ -84,7 +95,22 @@
       "maximum": null,
       "rechargeable": false
     },
-    "supplyProfile": {}
+    "supplyProfile": {},
+    "referencePrice": {
+      "amount": 250,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "utilitaire"
 }

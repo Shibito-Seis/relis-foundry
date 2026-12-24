@@ -18,12 +18,22 @@
         "1",
         "Stabilité +1 contre déplacement du cercle",
         "exige fixation structurelle"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Magie et techno-magie"],
+        "Sous-famille": ["Réactifs et nécessaires rituels"],
+        "Fonction": ["réactif"],
+        "Conditionnement": ["1"],
+        "Technologie": ["technomagical"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.28,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -76,7 +86,7 @@
       },
       "identified": true
     },
-    "level": null,
+    "level": 1,
     "consumableProfile": {
       "kind": "matrix",
       "effectSummary": "Stabilité +1 contre déplacement du cercle"
@@ -86,6 +96,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 250,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "techno-magie"

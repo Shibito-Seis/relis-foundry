@@ -1,0 +1,119 @@
+{
+  "relisId": "MAT-D3-M190",
+  "name": "Chargeur — Mitraillette",
+  "type": "container",
+  "folder": "Équipement initial",
+  "tags": ["materiel", "creation"],
+  "system": {
+    "description": "<p>Le profil étroit de ce chargeur suit le puits de la mitraillette. Il reçoit dix-huit cartouches de 9 mm et se distingue au toucher du chargeur court du pistolet.</p>",
+    "traits": [],
+    "requirementRefs": [],
+    "effectRefs": [],
+    "catalog": {
+      "kind": "magazine",
+      "sourceSection": "10-D3 · Équipement initial",
+      "creationKey": "M190",
+      "weaponName": "Mitraillette",
+      "facets": {
+        "Catégorie": ["Chargeurs et cassettes"],
+        "Famille": ["Alimentation amovible"],
+        "Sous-famille": ["Chargeurs"],
+        "Accès": ["Spécialisée"],
+        "Fonction": ["tool"],
+        "Conditionnement": ["Unité"],
+        "Compatibilité": ["9 × 19 mm", "Mitraillette"],
+        "Calibre": ["BAL-9P"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
+    },
+    "physical": {
+      "quantity": 1,
+      "unit": "count",
+      "massEach": 0.16,
+      "volumeEach": null,
+      "bulkEach": null,
+      "containerRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "container",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "locationKey": "",
+      "custodianRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Actor",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "ownershipState": "owned",
+      "accessibility": "stored",
+      "maintenanceRefs": [],
+      "equipState": "stored",
+      "bodyId": "",
+      "hands": 0,
+      "hostRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Item",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "equipmentProfile": {
+        "functionalCategory": "tool",
+        "family": "manipulable",
+        "slotsConfigured": true,
+        "bodySlots": []
+      },
+      "condition": "intact",
+      "wear": 0,
+      "charges": {
+        "current": null,
+        "maximum": null,
+        "unit": "charge"
+      },
+      "expiresAt": {
+        "worldTime": null,
+        "calendarId": "",
+        "displayOverride": "",
+        "precision": "exact"
+      },
+      "identified": true
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 145,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    },
+    "containerKind": "magazine",
+    "capacity": {
+      "units": 18
+    },
+    "accessRule": "normal",
+    "magazineProfile": {
+      "chamberId": "BAL-9P",
+      "pressureClass": "standard",
+      "interfaceId": "d3190",
+      "capacity": 18
+    }
+  }
+}

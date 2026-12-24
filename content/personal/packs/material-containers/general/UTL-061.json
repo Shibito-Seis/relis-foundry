@@ -19,12 +19,21 @@
         "6 Enc.",
         "serrure Q-2, journal et alarme",
         "peut être forcé ou emporté"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Contenants"],
+        "Famille": ["container"],
+        "Sous-famille": ["Communication, sécurité et données"],
+        "Fonction": ["storage"],
+        "Conditionnement": ["1 ensemble · unité du catalogue"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 2.6,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -85,7 +94,23 @@
       "units": 6
     },
     "accessRule": "normal",
-    "magazineProfile": {}
+    "magazineProfile": {},
+    "level": 2,
+    "referencePrice": {
+      "amount": 875,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "general"
 }

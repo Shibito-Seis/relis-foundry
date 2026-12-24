@@ -4,7 +4,7 @@
   "type": "ammunition",
   "tags": ["materiel", "techno-magie"],
   "system": {
-    "description": "<p><strong>Ancre de phase</strong> appartient au catalogue techno magie.</p><p>1. Flux. 6. FLX-1-04. protection individuelle.</p>",
+    "description": "<p>Ancre de phase · Flux · 6 charges. Fonction verrouillée · FLX-1-04.</p><p>Support requis · protection individuelle. Amorce, CE, Débit et Actions restent nécessaires.</p>",
     "traits": [],
     "requirementRefs": [],
     "effectRefs": [
@@ -30,12 +30,29 @@
         "FLX-1-04",
         "protection individuelle"
       ],
-      "formulaRef": "FLX-1-04"
+      "formulaRef": "FLX-1-04",
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Cartouches techno-magiques"],
+        "Sous-famille": ["Flux"],
+        "Fonction": ["cartouche MYS"],
+        "Conditionnement": ["6 charges"],
+        "Compatibilité": ["protection individuelle"],
+        "Technologie": ["technomagical"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "cartridge": {
+        "source": "Flux",
+        "charges": 6,
+        "formula": "FLX-1-04",
+        "compatible": "protection individuelle"
+      }
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.14,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -98,6 +115,21 @@
       "specialTraits": [],
       "recoverable": false,
       "loadOrder": 0
+    },
+    "referencePrice": {
+      "amount": 900,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "technomagical"

@@ -19,7 +19,19 @@
         "Restrictions principales": "portée optimale 2 cases ; très bruyant",
         "Prix": "×3"
       },
-      "restrictions": "portée optimale 2 cases ; très bruyant"
+      "restrictions": "portée optimale 2 cases ; très bruyant",
+      "measure": {
+        "coefficient": "×3"
+      },
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Variantes"],
+        "Sous-famille": ["special"],
+        "Fonction": ["munition"],
+        "Conditionnement": ["pas de pile autonome"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
@@ -79,7 +91,7 @@
     },
     "level": 2,
     "referencePrice": {
-      "amount": 3,
+      "amount": null,
       "currencyRef": {
         "relisId": "MAT-RES-CREDIT",
         "uuid": "",

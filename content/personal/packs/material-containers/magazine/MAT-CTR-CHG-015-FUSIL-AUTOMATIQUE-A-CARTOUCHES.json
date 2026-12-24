@@ -13,12 +13,23 @@
       "sourceSection": "41.178 Armes longues physiques",
       "weaponName": "Fusil automatique à cartouches",
       "chamberingId": "CART-12",
-      "feed": "chargeur tambour, 12"
+      "feed": "chargeur tambour, 12",
+      "facets": {
+        "Catégorie": ["Chargeurs et cassettes"],
+        "Famille": ["Alimentation amovible"],
+        "Sous-famille": ["Chargeurs"],
+        "Fonction": ["storage"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Calibre 12, chambre 70 mm"],
+        "Calibre": ["CART-12"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.14,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -84,6 +95,22 @@
       "pressureClass": "shellStandard",
       "interfaceId": "drum",
       "capacity": 12
+    },
+    "level": 4,
+    "referencePrice": {
+      "amount": 300,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "magazine"

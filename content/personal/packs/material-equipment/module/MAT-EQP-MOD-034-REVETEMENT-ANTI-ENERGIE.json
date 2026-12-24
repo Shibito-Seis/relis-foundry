@@ -18,12 +18,23 @@
         "Compatibilité": "Bouclier matériel",
         "Effet principal": "Solidité E +1",
         "Prix": "700"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · boucliers et champs"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Bouclier matériel"],
+        "Technologie": ["Protection énergétique"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.51,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -68,7 +79,11 @@
         "slot": "Bouclier matériel",
         "effectSummary": "Solidité E +1",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "requiredSlots": {
+          "edge": 1
+        },
+        "hostTypes": ["armor", "equipment", "weapon"]
       },
       "condition": "intact",
       "wear": 0,

@@ -23,7 +23,38 @@
         "Empl.": "0",
         "Prix": "—"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["naturalSpecial"],
+        "Sous-famille": ["Armes naturelles"],
+        "Technologie": ["Naturelle"],
+        "Accès": ["Innée"],
+        "Fonction": ["natural"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["natural"],
+        "Alimentation": ["none"],
+        "Mains": ["natural"],
+        "Compétence": ["melee"],
+        "Dégâts": ["blunt", "piercing"],
+        "Source": ["Impact physique"],
+        "Signature": ["loud"],
+        "Traits": ["Charge", "Naturelle"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "weaponTraits": [
+        {
+          "id": "charge",
+          "family": "Charge",
+          "value": null
+        },
+        {
+          "id": "naturelle",
+          "family": "Naturelle",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
@@ -117,7 +148,7 @@
       "damageAttribute": "none",
       "damageFormula": "1d8 Contondant ou Perforant / CAP",
       "damageTypes": ["blunt", "piercing"],
-      "damageSources": ["ballistic"],
+      "damageSources": [],
       "penetration": null,
       "rangeKind": "special",
       "range": "",

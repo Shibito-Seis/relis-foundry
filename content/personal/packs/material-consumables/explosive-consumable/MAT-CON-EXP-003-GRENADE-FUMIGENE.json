@@ -20,12 +20,21 @@
         "Déf.": "—",
         "Effet principal": "fumée dense 3 tours, dispersable",
         "Prix": "100"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Explosifs"],
+        "Sous-famille": ["grenade"],
+        "Fonction": ["consommable spécialisé"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.28,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -98,7 +107,8 @@
       "kind": "grenade",
       "actionCost": 1,
       "area": "Nuage rayon 3",
-      "effectSummary": "fumée dense 3 tours, dispersable"
+      "effectSummary": "fumée dense 3 tours, dispersable",
+      "activation": "1+1 Actions"
     },
     "energyProfile": {
       "kind": "",

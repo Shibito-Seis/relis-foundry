@@ -22,12 +22,25 @@
         "Empl.": "2",
         "Signature": "Énergétique discrète",
         "Prix": "900"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Protections localisées"],
+        "Sous-famille": ["Sous-casques"],
+        "Accès": ["specialized"],
+        "Fonction": ["protection"],
+        "Protection": ["underlayer"],
+        "Port": ["underhelmet"],
+        "Emplacement": ["underhelmet"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.41,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -66,9 +79,9 @@
       },
       "equipmentProfile": {
         "family": "wearable",
-        "wearForm": "underHelmet",
+        "wearForm": "underhelmet",
         "slotsConfigured": true,
-        "bodySlots": ["underHelmet"]
+        "bodySlots": ["underhelmet"]
       },
       "condition": "intact",
       "wear": 0,

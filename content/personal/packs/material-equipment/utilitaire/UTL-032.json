@@ -19,12 +19,21 @@
         "20 usages",
         "confine déchets et odeurs ; raccord STK-040",
         "vidange ou cartouche requise"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Survie"],
+        "Sous-famille": ["Bivouac et environnement"],
+        "Fonction": ["survival"],
+        "Conditionnement": ["1 ensemble · 20 usages"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 3.6,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -61,7 +70,9 @@
         "labelSnapshot": "",
         "missingPolicy": "diagnose"
       },
-      "equipmentProfile": {},
+      "equipmentProfile": {
+        "functionalCategory": "survival"
+      },
       "condition": "intact",
       "wear": 0,
       "charges": {
@@ -84,7 +95,22 @@
       "maximum": null,
       "rechargeable": false
     },
-    "supplyProfile": {}
+    "supplyProfile": {},
+    "referencePrice": {
+      "amount": 250,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "utilitaire"
 }

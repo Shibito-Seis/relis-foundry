@@ -18,12 +18,24 @@
         "Usage courant": "plateforme renforcée uniquement",
         "Prix standard": "6",
         "Conditionnement": "boîte de 10"
-      }
+      },
+      "packSize": 10,
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Projectiles"],
+        "Sous-famille": ["shotgun"],
+        "Fonction": ["munition"],
+        "Conditionnement": ["boîte de 10"],
+        "Compatibilité": ["Calibre 12, chambre 76 mm"],
+        "Calibre": ["CART-12M"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
-      "quantity": 10,
+      "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.04,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -88,7 +100,7 @@
         "missingPolicy": "diagnose"
       },
       "unit": "count",
-      "quantityBasis": 10,
+      "quantityBasis": 1,
       "sourceRefs": []
     },
     "ammunitionProfile": {
@@ -105,7 +117,8 @@
       "specialTraits": [],
       "recoverable": false,
       "loadOrder": 0
-    }
+    },
+    "level": 1
   },
   "folder": "shotgun"
 }

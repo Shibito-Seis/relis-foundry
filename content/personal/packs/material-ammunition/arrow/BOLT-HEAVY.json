@@ -11,12 +11,23 @@
     "catalog": {
       "kind": "ammunition-standard",
       "sourceSection": "41.175 et 41.180",
-      "compatibleWeapon": "Arbalète lourde"
+      "compatibleWeapon": "Arbalète lourde",
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Projectiles"],
+        "Sous-famille": ["arrow"],
+        "Fonction": ["munition"],
+        "Conditionnement": ["unité"],
+        "Compatibilité": ["Carreau — arbalète lourde"],
+        "Calibre": ["BOLT-HEAVY"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.04,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -83,6 +94,22 @@
       "specialTraits": [],
       "recoverable": true,
       "loadOrder": 0
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 5,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "arrow"

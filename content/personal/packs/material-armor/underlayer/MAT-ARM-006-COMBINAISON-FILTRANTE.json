@@ -24,12 +24,25 @@
         "Empl.": "1",
         "Équip.": "1 minute",
         "Prix": "550"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Sous-couches"],
+        "Sous-famille": ["Combinaison filtrante"],
+        "Accès": ["common"],
+        "Fonction": ["protection"],
+        "Protection": ["underlayer"],
+        "Port": ["underlayer"],
+        "Emplacement": ["underlayer"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.2,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {

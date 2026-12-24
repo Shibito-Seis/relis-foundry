@@ -27,12 +27,66 @@
         "Empl.": "2",
         "Prix": "3 500"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["martialTechnoBlade"],
+        "Sous-famille": ["Fouets"],
+        "Technologie": ["Physique"],
+        "Accès": ["specialized"],
+        "Fonction": ["melee"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Alimentation": ["none"],
+        "Mains": ["one"],
+        "Compétence": ["melee"],
+        "Dégâts": ["slashing"],
+        "Source": ["Impact physique"],
+        "Traits": [
+          "Agile",
+          "Allonge 2",
+          "Finesse",
+          "Localisable",
+          "Pénétration 2",
+          "Allonge",
+          "Pénétration"
+        ],
+        "Signature": ["loud"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "weaponTraits": [
+        {
+          "id": "agile",
+          "family": "Agile",
+          "value": null
+        },
+        {
+          "id": "allonge",
+          "family": "Allonge",
+          "value": "2"
+        },
+        {
+          "id": "finesse",
+          "family": "Finesse",
+          "value": null
+        },
+        {
+          "id": "localisable",
+          "family": "Localisable",
+          "value": null
+        },
+        {
+          "id": "penetration",
+          "family": "Pénétration",
+          "value": "2"
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.74,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -121,7 +175,7 @@
       "damageAttribute": "none",
       "damageFormula": "1d6 Tranchant",
       "damageTypes": ["slashing"],
-      "damageSources": ["ballistic"],
+      "damageSources": [],
       "penetration": 2,
       "rangeKind": "special",
       "range": "",

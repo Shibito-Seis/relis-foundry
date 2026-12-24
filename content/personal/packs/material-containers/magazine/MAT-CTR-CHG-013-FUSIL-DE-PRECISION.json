@@ -13,12 +13,23 @@
       "sourceSection": "41.178 Armes longues physiques",
       "weaponName": "Fusil de précision",
       "chamberingId": "BAL-86P",
-      "feed": "magasin interne ou chargeur précision, 5"
+      "feed": "magasin interne ou chargeur précision, 5",
+      "facets": {
+        "Catégorie": ["Chargeurs et cassettes"],
+        "Famille": ["Alimentation amovible"],
+        "Sous-famille": ["Chargeurs"],
+        "Fonction": ["storage"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["8,6 × 70 mm"],
+        "Calibre": ["BAL-86P"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.14,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -84,6 +95,22 @@
       "pressureClass": "precisionHeavy",
       "interfaceId": "boxMagazine",
       "capacity": 5
+    },
+    "level": 5,
+    "referencePrice": {
+      "amount": 600,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "magazine"

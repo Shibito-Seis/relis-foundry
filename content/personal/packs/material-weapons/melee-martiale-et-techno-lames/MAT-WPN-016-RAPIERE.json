@@ -27,12 +27,53 @@
         "Empl.": "2",
         "Prix": "750"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["martialTechnoBlade"],
+        "Sous-famille": ["Lames"],
+        "Technologie": ["Physique"],
+        "Accès": ["martial"],
+        "Fonction": ["melee"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Alimentation": ["none"],
+        "Mains": ["one"],
+        "Compétence": ["melee"],
+        "Dégâts": ["piercing"],
+        "Source": ["Impact physique"],
+        "Traits": ["Finesse", "Localisable", "Mortel d8", "Parade", "Mortel"],
+        "Signature": ["loud"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "weaponTraits": [
+        {
+          "id": "finesse",
+          "family": "Finesse",
+          "value": null
+        },
+        {
+          "id": "localisable",
+          "family": "Localisable",
+          "value": null
+        },
+        {
+          "id": "mortel",
+          "family": "Mortel",
+          "value": "d8"
+        },
+        {
+          "id": "parade",
+          "family": "Parade",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.87,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -121,7 +162,7 @@
       "damageAttribute": "none",
       "damageFormula": "1d6 Perforant",
       "damageTypes": ["piercing"],
-      "damageSources": ["ballistic"],
+      "damageSources": [],
       "penetration": null,
       "rangeKind": "special",
       "range": "",

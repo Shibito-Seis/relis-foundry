@@ -19,7 +19,19 @@
         "Restrictions principales": "—",
         "Prix": "×1"
       },
-      "restrictions": "—"
+      "restrictions": "—",
+      "measure": {
+        "coefficient": "×1"
+      },
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Variantes"],
+        "Sous-famille": ["special"],
+        "Fonction": ["munition"],
+        "Conditionnement": ["pas de pile autonome"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
@@ -79,7 +91,7 @@
     },
     "level": 1,
     "referencePrice": {
-      "amount": 1,
+      "amount": null,
       "currencyRef": {
         "relisId": "MAT-RES-CREDIT",
         "uuid": "",

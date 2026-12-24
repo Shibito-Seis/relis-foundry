@@ -26,12 +26,33 @@
         "Enc.": "3",
         "Prix": "1 500"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Boucliers"],
+        "Famille": ["Boucliers matériels"],
+        "Sous-famille": ["Boucliers portés"],
+        "Technologie": ["Physique"],
+        "Accès": ["martial"],
+        "Fonction": ["bouclier"],
+        "Protection": ["shield"],
+        "Port": ["shield"],
+        "Emplacement": ["shield"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Portée": ["Contact"],
+        "Alimentation": ["none"],
+        "Mains": ["one"],
+        "Compétence": ["melee"],
+        "Signature": ["loud"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "weaponTraits": []
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 4.2,
       "volumeEach": null,
       "bulkEach": 3,
       "containerRef": {
@@ -122,7 +143,7 @@
       "damageAttribute": "none",
       "damageFormula": "",
       "damageTypes": [],
-      "damageSources": ["ballistic"],
+      "damageSources": [],
       "penetration": null,
       "rangeKind": "contact",
       "range": "Contact",

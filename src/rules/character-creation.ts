@@ -1,3 +1,4 @@
+import { materialById, bundle, permittedPurchase } from "./creation-loadout";
 import {
   ATTRIBUTE_LABELS,
   SKILL_DEFINITIONS,
@@ -119,6 +120,8 @@ export interface CharacterCreationDraft {
     energyProfileId: string;
     creditsPending: boolean;
     equipmentPending: boolean;
+    toolRequest?: string;
+    grantChoices?: Record<string, string>;
     initialEquipment: CatalogSelection[];
     purchasedEquipment: CatalogSelection[];
     purchasedPackageIds: string[];
@@ -310,6 +313,7 @@ export function createCharacterDraft(
       energyProfileId: "",
       creditsPending: false,
       equipmentPending: true,
+      grantChoices: {},
       initialEquipment: [],
       purchasedEquipment: [],
       purchasedPackageIds: [],
@@ -1024,17 +1028,6 @@ export function deriveCharacterCreation(
         "La texture du Token doit être choisie avec le sélecteur Foundry et utiliser un format d’image reconnu.",
     });
 
-  if (
-    !draft.resources.equipmentPending &&
-    !draft.resources.initialEquipment.length
-  )
-    diagnostics.push({
-      level: "error",
-      step: "resources",
-      message:
-        "Choisissez au moins un Item réel d’équipement initial ou conservez explicitement la dotation en attente.",
-    });
-
   for (const [step, missing, message] of [
     [
       "identity",
@@ -1105,12 +1098,6 @@ export function deriveCharacterCreation(
         message: `Le paquet ${packageEntry?.label ?? id} n’est pas compatible avec la limite d’équipement niveau 1.`,
       });
   }
-  if (draft.resources.equipmentPending)
-    diagnostics.push({
-      level: "warning",
-      step: "resources",
-      message: "Équipement initial conservé comme choix en attente.",
-    });
 
   return {
     attributes,
@@ -1365,6 +1352,9 @@ export function purchaseQuantity(selection: CatalogSelection): number {
 }
 
 export function purchaseUnitPrice(selection: CatalogSelection): number {
+  const row = materialById.get(selection.relisId);
+  if (row && permittedPurchase(selection.relisId))
+    return bundle(row.key, "achat").price;
   return Math.max(
     0,
     Number(
@@ -1403,6 +1393,7 @@ export function startingPackageRows(draft: CharacterCreationDraft) {
   return STARTING_EQUIPMENT_PACKAGES.map((entry) => ({
     ...entry,
     selected: selected.has(entry.id),
+    after: remaining + (selected.has(entry.id) ? entry.cost : -entry.cost),
     affordable: selected.has(entry.id) || entry.cost <= remaining,
   }));
 }

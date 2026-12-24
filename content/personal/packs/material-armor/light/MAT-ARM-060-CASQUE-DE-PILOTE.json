@@ -24,12 +24,25 @@
         "Empl.": "4",
         "Signature": "Communications actives",
         "Prix": "2 000"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Protections localisées"],
+        "Sous-famille": ["Casques"],
+        "Accès": ["specialized"],
+        "Fonction": ["protection"],
+        "Protection": ["light"],
+        "Port": ["helmet"],
+        "Emplacement": ["helmet"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.15,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -68,9 +81,9 @@
       },
       "equipmentProfile": {
         "family": "wearable",
-        "wearForm": "mainHelmet",
+        "wearForm": "helmet",
         "slotsConfigured": true,
-        "bodySlots": ["mainHelmet"]
+        "bodySlots": ["helmet"]
       },
       "condition": "intact",
       "wear": 0,

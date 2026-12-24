@@ -20,12 +20,21 @@
         "Déf.": "CAE",
         "Effet principal": "2d8 Électrique Non létal, EMP",
         "Prix": "500"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Explosifs"],
+        "Sous-famille": ["mine"],
+        "Fonction": ["consommable spécialisé"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.93,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -98,7 +107,8 @@
       "kind": "mine",
       "actionCost": 2,
       "area": "Explosion 2",
-      "effectSummary": "2d8 Électrique Non létal, EMP"
+      "effectSummary": "2d8 Électrique Non létal, EMP",
+      "activation": "2 Actions poser"
     },
     "energyProfile": {
       "kind": "",

@@ -20,12 +20,22 @@
         "72 h",
         "journalise température, pouls, respiration et activité ; autorise les alertes privées",
         "037"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Soins"],
+        "Sous-famille": ["Diagnostic et suivi"],
+        "Accès": ["Courant"],
+        "Fonction": ["medical"],
+        "Conditionnement": ["1 unité · 72 h"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.015,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -87,6 +97,22 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 60,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "clinique"

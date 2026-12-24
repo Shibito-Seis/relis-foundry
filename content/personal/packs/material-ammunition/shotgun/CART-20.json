@@ -18,12 +18,24 @@
         "Usage courant": "chasse, sécurité légère",
         "Prix standard": "3",
         "Conditionnement": "boîte de 20"
-      }
+      },
+      "packSize": 20,
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Projectiles"],
+        "Sous-famille": ["shotgun"],
+        "Fonction": ["munition"],
+        "Conditionnement": ["boîte de 20"],
+        "Compatibilité": ["Calibre 20, chambre 70 mm"],
+        "Calibre": ["CART-20"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
-      "quantity": 20,
+      "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.04,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -88,7 +100,7 @@
         "missingPolicy": "diagnose"
       },
       "unit": "count",
-      "quantityBasis": 20,
+      "quantityBasis": 1,
       "sourceRefs": []
     },
     "ammunitionProfile": {
@@ -105,7 +117,8 @@
       "specialTraits": [],
       "recoverable": false,
       "loadOrder": 0
-    }
+    },
+    "level": 1
   },
   "folder": "shotgun"
 }

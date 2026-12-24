@@ -20,12 +20,22 @@
         "immédiat",
         "réduit de moitié le délai de réveil d’une anesthésie compatible",
         "ne retire pas Fatigue ni toxicité"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Soins"],
+        "Sous-famille": ["Stimulants, sédatifs et anesthésie"],
+        "Fonction": ["medical"],
+        "Conditionnement": ["1 présentation de jeu du catalogue"],
+        "Administration": ["injectée"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.032,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -88,6 +98,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 225,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "pharmacie"

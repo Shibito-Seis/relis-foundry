@@ -345,7 +345,13 @@ export function normalizeItemSystem(
     traits: normalizeTraitIds(source.traits),
     requirementRefs: referenceArray(source.requirementRefs),
     effectRefs: referenceArray(source.effectRefs),
-    level: finiteNumber(source.level, null, 1, 30),
+    level:
+      typeof source.level === "number" &&
+      Number.isInteger(source.level) &&
+      source.level >= 0 &&
+      source.level <= 30
+        ? source.level
+        : null,
     quality: finiteNumber(source.quality, null, 0, 5),
     rarity: finiteNumber(source.rarity, null, 0, 6),
     legality: (LEGALITY_STATES as readonly string[]).includes(legality)

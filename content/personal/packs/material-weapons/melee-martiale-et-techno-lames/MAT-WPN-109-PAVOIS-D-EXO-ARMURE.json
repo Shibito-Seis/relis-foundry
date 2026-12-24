@@ -26,12 +26,39 @@
         "Enc.": "10",
         "Prix": "10 000"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Boucliers"],
+        "Famille": ["Boucliers matériels"],
+        "Sous-famille": ["Pavois"],
+        "Technologie": ["Mécanique"],
+        "Accès": ["heavy"],
+        "Fonction": ["bouclier"],
+        "Protection": ["shield"],
+        "Port": ["shield"],
+        "Emplacement": ["shield"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Portée": ["Contact"],
+        "Alimentation": ["none"],
+        "Compétence": ["melee"],
+        "Mains": ["mountedOrTwo"],
+        "Compatibilité": ["Deux ancrages renforcés sur exo-armure compatible"],
+        "Signature": ["loud"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "mountRule": {
+        "reinforced": 2,
+        "strength": 5,
+        "speed": -2
+      },
+      "weaponTraits": []
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 9.9,
       "volumeEach": null,
       "bulkEach": 10,
       "containerRef": {
@@ -73,7 +100,14 @@
         "family": "manipulable",
         "slotsConfigured": true,
         "bodySlots": ["shield"],
-        "shieldHands": 2
+        "shieldHands": 2,
+        "installable": true,
+        "installationKind": "accessory",
+        "hostTypes": ["armor"],
+        "requiredSlots": {
+          "plates": 2
+        },
+        "compatibleInterfaces": ["exoReinforced"]
       },
       "condition": "intact",
       "wear": 0,
@@ -112,7 +146,7 @@
       "access": "heavy",
       "attackMode": "melee",
       "defenseTarget": "profile",
-      "handsMode": "",
+      "handsMode": "mountedOrTwo",
       "skillId": "melee",
       "attributeId": "dexterity",
       "accuracy": null,
@@ -122,7 +156,7 @@
       "damageAttribute": "none",
       "damageFormula": "",
       "damageTypes": [],
-      "damageSources": ["ballistic"],
+      "damageSources": [],
       "penetration": null,
       "rangeKind": "contact",
       "range": "Contact",

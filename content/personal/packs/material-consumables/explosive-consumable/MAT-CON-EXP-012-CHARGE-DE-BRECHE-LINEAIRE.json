@@ -20,12 +20,21 @@
         "Déf.": "CAE",
         "Effet principal": "3d8 Thermique, Anti-matériel contre la surface",
         "Prix": "700"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Explosifs"],
+        "Sous-famille": ["charge"],
+        "Fonction": ["consommable spécialisé"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.89,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -98,7 +107,8 @@
       "kind": "charge",
       "actionCost": 3,
       "area": "Ligne 3",
-      "effectSummary": "3d8 Thermique, Anti-matériel contre la surface"
+      "effectSummary": "3d8 Thermique, Anti-matériel contre la surface",
+      "activation": "3 Actions poser"
     },
     "energyProfile": {
       "kind": "",

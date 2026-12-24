@@ -1,4 +1,18 @@
 import {
+  toolAuthorized,
+  needsImprovised,
+  pendingTools,
+  approveTool,
+  requestTool,
+  withdrawTool,
+} from "../services/creation-approval";
+import {
+  activeGrants,
+  chooseGrant,
+  permittedPurchase,
+} from "../rules/creation-loadout";
+import { equipmentPlan, purchaseBundle } from "../rules/creation-plan";
+import {
   ATTRIBUTE_LABELS,
   SKILL_DEFINITIONS,
   SYSTEM_ID,
@@ -338,49 +352,24 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
     const currentDiagnostics = derived.diagnostics.filter(
       (entry) => entry.step === current,
     );
-    const equipmentGrantSources = [
-      {
-        id: "common",
-        label: "Équipement commun",
-        guidance:
-          "Combinaison de survie standard, terminal personnel basique, rations d’urgence, vêtements ou combinaison de cryostase, identifiant de capsule, petit objet personnel et arme basique légère au choix.",
-      },
-      this.draft.profile.profile?.catalog.typicalBenefit
-        ? {
-            id: this.draft.profile.profile.relisId,
-            label: `Profil · ${this.draft.profile.profile.name}`,
-            guidance: String(this.draft.profile.profile.catalog.typicalBenefit),
-          }
-        : null,
-      this.draft.path.path?.catalog.initialLoadout
-        ? {
-            id: this.draft.path.path.relisId,
-            label: `Voie · ${this.draft.path.path.name}`,
-            guidance: String(this.draft.path.path.catalog.initialLoadout),
-          }
-        : null,
-      this.draft.path.primarySpecialization?.catalog.primaryLoadout
-        ? {
-            id: this.draft.path.primarySpecialization.relisId,
-            label: `Spécialisation principale · ${this.draft.path.primarySpecialization.name}`,
-            guidance: String(
-              this.draft.path.primarySpecialization.catalog.primaryLoadout,
-            ),
-          }
-        : null,
-      ...this.draft.path.secondarySpecializations.map((entry) =>
-        entry.catalog.primaryLoadout
-          ? {
-              id: entry.relisId,
-              label: `Spécialisation secondaire · ${entry.name}`,
-              guidance: String(entry.catalog.primaryLoadout),
-            }
-          : null,
+    const projection = equipmentPlan(this.draft, {
+      id: "primary",
+      carrying: this.draft.body.ancestry?.catalog.carrying,
+    });
+    const toolApproved = toolAuthorized(this.draft);
+    if (!toolApproved)
+      projection.errors.push(
+        "Accord explicite du MJ requis pour cet outil improvisé.",
+      );
+    const equipmentGrantSources = projection.grants.map((g) => ({
+      ...g,
+      hasItems: g.opts.some((x) => x.lines.length),
+      opts: g.opts.filter(
+        (x) =>
+          !this.narrowed[g.id] ||
+          x.lines.some((l) => l.relisId === this.narrowed[g.id]),
       ),
-    ].filter(
-      (entry): entry is { id: string; label: string; guidance: string } =>
-        Boolean(entry),
-    );
+    }));
     const remainingCredits = remainingPhysicalCredits(this.draft);
     return {
       ...context,
@@ -440,9 +429,10 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
       blockingDiagnostics: derived.diagnostics.filter(
         (entry) => entry.level === "error",
       ),
-      canFinalize: !derived.diagnostics.some(
-        (entry) => entry.level === "error",
-      ),
+      projection,
+      canFinalize:
+        !projection.errors.length &&
+        !derived.diagnostics.some((entry) => entry.level === "error"),
       attributes: Object.entries(ATTRIBUTE_LABELS).map(([key, label]) => ({
         key,
         label,
@@ -602,6 +592,10 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
         .filter((entry): entry is CatalogSelection => Boolean(entry))
         .map((entry) => selectionView(this.draft, entry)),
       equipmentGrantSources,
+      pendingTools: pendingTools(),
+      toolApproved,
+      showTool: needsImprovised(this.draft),
+      isGM: game.user?.isGM,
       initialEquipmentRows: this.draft.resources.initialEquipment.map(
         (entry) => ({
           ...selectionView(this.draft, entry),
@@ -740,7 +734,34 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
         await this.close();
         return;
       }
+      if (action === "approve-tool") {
+        await approveTool(button.dataset.player!, button.dataset.request!);
+        await this.render(true);
+        return;
+      }
+      if (action === "request-tool") {
+        await requestTool(this.draft);
+        await this.saveAndRender();
+        return;
+      }
+      if (action === "refresh-tools") {
+        await this.render(true);
+        return;
+      }
+      if (action === "choose-grant") {
+        const id = button.dataset.grantSourceId!;
+        chooseGrant(this.draft, id, button.dataset.spec!);
+        delete this.narrowed[id];
+        await this.saveAndRender();
+        return;
+      }
+      if (action === "reset-grant") {
+        delete this.narrowed[button.dataset.grantSourceId!];
+        await this.render(true);
+        return;
+      }
       if (action === "finalize") {
+        await this.save();
         button.disabled = true;
         const actor = await finalizeCharacterDraft(this.draft);
         this.draft.completedActorUuid = actor.uuid;
@@ -869,6 +890,8 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
         );
         if (!selection || !delta) return;
         const quantity = purchaseQuantity(selection);
+        if (quantity + delta > 999)
+          throw Error("Limite de 999 unités par achat.");
         if (
           delta > 0 &&
           purchaseUnitPrice(selection) > remainingPhysicalCredits(this.draft)
@@ -936,7 +959,26 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
     void picker.render({ force: true });
   }
 
+  private narrowed: Record<string, string> = {};
   private async pick(kind: string, button?: HTMLButtonElement): Promise<void> {
+    if (kind === "grantedEquipment") {
+      const id = button?.dataset.grantSourceId ?? "",
+        g = activeGrants(this.draft).find((x) => x.id === id);
+      if (!g) return;
+      const allowed = new Set(
+        g.opts.flatMap((x) => x.lines.map((l) => l.relisId)),
+      );
+      const entry = await openCatalogPicker({
+        title: g.label,
+        packIds: MATERIAL_PACK_IDS,
+        predicate: (e) => allowed.has(e.relisId),
+      });
+      if (entry) {
+        this.narrowed[id] = entry.relisId;
+        await this.render(true);
+      }
+      return;
+    }
     const ancestry = this.draft.body.ancestry;
     const profile = this.draft.profile.profile;
     const path = this.draft.path.path;
@@ -1069,23 +1111,15 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
         maximum: 1,
         predicate: (entry) => entry.catalog.postTier === "secondary",
       },
-      grantedEquipment: {
-        title: "Ajouter un objet attribué gratuitement",
-        packIds: MATERIAL_PACK_IDS,
-        path: "resources.initialEquipment",
-        multiple: true,
-        predicate: (entry) =>
-          entry.relisId !== "MAT-RES-CREDIT" &&
-          (entry.level == null || entry.level <= 1),
-      },
       purchasedEquipment: {
         title: "Acheter un objet de niveau 1 ou inférieur",
         packIds: MATERIAL_PACK_IDS,
         path: "resources.purchasedEquipment",
         multiple: true,
         predicate: (entry) =>
-          entry.relisId !== "MAT-RES-CREDIT" &&
-          (entry.level == null || entry.level <= 1) &&
+          permittedPurchase(entry.relisId) &&
+          entry.catalog.saleAtCreation === true &&
+          (entry.level === 0 || entry.level === 1) &&
           Number.isFinite(Number(entry.referencePrice?.amount)) &&
           Number(entry.referencePrice?.amount) > 0,
       },
@@ -1103,15 +1137,8 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
       throw new Error(
         `Ce choix est limité à ${configuration.maximum} sélection${configuration.maximum > 1 ? "s" : ""}.`,
       );
-    const grantSourceId = button?.dataset.grantSourceId ?? "";
     const selected = configuration.multiple
-      ? Array.from(current ?? [])
-          .filter(
-            (entry: any) =>
-              kind !== "grantedEquipment" ||
-              entry.catalog.creationGrantSourceId === grantSourceId,
-          )
-          .map((entry: any) => entry.relisId)
+      ? Array.from(current ?? []).map((entry: any) => entry.relisId)
       : current?.relisId
         ? [current.relisId]
         : [];
@@ -1122,27 +1149,38 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
         ? { predicate: configuration.predicate }
         : {}),
     };
+    if (kind === "purchasedEquipment") {
+      pickerOptions.budget = remainingPhysicalCredits(this.draft);
+      pickerOptions.owned = equipmentPlan(this.draft).all.map((l) => l.relisId);
+      pickerOptions.selectedRelisIds = [];
+    }
     if (configuration.packIds) pickerOptions.packIds = configuration.packIds;
     else if (configuration.packId) pickerOptions.packId = configuration.packId;
     else throw new Error("Aucun catalogue n’est configuré pour ce choix.");
     const choice = await openCatalogPicker(pickerOptions);
     if (!choice) return;
-    if (kind === "grantedEquipment") {
-      choice.catalog.creationGrantSourceId = grantSourceId || "creation";
-      choice.catalog.creationGrantSourceLabel =
-        button?.dataset.grantSourceLabel ?? "Dotation de création";
-      choice.catalog.creationGrantQuantity = 1;
-    }
     if (kind === "purchasedEquipment") {
-      const unitPrice = Number(choice.referencePrice?.amount);
-      if (!Number.isFinite(unitPrice) || unitPrice <= 0)
-        throw new Error(
-          "Cet Item ne possède pas de prix de référence achetable.",
-        );
-      if (unitPrice > remainingPhysicalCredits(this.draft))
-        throw new Error("Les crédits personnels restants sont insuffisants.");
-      choice.catalog.creationPurchaseUnitPrice = unitPrice;
-      choice.catalog.creationPurchaseQuantity = 1;
+      const qty = Number(choice.catalog.creationPurchaseQuantity ?? 1);
+      if (
+        purchaseBundle(choice.relisId, qty).price >
+        remainingPhysicalCredits(this.draft)
+      )
+        throw Error("Solde insuffisant.");
+      const old = this.draft.resources.purchasedEquipment.find(
+        (x) => x.relisId === choice.relisId,
+      );
+      if (old) {
+        if (Number(old.catalog.creationPurchaseQuantity ?? 1) + qty > 999)
+          throw Error("Limite de 999 unités par achat.");
+        old.catalog.creationPurchaseQuantity =
+          Number(old.catalog.creationPurchaseQuantity ?? 1) + qty;
+        await this.saveAndRender();
+        return;
+      }
+      choice.catalog.creationPurchaseUnitPrice = purchaseBundle(
+        choice.relisId,
+        1,
+      ).price;
     }
     setDraftValue(
       this.draft,
@@ -1195,6 +1233,18 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
   }
 
   private async save(): Promise<void> {
+    if (!needsImprovised(this.draft)) await withdrawTool(this.draft);
+    const active = activeGrants(this.draft);
+    this.draft.resources.equipmentPending = active.some((g) => !g.chosen);
+    for (const [id, value] of Object.entries(
+      this.draft.resources.grantChoices ?? {},
+    ))
+      if (!active.some((g) => g.id === id && g.options.includes(value))) {
+        delete this.draft.resources.grantChoices![id];
+        ui.notifications.warn(
+          "Dotation à revoir après changement de source · " + id,
+        );
+      }
     const drafts = await readDrafts();
     drafts[this.draft.id] = clone(this.draft);
     await writeDrafts(drafts);

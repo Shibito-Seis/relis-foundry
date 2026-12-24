@@ -67,9 +67,9 @@ afterEach(() => {
 });
 
 describe("pipeline de données personnelles 10-K1-P / 10-K2-P", () => {
-  it("valide l’inventaire canonique exhaustif et classé de 5 100 Items", () => {
+  it("valide l’inventaire canonique exhaustif et classé de 5 294 Items", () => {
     const result = validatePersonalContent();
-    expect(result.entries).toHaveLength(5100);
+    expect(result.entries).toHaveLength(5294);
     expect(result.manifest.packs).toHaveLength(24);
     expect(
       Object.fromEntries(
@@ -87,13 +87,13 @@ describe("pipeline de données personnelles 10-K1-P / 10-K2-P", () => {
       "creation-origins": 48,
       "creation-posts": 11,
       "creation-profiles": 52,
-      "material-ammunition": 66,
-      "material-armor": 80,
-      "material-consumables": 267,
-      "material-containers": 28,
-      "material-equipment": 147,
+      "material-ammunition": 68,
+      "material-armor": 85,
+      "material-consumables": 282,
+      "material-containers": 35,
+      "material-equipment": 289,
       "material-resources": 62,
-      "material-weapons": 111,
+      "material-weapons": 134,
       "progression-actions": 42,
       "progression-ancestry-talents": 738,
       "progression-general-talents": 42,
@@ -118,13 +118,13 @@ describe("pipeline de données personnelles 10-K1-P / 10-K2-P", () => {
     ).toEqual({
       action: 42,
       advantage: 31,
-      ammunition: 66,
+      ammunition: 68,
       ancestry: 28,
-      armor: 80,
-      consumable: 267,
-      container: 28,
+      armor: 85,
+      consumable: 282,
+      container: 35,
       drawback: 37,
-      equipment: 147,
+      equipment: 289,
       origin: 48,
       path: 12,
       post: 11,
@@ -133,7 +133,7 @@ describe("pipeline de données personnelles 10-K1-P / 10-K2-P", () => {
       resource: 62,
       specialization: 84,
       talent: 3742,
-      weapon: 111,
+      weapon: 134,
     });
     expect(result.warnings).toEqual([]);
     expect(result.manifest.strictReferences).toBe(true);
@@ -165,7 +165,7 @@ describe("pipeline de données personnelles 10-K1-P / 10-K2-P", () => {
     expect(generated.system.meta).toMatchObject({
       relisId: "TST-ITEM-001",
       schemaVersion: "7",
-      contentVersion: "1.4.1",
+      contentVersion: "1.4.2",
       status: "active",
     });
     expect(generated.system.meta.sourceRef.relisId).toBe("");

@@ -4,7 +4,7 @@
   "type": "consumable",
   "tags": ["materiel", "pharmacie"],
   "system": {
-    "description": "<p><strong>Antiémétique d’urgence</strong> appartient au catalogue pharmacie.</p><p>1. orale/injectée. T1/D0. retire Nausée mineure ou autorise un nouveau test avec +2. 1 dose/6 h. 037.</p>",
+    "description": "<p><strong>Antiémétique d’urgence</strong> appartient au catalogue pharmacie.</p><p>1. orale/injectée. T1/D0. retire Nausée mineure ou autorise un nouveau test avec +2. 1 dose/6 h. 037.</p><p>La présentation injectée est compatible avec le projecteur médical compact. Retire Nausée mineure ou autorise un nouveau test à +2, une dose par six heures.</p>",
     "traits": [],
     "requirementRefs": [],
     "effectRefs": [],
@@ -20,12 +20,23 @@
         "retire Nausée mineure ou autorise un nouveau test avec +2",
         "1 dose/6 h",
         "037"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Soins"],
+        "Sous-famille": ["Urgence et traumatologie"],
+        "Fonction": ["medical"],
+        "Conditionnement": ["1 présentation de jeu du catalogue"],
+        "Administration": ["orale", "injectée"],
+        "Compatibilité": ["Projecteur médical compact"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.018,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -88,6 +99,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 28,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "pharmacie"

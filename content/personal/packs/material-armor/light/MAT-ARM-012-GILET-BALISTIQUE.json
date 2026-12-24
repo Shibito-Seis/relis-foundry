@@ -26,12 +26,26 @@
         "Enc.": "2",
         "Équip.": "2 Actions",
         "Prix": "800"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Armures principales"],
+        "Sous-famille": ["Légères"],
+        "Accès": ["common"],
+        "Fonction": ["protection"],
+        "Protection": ["light"],
+        "Port": ["armor"],
+        "Emplacement": ["armor"],
+        "Conditionnement": ["1 pièce"],
+        "Technologie": ["Protection balistique"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 3.25,
       "volumeEach": null,
       "bulkEach": 2,
       "containerRef": {
@@ -70,9 +84,9 @@
       },
       "equipmentProfile": {
         "family": "wearable",
-        "wearForm": "mainArmor",
+        "wearForm": "armor",
         "slotsConfigured": true,
-        "bodySlots": ["mainArmor"]
+        "bodySlots": ["armor"]
       },
       "condition": "intact",
       "wear": 0,

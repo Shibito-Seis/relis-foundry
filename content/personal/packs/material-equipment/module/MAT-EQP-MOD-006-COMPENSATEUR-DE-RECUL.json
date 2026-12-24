@@ -20,12 +20,22 @@
         "Installation": "1 Action",
         "Enc.": "0",
         "Prix": "600"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · armes"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Bouche"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.105,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -70,7 +80,11 @@
         "slot": "Bouche",
         "effectSummary": "Réduit Recul de 1, minimum 0 ; signature acoustique +1 cran",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "requiredSlots": {
+          "muzzle": 1
+        },
+        "hostTypes": ["weapon"]
       },
       "condition": "intact",
       "wear": 0,

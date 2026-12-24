@@ -13,12 +13,23 @@
       "sourceSection": "41.178 Armes longues physiques",
       "weaponName": "Carabine subsonique intégrée",
       "chamberingId": "BAL-300S",
-      "feed": "chargeur subsonique, 20"
+      "feed": "chargeur subsonique, 20",
+      "facets": {
+        "Catégorie": ["Chargeurs et cassettes"],
+        "Famille": ["Alimentation amovible"],
+        "Sous-famille": ["Chargeurs"],
+        "Fonction": ["storage"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["7,62 × 35 mm subsonique"],
+        "Calibre": ["BAL-300S"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.14,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -84,6 +95,22 @@
       "pressureClass": "rifleSubsonic",
       "interfaceId": "boxMagazine",
       "capacity": 20
+    },
+    "level": 4,
+    "referencePrice": {
+      "amount": 300,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "magazine"

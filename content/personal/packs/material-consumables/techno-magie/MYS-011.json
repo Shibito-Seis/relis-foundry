@@ -19,12 +19,22 @@
         "PRA-1-09, PV temporaires",
         "Autonome, 1 A",
         "une dose active à la fois"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Magie et techno-magie"],
+        "Sous-famille": ["Potions et élixirs"],
+        "Fonction": ["élixir"],
+        "Conditionnement": ["1 usage(s)"],
+        "Technologie": ["technomagical"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.085,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -87,6 +97,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 190,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "techno-magie"

@@ -17,12 +17,24 @@
         "Interface": "cassette + cellule",
         "Prix standard": "12",
         "Conditionnement": "cassette de 12"
-      }
+      },
+      "packSize": 12,
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Projectiles"],
+        "Sous-famille": ["projectile"],
+        "Fonction": ["munition"],
+        "Conditionnement": ["cassette de 12"],
+        "Compatibilité": ["Fléchette ferromagnétique 4 mm"],
+        "Calibre": ["EM-4"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
-      "quantity": 12,
+      "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.0125,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -87,7 +99,7 @@
         "missingPolicy": "diagnose"
       },
       "unit": "count",
-      "quantityBasis": 12,
+      "quantityBasis": 1,
       "sourceRefs": []
     },
     "ammunitionProfile": {
@@ -104,7 +116,8 @@
       "specialTraits": [],
       "recoverable": false,
       "loadOrder": 0
-    }
+    },
+    "level": 1
   },
   "folder": "projectile"
 }

@@ -25,12 +25,37 @@
         "Gén. Sol./PV": "3/18",
         "Empl.": "7",
         "Prix": "12 000"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Champs et barrières"],
+        "Famille": ["Générateurs de champ"],
+        "Sous-famille": ["Champs"],
+        "Fonction": ["generator"],
+        "Protection": ["barrier"],
+        "Conditionnement": ["1 pièce"],
+        "Alimentation": ["cell"],
+        "Compatibilité": ["Batterie lourde"],
+        "Technologie": ["Champ énergétique"],
+        "Format électrique": ["heavy"],
+        "Classe de puissance": ["heavy"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "cell": "MAT-RES-BAT-004-BATTERIE-LOURDE",
+      "nativeCell": {
+        "slots": 1,
+        "format": "heavy",
+        "interface": "cell",
+        "powerClass": "heavy",
+        "technology": null,
+        "capacity": 48
+      },
+      "personalField": true
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.68,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -71,7 +96,11 @@
         "family": "manipulable",
         "functionalCategory": "generator",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "interfaceIds": ["cell"],
+        "providedSlots": {
+          "power": 1
+        }
       },
       "condition": "intact",
       "wear": 0,
@@ -108,7 +137,12 @@
       "kind": "",
       "current": null,
       "maximum": null,
-      "rechargeable": false
+      "rechargeable": false,
+      "format": "heavy",
+      "formatId": "heavy",
+      "powerClass": "heavy",
+      "powerClassId": "heavy",
+      "interfaceId": "cell"
     },
     "supplyProfile": {},
     "protectionProfile": {

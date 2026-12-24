@@ -20,12 +20,22 @@
         "1 traitement",
         "soutient un protocole de coagulation ; ne contient pas une Hémorragie mécanique non traitée",
         "037"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Soins"],
+        "Sous-famille": ["Sang, perfusion et transfusion"],
+        "Accès": ["Médical"],
+        "Fonction": ["medical"],
+        "Conditionnement": ["1 unité · 1 traitement"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.29,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -87,6 +97,22 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "level": 2,
+    "referencePrice": {
+      "amount": 350,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "clinique"

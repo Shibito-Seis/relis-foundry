@@ -16,6 +16,205 @@
     "Duration": {
       "OneRound": "{rounds} round",
       "ManyRounds": "{rounds} rounds"
+    },
+    "Catalog": {
+      "Family": {
+        "improvisedMelee": "Mêlée courante et improvisée",
+        "martialTechnoBlade": "Mêlée martiale et techno-lames",
+        "handgun": "Armes de poing",
+        "physicalLongGun": "Armes longues physiques",
+        "energyLongGun": "Armes longues énergétiques",
+        "bowCrossbowThrown": "Arcs, arbalètes et armes lancées",
+        "heavyLauncher": "Armes lourdes et lanceurs",
+        "naturalSpecial": "Armes naturelles et profils spéciaux",
+        "container": "Contenants"
+      },
+      "Subtype": {
+        "tool": "Outils",
+        "medical": "Matériel médical",
+        "dart": "Dards",
+        "arrow": "Flèches et carreaux",
+        "ballistic": "Munitions balistiques",
+        "shotgun": "Cartouches de fusil",
+        "projectile": "Projectiles spéciaux",
+        "special": "Variantes spéciales"
+      },
+      "Access": {
+        "common": "Courante",
+        "martial": "Martiale",
+        "specialized": "Spécialisée",
+        "heavy": "Lourde",
+        "natural": "Naturelle / innée",
+        "improvised": "Improvisée"
+      },
+      "Function": {
+        "underclothing": "Sous-couche vestimentaire",
+        "accessory": "Accessoire personnel",
+        "tool": "Outil ou trousse",
+        "medical": "Matériel médical",
+        "survival": "Survie et campement",
+        "communication": "Communication",
+        "sensor": "Capteur",
+        "terminal": "Terminal / Datapad",
+        "security": "Sécurité",
+        "generator": "Générateur de champ",
+        "power": "Alimentation électrique",
+        "focus": "Focalisateur",
+        "module": "Module à installer",
+        "storage": "Portage et rangement",
+        "document": "Document ou badge matériel",
+        "melee": "Mêlée",
+        "ranged": "Distance",
+        "thrown": "Jet",
+        "natural": "Arme naturelle",
+        "stock": "Stock"
+      },
+      "Wear": {
+        "underlayer": "Sous-couche corporelle",
+        "armor": "Armure principale",
+        "underhelmet": "Sous-casque",
+        "helmet": "Casque principal",
+        "arms": "Protections de bras",
+        "legs": "Jambières",
+        "shield": "Bouclier porté",
+        "necklace": "Collier",
+        "bracelet": "Bracelet",
+        "ring": "Anneau",
+        "cape": "Cape",
+        "belt": "Ceinture",
+        "gloves": "Paire de gants",
+        "earLeft": "Boucle gauche",
+        "earRight": "Boucle droite",
+        "piercing_earLeft": "Piercing · Oreille gauche",
+        "piercing_earRight": "Piercing · Oreille droite",
+        "piercing_brow": "Piercing · Arcade",
+        "piercing_nose": "Piercing · Nez",
+        "piercing_lip": "Piercing · Lèvre",
+        "piercing_tongue": "Piercing · Langue",
+        "piercing_navel": "Piercing · Nombril",
+        "piercing_other": "Piercing · Autre emplacement anatomique",
+        "harness": "Harnais",
+        "clothing": "Tenue",
+        "shoes": "Chaussures",
+        "underHelmet": "Sous-casque",
+        "mainHelmet": "Casque principal"
+      },
+      "Tech": {
+        "mechanical": "Mécanique",
+        "ballistic": "Balistique",
+        "electric": "Électrique",
+        "electromagnetic": "Électromagnétique",
+        "laser": "Laser",
+        "plasma": "Plasma",
+        "plasmaCompact": "Plasma compact",
+        "chemicalAdvanced": "Chimique avancée",
+        "photovoltaic": "Photovoltaïque",
+        "hybrid": "Hybride",
+        "sonic": "Sonique",
+        "chemical": "Chimique",
+        "technomagical": "Techno-magique",
+        "pranaCrystal": "Cœur d’Écarlithe"
+      },
+      "Interface": {
+        "cell": "Logement de cellule",
+        "crystalSocket": "Logement de cristal"
+      },
+      "Feed": {
+        "none": "Sans alimentation",
+        "chamber": "Chargement unitaire / chambre seule",
+        "internal": "Magasin interne",
+        "detachable": "Chargeur détachable",
+        "energy": "Batterie ou cellule",
+        "hybrid": "Hybride physique et énergétique",
+        "pranaCrystal": "Cœur d’Écarlithe",
+        "cell": "Cellule ou batterie"
+      },
+      "Format": {
+        "micro": "Microcellule — 6 CE",
+        "light": "Cellule légère — 12 CE",
+        "standard": "Batterie standard — 24 CE",
+        "heavy": "Batterie lourde — 48 CE",
+        "industrial": "Bloc industriel — 96 CE",
+        "special": "Format spécial référencé"
+      },
+      "Power": {
+        "micro": "Micro",
+        "light": "Légère",
+        "standard": "Standard",
+        "heavy": "Lourde",
+        "industrial": "Industrielle",
+        "special": "Spéciale référencée"
+      },
+      "Use": {
+        "melee": "Mêlée",
+        "ranged": "Distance",
+        "thrown": "Jet",
+        "natural": "Arme naturelle"
+      },
+      "Hands": {
+        "one": "1 main",
+        "versatile": "1+ — une ou deux mains",
+        "two": "2 mains",
+        "natural": "0 — arme naturelle",
+        "mountedOrTwo": "Montée ou 2 mains"
+      },
+      "Skill": {
+        "melee": "Mêlée",
+        "shooting": "Tir",
+        "heavyWeapons": "Armes lourdes"
+      },
+      "Damage": {
+        "blunt": "Contondant",
+        "slashing": "Tranchant",
+        "piercing": "Perforant",
+        "thermal": "Thermique",
+        "cryogenic": "Cryogénique",
+        "electric": "Électrique",
+        "photonic": "Photonique",
+        "plasma": "Plasma",
+        "sonic": "Sonique",
+        "chemical": "Chimique",
+        "psychic": "Psychique"
+      },
+      "Source": {
+        "ballistic": "Balistique",
+        "energy": "Énergétique",
+        "explosive": "Explosif",
+        "magical": "Magique",
+        "technomagical": "Techno-magique",
+        "prana": "Prana",
+        "emp": "EMP"
+      },
+      "Signature": {
+        "silent": "Silencieuse",
+        "discreet": "Discrète",
+        "loud": "Bruyante",
+        "detonating": "Détonante"
+      },
+      "Protection": {
+        "underlayer": "Sous-couche",
+        "light": "Légère",
+        "intermediate": "Intermédiaire",
+        "heavy": "Lourde",
+        "exo": "Exo-armure",
+        "underhelmet": "Sous-casque",
+        "helmet": "Casque ou coiffe mécanique",
+        "arms": "Protections de bras",
+        "legs": "Jambières",
+        "eva": "Combinaison EVA",
+        "barrier": "Champ protecteur",
+        "shield": "Bouclier"
+      },
+      "Rate": {
+        "single": "Coup par coup",
+        "volley": "Salve",
+        "burst": "Rafale",
+        "automatic": "Automatique",
+        "suppression": "Suppression",
+        "emptyMagazine": "Vider le chargeur",
+        "sequential": "Semi-automatique",
+        "continuous": "Continu"
+      }
     }
   },
   "TYPES": {

@@ -26,12 +26,25 @@
         "Empl.": "5",
         "Enc.": "4",
         "Prix": "3 800"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Armures principales"],
+        "Sous-famille": ["Intermédiaires"],
+        "Accès": ["martial"],
+        "Fonction": ["protection"],
+        "Protection": ["intermediate"],
+        "Port": ["armor"],
+        "Emplacement": ["armor"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 7.35,
       "volumeEach": null,
       "bulkEach": 4,
       "containerRef": {
@@ -70,9 +83,9 @@
       },
       "equipmentProfile": {
         "family": "wearable",
-        "wearForm": "mainArmor",
+        "wearForm": "armor",
         "slotsConfigured": true,
-        "bodySlots": ["mainArmor"]
+        "bodySlots": ["armor"]
       },
       "condition": "intact",
       "wear": 0,

@@ -33,12 +33,48 @@
         "unitaryFormulaId": "one-plus-dexterity",
         "automationLot": "10-F",
         "mayLoadOneByOne": true
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["physicalLongGun"],
+        "Sous-famille": ["Carabines"],
+        "Technologie": ["Balistique"],
+        "Accès": ["specialized"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["7,62 × 35 mm subsonique"],
+        "Usage": ["ranged"],
+        "Portée": ["20/60"],
+        "Cadence": ["single"],
+        "Alimentation": ["detachable"],
+        "Mains": ["two"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": ["Balistique", "Localisable"],
+        "Signature": ["discreet"],
+        "Calibre": ["BAL-300S"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "balistique",
+          "family": "Balistique",
+          "value": null
+        },
+        {
+          "id": "localisable",
+          "family": "Localisable",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 2.85,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -118,7 +154,7 @@
       "attackMode": "ranged",
       "defenseTarget": "cap",
       "handsMode": "two",
-      "skillId": "melee",
+      "skillId": "shooting",
       "attributeId": "dexterity",
       "accuracy": 1,
       "damageDice": 1,
@@ -144,7 +180,7 @@
       "feedInterface": "boxMagazine",
       "internalCapacity": null,
       "batterySlotCount": null,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": ["ballistic"],
       "acousticSignature": "discreet",
       "ammunitionConsumption": {

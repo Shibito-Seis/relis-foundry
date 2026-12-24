@@ -19,7 +19,19 @@
         "Restrictions principales": "projectile spécialisé, portée optimale -20 %",
         "Prix": "×4"
       },
-      "restrictions": "projectile spécialisé, portée optimale -20 %"
+      "restrictions": "projectile spécialisé, portée optimale -20 %",
+      "measure": {
+        "coefficient": "×4"
+      },
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Variantes"],
+        "Sous-famille": ["special"],
+        "Fonction": ["munition"],
+        "Conditionnement": ["pas de pile autonome"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
@@ -79,7 +91,7 @@
     },
     "level": 3,
     "referencePrice": {
-      "amount": 4,
+      "amount": null,
       "currencyRef": {
         "relisId": "MAT-RES-CREDIT",
         "uuid": "",

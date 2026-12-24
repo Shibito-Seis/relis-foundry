@@ -20,12 +20,22 @@
         "Consommation": "—",
         "Enc.": "0",
         "Prix": "300"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · protections"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Environnement"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.34,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -70,7 +80,11 @@
         "slot": "Environnement",
         "effectSummary": "Permet le scellement avec pièces compatibles",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "requiredSlots": {
+          "environment": 1
+        },
+        "hostTypes": ["armor", "equipment", "weapon"]
       },
       "condition": "intact",
       "wear": 0,

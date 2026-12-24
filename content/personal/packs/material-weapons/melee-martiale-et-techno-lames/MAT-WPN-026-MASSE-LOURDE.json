@@ -27,12 +27,60 @@
         "Empl.": "1",
         "Prix": "1 300"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["martialTechnoBlade"],
+        "Sous-famille": ["Armes contondantes"],
+        "Technologie": ["Physique"],
+        "Accès": ["martial"],
+        "Fonction": ["melee"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Alimentation": ["none"],
+        "Mains": ["two"],
+        "Compétence": ["melee"],
+        "Dégâts": ["blunt"],
+        "Source": ["Impact physique"],
+        "Traits": [
+          "Brutale 3",
+          "Lourde 3",
+          "Pousser",
+          "Renverser",
+          "Brutale",
+          "Lourde"
+        ],
+        "Signature": ["loud"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "weaponTraits": [
+        {
+          "id": "brutale",
+          "family": "Brutale",
+          "value": "3"
+        },
+        {
+          "id": "lourde",
+          "family": "Lourde",
+          "value": "3"
+        },
+        {
+          "id": "pousser",
+          "family": "Pousser",
+          "value": null
+        },
+        {
+          "id": "renverser",
+          "family": "Renverser",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 4.1,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -121,7 +169,7 @@
       "damageAttribute": "none",
       "damageFormula": "1d12 Contondant",
       "damageTypes": ["blunt"],
-      "damageSources": ["ballistic"],
+      "damageSources": [],
       "penetration": null,
       "rangeKind": "special",
       "range": "",

@@ -33,12 +33,48 @@
         "unitaryFormulaId": "one-plus-dexterity",
         "automationLot": "10-F",
         "mayLoadOneByOne": true
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["bowCrossbowThrown"],
+        "Sous-famille": ["Arcs"],
+        "Technologie": ["Mécanique"],
+        "Accès": ["martial"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Flèche — arc long"],
+        "Usage": ["ranged"],
+        "Portée": ["24/72"],
+        "Cadence": ["single"],
+        "Alimentation": ["none"],
+        "Mains": ["two"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": ["Localisable", "Lourde 1", "Lourde"],
+        "Signature": ["discreet"],
+        "Calibre": ["ARW-LONG"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "localisable",
+          "family": "Localisable",
+          "value": null
+        },
+        {
+          "id": "lourde",
+          "family": "Lourde",
+          "value": "1"
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.27,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -144,7 +180,7 @@
       "feedInterface": "",
       "internalCapacity": null,
       "batterySlotCount": null,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": ["arrow"],
       "acousticSignature": "discreet",
       "ammunitionConsumption": {

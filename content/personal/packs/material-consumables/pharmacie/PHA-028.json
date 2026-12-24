@@ -20,12 +20,22 @@
         "suspend Paralysie ou Ralenti neurotoxique pendant 10 min",
         "doit correspondre à la famille",
         "037"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Soins"],
+        "Sous-famille": ["Traitements et antidotes"],
+        "Fonction": ["medical"],
+        "Conditionnement": ["1 présentation de jeu du catalogue"],
+        "Administration": ["injectée"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.044,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -88,6 +98,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 525,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "pharmacie"

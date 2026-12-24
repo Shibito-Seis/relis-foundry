@@ -20,12 +20,22 @@
         "2 h",
         "supprime douleur d’une zone pour chirurgie mineure",
         "aucune protection contre dommage"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Soins"],
+        "Sous-famille": ["Stimulants, sédatifs et anesthésie"],
+        "Fonction": ["medical"],
+        "Conditionnement": ["1 présentation de jeu du catalogue"],
+        "Administration": ["injectée"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.026,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -88,6 +98,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 75,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "pharmacie"

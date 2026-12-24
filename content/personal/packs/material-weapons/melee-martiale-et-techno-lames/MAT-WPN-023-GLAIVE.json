@@ -27,12 +27,48 @@
         "Empl.": "2",
         "Prix": "800"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["martialTechnoBlade"],
+        "Sous-famille": ["Lames"],
+        "Technologie": ["Physique"],
+        "Accès": ["martial"],
+        "Fonction": ["melee"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Alimentation": ["none"],
+        "Mains": ["two"],
+        "Compétence": ["melee"],
+        "Dégâts": ["slashing"],
+        "Source": ["Impact physique"],
+        "Traits": ["Allonge 2", "Parade", "Repositionner", "Allonge"],
+        "Signature": ["loud"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "weaponTraits": [
+        {
+          "id": "allonge",
+          "family": "Allonge",
+          "value": "2"
+        },
+        {
+          "id": "parade",
+          "family": "Parade",
+          "value": null
+        },
+        {
+          "id": "repositionner",
+          "family": "Repositionner",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 2.35,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -121,7 +157,7 @@
       "damageAttribute": "none",
       "damageFormula": "1d8 Tranchant",
       "damageTypes": ["slashing"],
-      "damageSources": ["ballistic"],
+      "damageSources": [],
       "penetration": null,
       "rangeKind": "special",
       "range": "",

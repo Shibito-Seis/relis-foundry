@@ -19,12 +19,21 @@
         "0",
         "alcool fort ; −1 cumulatif, maximum −3, aux tests fins pendant 2 h",
         "plusieurs années"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Alimentation"],
+        "Sous-famille": ["Boissons"],
+        "Fonction": ["alimentation"],
+        "Conditionnement": ["0,05 L"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.05,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -77,7 +86,7 @@
       },
       "identified": true
     },
-    "level": null,
+    "level": 0,
     "consumableProfile": {
       "kind": "utility",
       "effectSummary": "alcool fort ; −1 cumulatif, maximum −3, aux tests fins pendant 2 h"
@@ -87,6 +96,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 8,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "alimentation"

@@ -19,12 +19,21 @@
         "5 L",
         "2 h",
         "repas collectif varié ; permet une activité sociale, jamais une réduction automatique de crise"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Alimentation"],
+        "Sous-famille": ["Repas préparés et restauration"],
+        "Fonction": ["alimentation"],
+        "Conditionnement": ["10 portions"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 6.2,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -77,7 +86,7 @@
       },
       "identified": true
     },
-    "level": 10,
+    "level": 0,
     "consumableProfile": {
       "kind": "utility",
       "effectSummary": "2 h"
@@ -87,6 +96,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 220,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "alimentation"

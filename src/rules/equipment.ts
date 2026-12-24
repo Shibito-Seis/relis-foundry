@@ -7,6 +7,7 @@ import {
   legacySlot,
   slotProfileErrors,
   installationSlotErrors,
+  installedOn,
 } from "./equipment-slots";
 import {
   internalAmmunitionMass,
@@ -270,6 +271,23 @@ export function equipmentPlan(
           ? Number(profile.shieldHands ?? 0)
           : 0;
   const weaponProfile = item.system.weaponProfile ?? {};
+  if (
+    state === "installed" &&
+    item.system.catalog?.mountRule &&
+    !hostIsCompatible()
+  )
+    errors.push(
+      "Le pavois exige deux ancrages renforcés sur une exo-armure compatible.",
+    );
+  function hostIsCompatible() {
+    const support = items.find((t) => t.id === request.hostId);
+    return (
+      support?.system.protectionProfile?.kind === "exo" &&
+      support.system.physical?.equipmentProfile?.interfaceIds?.includes(
+        "exoReinforced",
+      )
+    );
+  }
   const handsMode = String(weaponProfile.handsMode ?? "");
   const weaponHands =
     handsMode === "natural"
@@ -296,6 +314,27 @@ export function equipmentPlan(
       entry.id !== item.id &&
       (entry.system.physical?.bodyId || body.id) === body.id,
   );
+  if (state === "equipped") {
+    const worn = others.filter((t) => equipmentState(t) === "equipped");
+    if (
+      item.system.catalog?.personalField &&
+      worn.some((t) => t.system.catalog?.personalField)
+    )
+      errors.push("Un seul champ personnel actif.");
+    const plates = worn.filter((t) => occupiesBodySlot(t, "arms")),
+      screens = worn.filter(
+        (t) => t.system.catalog?.forearm && occupiesBodySlot(t, "bracelet"),
+      );
+    if (
+      (item.system.catalog?.forearm &&
+        bodySlots(profile).includes("bracelet") &&
+        plates.length) ||
+      (bodySlots(profile).includes("arms") && screens.length)
+    )
+      errors.push(
+        "Avant-bras déjà protégé. Libérez le bras avant de fixer un écran ou une plaque.",
+      );
+  }
   const usedHands = others.reduce(
     (sum, entry) =>
       sum +
@@ -442,8 +481,24 @@ export function equipmentPlan(
         )
           errors.push("Aucune interface technique compatible avec cet hôte.");
       }
-      if (item.type === "container" && item.system.containerKind === "magazine")
+      if (
+        item.type === "container" &&
+        item.system.containerKind === "magazine"
+      ) {
         errors.push(...magazineCompatibility(item, host));
+        if (
+          items.some(
+            (other) =>
+              other.id !== item.id &&
+              other.type === "container" &&
+              other.system.containerKind === "magazine" &&
+              installedOn(other, host),
+          )
+        )
+          errors.push(
+            "Un chargeur est déjà installé. Retirez-le avant de le remplacer.",
+          );
+      }
       if (["battery", "pranaCrystal"].includes(item.system.energyProfile?.kind))
         errors.push(...powerSourceCompatibility(item, host, items));
       errors.push(...installationSlotErrors(items, item, host));
@@ -471,6 +526,8 @@ export function equipmentPlan(
         ? {
             ...initialReference(),
             uuid: host.uuid,
+            relisId: host.system.meta?.relisId ?? "",
+            type: host.type,
             documentName: "Item",
             state: "resolved",
             labelSnapshot: host.name,

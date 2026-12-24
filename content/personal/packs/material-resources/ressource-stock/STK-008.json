@@ -17,7 +17,22 @@
         "charges/kg",
         "NAV, IX, transit spécial",
         "rareté, sécurité et stabilité"
-      ]
+      ],
+      "measure": {
+        "uniteTemoin": "kg",
+        "gTemoin": 1000,
+        "crTemoin": 2500,
+        "calcul": "Quantité physique du manifeste × témoin / 100 si quantité pour 1 DS. Ne pas additionner US et contenu."
+      },
+      "facets": {
+        "Catégorie": ["Ressources"],
+        "Famille": ["Stocks"],
+        "Sous-famille": ["Catalogue énergétique et carburants"],
+        "Fonction": ["stock"],
+        "Conditionnement": ["charges/kg"]
+      },
+      "saleAtCreation": false,
+      "levelState": "independent"
     },
     "physical": {
       "quantity": 1,
@@ -86,7 +101,8 @@
       "currencyId": "",
       "currencyLabel": "",
       "denomination": 1
-    }
+    },
+    "level": null
   },
   "folder": "ressource-stock"
 }

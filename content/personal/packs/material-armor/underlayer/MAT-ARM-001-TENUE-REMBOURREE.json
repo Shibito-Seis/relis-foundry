@@ -24,12 +24,25 @@
         "Empl.": "1",
         "Équip.": "3 Actions",
         "Prix": "200"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Sous-couches"],
+        "Sous-famille": ["Tenue rembourrée"],
+        "Accès": ["common"],
+        "Fonction": ["protection"],
+        "Protection": ["underlayer"],
+        "Port": ["underlayer"],
+        "Emplacement": ["underlayer"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.15,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {

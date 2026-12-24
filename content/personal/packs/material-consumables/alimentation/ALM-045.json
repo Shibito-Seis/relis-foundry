@@ -19,12 +19,21 @@
         "1 L",
         "hydratation pure ; lot traçable STK-034",
         "24 mois scellée"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Alimentation"],
+        "Sous-famille": ["Boissons"],
+        "Fonction": ["alimentation"],
+        "Conditionnement": ["1 L"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.018,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -77,7 +86,7 @@
       },
       "identified": true
     },
-    "level": 1,
+    "level": 0,
     "consumableProfile": {
       "kind": "utility",
       "effectSummary": "hydratation pure ; lot traçable STK-034"
@@ -87,6 +96,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 1,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "alimentation"

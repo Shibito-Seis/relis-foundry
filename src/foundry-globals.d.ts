@@ -9,8 +9,12 @@ declare const ui: Record<string, any>;
 declare function fromUuid(uuid: string): Promise<any>;
 
 declare class Actor {
+  flags: Record<string, any>;
   static implementation: {
-    create(data: Record<string, unknown>): Promise<Actor>;
+    create(
+      data: Record<string, unknown>,
+      options?: Record<string, unknown>,
+    ): Promise<Actor>;
   };
   name: string;
   type: string;

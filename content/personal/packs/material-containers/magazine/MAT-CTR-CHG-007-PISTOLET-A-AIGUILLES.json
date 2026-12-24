@@ -13,12 +13,23 @@
       "sourceSection": "41.177 Armes de poing physiques",
       "weaponName": "Pistolet à aiguilles",
       "chamberingId": "AIG-3",
-      "feed": "cassette, 12"
+      "feed": "cassette, 12",
+      "facets": {
+        "Catégorie": ["Chargeurs et cassettes"],
+        "Famille": ["Alimentation amovible"],
+        "Sous-famille": ["Cassettes"],
+        "Fonction": ["storage"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Aiguille balistique 3 mm"],
+        "Calibre": ["AIG-3"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.3,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -84,6 +95,22 @@
       "pressureClass": "specializedProjectile",
       "interfaceId": "cassette",
       "capacity": 12
+    },
+    "level": 3,
+    "referencePrice": {
+      "amount": 500,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "magazine"

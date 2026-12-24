@@ -27,12 +27,43 @@
         "Empl.": "1",
         "Prix": "450"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["martialTechnoBlade"],
+        "Sous-famille": ["Armes contondantes"],
+        "Technologie": ["Physique"],
+        "Accès": ["martial"],
+        "Fonction": ["melee"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Alimentation": ["none"],
+        "Mains": ["one"],
+        "Compétence": ["melee"],
+        "Dégâts": ["blunt"],
+        "Source": ["Impact physique"],
+        "Traits": ["Brutale 1", "Pénétration 1", "Brutale", "Pénétration"],
+        "Signature": ["loud"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "weaponTraits": [
+        {
+          "id": "brutale",
+          "family": "Brutale",
+          "value": "1"
+        },
+        {
+          "id": "penetration",
+          "family": "Pénétration",
+          "value": "1"
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.43,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -121,7 +152,7 @@
       "damageAttribute": "none",
       "damageFormula": "1d8 Contondant",
       "damageTypes": ["blunt"],
-      "damageSources": ["ballistic"],
+      "damageSources": [],
       "penetration": 1,
       "rangeKind": "special",
       "range": "",

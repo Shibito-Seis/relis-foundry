@@ -22,12 +22,26 @@
         "Empl.": "1",
         "Signature": "EM détectable après absorption",
         "Prix": "400"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Protections localisées"],
+        "Sous-famille": ["Sous-casques"],
+        "Accès": ["martial"],
+        "Fonction": ["protection"],
+        "Protection": ["underlayer"],
+        "Port": ["underhelmet"],
+        "Emplacement": ["underhelmet"],
+        "Conditionnement": ["1 pièce"],
+        "Technologie": ["Conduction"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.29,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -66,9 +80,9 @@
       },
       "equipmentProfile": {
         "family": "wearable",
-        "wearForm": "underHelmet",
+        "wearForm": "underhelmet",
         "slotsConfigured": true,
-        "bodySlots": ["underHelmet"]
+        "bodySlots": ["underhelmet"]
       },
       "condition": "intact",
       "wear": 0,

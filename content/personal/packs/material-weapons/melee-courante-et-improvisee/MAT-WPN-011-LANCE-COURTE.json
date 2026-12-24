@@ -27,12 +27,54 @@
         "Empl.": "1",
         "Prix": "100"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["improvisedMelee"],
+        "Sous-famille": ["Armes d’hast"],
+        "Technologie": ["Physique"],
+        "Accès": ["common"],
+        "Fonction": ["melee"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Alimentation": ["none"],
+        "Mains": ["versatile"],
+        "Compétence": ["melee"],
+        "Dégâts": ["piercing"],
+        "Source": ["Impact physique"],
+        "Traits": [
+          "Deux mains d8",
+          "Lancée 6",
+          "Repositionner",
+          "Deux mains",
+          "Lancée"
+        ],
+        "Signature": ["loud"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "weaponTraits": [
+        {
+          "id": "deux-mains",
+          "family": "Deux mains",
+          "value": "d8"
+        },
+        {
+          "id": "lancee",
+          "family": "Lancée",
+          "value": "6"
+        },
+        {
+          "id": "repositionner",
+          "family": "Repositionner",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.99,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -121,7 +163,7 @@
       "damageAttribute": "none",
       "damageFormula": "1d6 Perforant",
       "damageTypes": ["piercing"],
-      "damageSources": ["ballistic"],
+      "damageSources": [],
       "penetration": null,
       "rangeKind": "special",
       "range": "",

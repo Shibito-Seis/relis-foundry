@@ -20,12 +20,21 @@
         "40 j / 64 portions",
         "7 j frais",
         "fixe partiellement l’azote ; graines comestibles cuites"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Alimentation"],
+        "Sous-famille": ["Légumes et aromates terrestres cultivables"],
+        "Fonction": ["alimentation"],
+        "Conditionnement": ["200 g"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.2,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -78,7 +87,7 @@
       },
       "identified": true
     },
-    "level": 200,
+    "level": 0,
     "consumableProfile": {
       "kind": "utility",
       "effectSummary": "7 j frais"
@@ -88,6 +97,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 3,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "alimentation"

@@ -27,12 +27,77 @@
         "Empl.": "3",
         "Prix": "5 500"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["martialTechnoBlade"],
+        "Sous-famille": ["Lames"],
+        "Technologie": ["Conducteur rétractable"],
+        "Accès": ["specialized"],
+        "Fonction": ["melee"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Alimentation": ["energy"],
+        "Mains": ["one"],
+        "Compétence": ["melee"],
+        "Dégâts": ["photonic"],
+        "Source": ["energy"],
+        "Traits": [
+          "Déviation universelle",
+          "Finesse",
+          "Parade",
+          "Pénétration 2",
+          "Résonante",
+          "Pénétration"
+        ],
+        "Compatibilité": ["Cellule légère standard"],
+        "Signature": ["loud"],
+        "Format électrique": ["light"],
+        "Classe de puissance": ["light"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "cell": "MAT-RES-BAT-002-CELLULE-LEGERE-STANDARD",
+      "nativeCell": {
+        "slots": 1,
+        "format": "light",
+        "interface": "cell",
+        "powerClass": "light",
+        "technology": "electric",
+        "cost": null
+      },
+      "weaponTraits": [
+        {
+          "id": "deviation-universelle",
+          "family": "Déviation universelle",
+          "value": null
+        },
+        {
+          "id": "finesse",
+          "family": "Finesse",
+          "value": null
+        },
+        {
+          "id": "parade",
+          "family": "Parade",
+          "value": null
+        },
+        {
+          "id": "penetration",
+          "family": "Pénétration",
+          "value": "2"
+        },
+        {
+          "id": "resonante",
+          "family": "Résonante",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.96,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -72,7 +137,11 @@
       "equipmentProfile": {
         "family": "manipulable",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "interfaceIds": ["cell"],
+        "providedSlots": {
+          "power": 1
+        }
       },
       "condition": "intact",
       "wear": 0,
@@ -128,18 +197,18 @@
       "rangeOptimal": null,
       "rangeMaximum": null,
       "recoil": null,
-      "feedKind": "none",
+      "feedKind": "energy",
       "hybridPhysicalFeedKind": "",
       "chamberingId": "",
       "chamberId": "",
       "pressureClassId": "",
       "pressureClass": "",
-      "feedInterfaceId": "",
-      "feedInterface": "",
+      "feedInterfaceId": "cell",
+      "feedInterface": "cell",
       "internalCapacity": null,
-      "batterySlotCount": null,
+      "batterySlotCount": 1,
       "modeIds": [],
-      "ammunitionFamilyIds": [],
+      "ammunitionFamilyIds": ["battery"],
       "acousticSignature": "loud",
       "ammunitionConsumption": {
         "single": null
@@ -148,7 +217,22 @@
       "reloadProcedure": "",
       "energyConsumption": {
         "single": null
-      }
+      },
+      "activationCostCe": 1,
+      "technoBladeVariant": "retractableConductor"
+    },
+    "energyProfile": {
+      "kind": "",
+      "format": "light",
+      "formatId": "light",
+      "powerClass": "light",
+      "powerClassId": "light",
+      "technology": "electric",
+      "technologyId": "electric",
+      "interfaceId": "cell",
+      "current": null,
+      "maximum": null,
+      "rechargeable": false
     }
   },
   "folder": "Mêlée martiale et techno-lames"

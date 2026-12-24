@@ -4,7 +4,7 @@
   "type": "ammunition",
   "tags": ["materiel", "techno-magie"],
   "system": {
-    "description": "<p><strong>Réversion superficielle</strong> appartient au catalogue techno magie.</p><p>1. Flux. 4. FLX-1-02. outil médical de Flux.</p>",
+    "description": "<p>Réversion superficielle · Flux · 4 charges. Fonction verrouillée · FLX-1-02.</p><p>Support requis · outil médical de Flux. Amorce, CE, Débit et Actions restent nécessaires.</p>",
     "traits": [],
     "requirementRefs": [],
     "effectRefs": [
@@ -30,12 +30,29 @@
         "FLX-1-02",
         "outil médical de Flux"
       ],
-      "formulaRef": "FLX-1-02"
+      "formulaRef": "FLX-1-02",
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Cartouches techno-magiques"],
+        "Sous-famille": ["Flux"],
+        "Fonction": ["cartouche MYS"],
+        "Conditionnement": ["4 charges"],
+        "Compatibilité": ["outil médical de Flux"],
+        "Technologie": ["technomagical"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "cartridge": {
+        "source": "Flux",
+        "charges": 4,
+        "formula": "FLX-1-02",
+        "compatible": "outil médical de Flux"
+      }
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.12,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -98,6 +115,21 @@
       "specialTraits": [],
       "recoverable": false,
       "loadOrder": 0
+    },
+    "referencePrice": {
+      "amount": 675,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "technomagical"

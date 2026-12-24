@@ -25,12 +25,26 @@
         "Signature": "Thermique",
         "Enc.": "0",
         "Prix": "180"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Batteries"],
+        "Famille": ["Réserves électriques"],
+        "Sous-famille": ["Batteries"],
+        "Technologie": ["plasmaCompact"],
+        "Fonction": ["power"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["cell"],
+        "Technologie de batterie": ["plasmaCompact"],
+        "Format électrique": ["micro"],
+        "Classe de puissance": ["light"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.08,
       "volumeEach": null,
       "bulkEach": 0,
       "containerRef": {

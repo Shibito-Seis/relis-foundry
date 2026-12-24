@@ -18,12 +18,22 @@
         "Compatibilité": "Champ",
         "Effet principal": "Projecteur placé jusqu'à 6 cases par câble ou relais ; peut être ciblé",
         "Prix": "2 500"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · boucliers et champs"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Champ"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.49,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -68,7 +78,11 @@
         "slot": "Champ",
         "effectSummary": "Projecteur placé jusqu'à 6 cases par câble ou relais ; peut être ciblé",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "requiredSlots": {
+          "projector": 1
+        },
+        "hostTypes": ["armor", "equipment", "weapon"]
       },
       "condition": "intact",
       "wear": 0,

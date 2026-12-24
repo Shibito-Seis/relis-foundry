@@ -20,12 +20,22 @@
         "traite une famille bactérienne identifiée ; +2 aux tests de guérison",
         "analyse ou prescription requise",
         "037"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Soins"],
+        "Sous-famille": ["Traitements et antidotes"],
+        "Fonction": ["medical"],
+        "Conditionnement": ["1 présentation de jeu du catalogue"],
+        "Administration": ["orale", "injectée"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.03,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -88,6 +98,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 66,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "pharmacie"

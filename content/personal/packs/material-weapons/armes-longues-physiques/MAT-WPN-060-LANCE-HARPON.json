@@ -33,12 +33,48 @@
         "unitaryFormulaId": "one-plus-dexterity",
         "automationLot": "10-F",
         "mayLoadOneByOne": true
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["physicalLongGun"],
+        "Sous-famille": ["Lance-harpons"],
+        "Technologie": ["Projection physique"],
+        "Accès": ["specialized"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Harpon 20 mm"],
+        "Usage": ["ranged"],
+        "Portée": ["12/36"],
+        "Cadence": ["single"],
+        "Alimentation": ["chamber"],
+        "Mains": ["two"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": ["Brutale 1", "Repositionner", "Brutale"],
+        "Signature": ["loud"],
+        "Calibre": ["HARP-20"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "brutale",
+          "family": "Brutale",
+          "value": "1"
+        },
+        {
+          "id": "repositionner",
+          "family": "Repositionner",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 5.1,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -118,7 +154,7 @@
       "attackMode": "ranged",
       "defenseTarget": "cap",
       "handsMode": "two",
-      "skillId": "melee",
+      "skillId": "shooting",
       "attributeId": "dexterity",
       "accuracy": 0,
       "damageDice": 1,
@@ -144,7 +180,7 @@
       "feedInterface": "singleProjectile",
       "internalCapacity": null,
       "batterySlotCount": null,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": ["projectile"],
       "acousticSignature": "loud",
       "ammunitionConsumption": {

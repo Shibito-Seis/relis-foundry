@@ -1,0 +1,196 @@
+{
+  "relisId": "MAT-D3-190",
+  "name": "Mitraillette",
+  "type": "weapon",
+  "folder": "Équipement initial",
+  "tags": ["materiel", "creation"],
+  "system": {
+    "description": "<p>Cette arme courte se plaque contre le corps pour franchir les portes sans accrocher le cadre. Ses dix-huit cartouches autorisent des rafales à proximité, mais la réserve fond vite en automatique.</p>",
+    "traits": [],
+    "requirementRefs": [],
+    "effectRefs": [],
+    "catalog": {
+      "kind": "weapon",
+      "sourceSection": "10-D3 · Équipement initial",
+      "creationKey": "190",
+      "columns": {
+        "Traits": "BAL-9P ×18 ; Automatique, Rafale",
+        "Fiab.": "3",
+        "Struct.": "S",
+        "Empl.": "1"
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["physicalLongGun"],
+        "Sous-famille": ["Pistolets-mitrailleurs"],
+        "Technologie": ["Balistique"],
+        "Accès": ["martial"],
+        "Conditionnement": ["Unité"],
+        "Compatibilité": ["9 × 19 mm"],
+        "Usage": ["ranged"],
+        "Portée": ["12/36"],
+        "Cadence": ["single", "burst", "automatic"],
+        "Alimentation": ["detachable"],
+        "Mains": ["two"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": ["Automatique", "Rafale", "Balistique"],
+        "Fonction": ["ranged"],
+        "Signature": ["loud"],
+        "Calibre": ["BAL-9P"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "feed": {
+        "magazine": "MAT-D3-M190",
+        "ammunition": "BAL-9P",
+        "capacity": 18
+      },
+      "authorizedModes": ["single", "burst", "automatic"],
+      "weaponTraits": [
+        {
+          "id": "automatique",
+          "family": "Automatique",
+          "value": null
+        },
+        {
+          "id": "rafale",
+          "family": "Rafale",
+          "value": null
+        },
+        {
+          "id": "balistique",
+          "family": "Balistique",
+          "value": null
+        }
+      ]
+    },
+    "physical": {
+      "quantity": 1,
+      "unit": "count",
+      "massEach": 2,
+      "volumeEach": null,
+      "bulkEach": null,
+      "containerRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "container",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "locationKey": "",
+      "custodianRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Actor",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "ownershipState": "owned",
+      "accessibility": "stored",
+      "maintenanceRefs": [],
+      "equipState": "stored",
+      "bodyId": "",
+      "hands": 0,
+      "hostRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Item",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "equipmentProfile": {
+        "functionalCategory": "",
+        "family": "manipulable",
+        "slotsConfigured": true,
+        "bodySlots": [],
+        "effectSummary": "BAL-9P ×18 ; Automatique, Rafale"
+      },
+      "condition": "intact",
+      "wear": 0,
+      "charges": {
+        "current": null,
+        "maximum": null,
+        "unit": "charge"
+      },
+      "expiresAt": {
+        "worldTime": null,
+        "calendarId": "",
+        "displayOverride": "",
+        "precision": "exact"
+      },
+      "identified": true
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 1450,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    },
+    "weaponProfile": {
+      "familyId": "physicalLongGun",
+      "support": "personal",
+      "access": "martial",
+      "attackMode": "ranged",
+      "defenseTarget": "cap",
+      "handsMode": "two",
+      "skillId": "shooting",
+      "attributeId": "dexterity",
+      "accuracy": -1,
+      "damageDice": 1,
+      "damageDie": "d6",
+      "damageBonus": null,
+      "damageAttribute": "none",
+      "damageFormula": "1d6",
+      "damageTypes": ["piercing"],
+      "damageSources": ["ballistic"],
+      "penetration": null,
+      "rangeKind": "increments",
+      "range": "12/36",
+      "rangeOptimal": 12,
+      "rangeMaximum": 36,
+      "recoil": 1,
+      "feedKind": "detachable",
+      "hybridPhysicalFeedKind": "",
+      "chamberingId": "BAL-9P",
+      "chamberId": "BAL-9P",
+      "pressureClassId": "standard",
+      "pressureClass": "standard",
+      "feedInterfaceId": "d3190",
+      "feedInterface": "d3190",
+      "internalCapacity": null,
+      "batterySlotCount": null,
+      "modeIds": ["single", "burst", "automatic"],
+      "ammunitionFamilyIds": ["ballistic"],
+      "acousticSignature": "loud",
+      "ammunitionConsumption": {
+        "single": 1,
+        "burst": 3,
+        "automatic": 10
+      },
+      "reloadActions": 1,
+      "reloadProcedure": "Recharger séparément chaque alimentation.",
+      "energyConsumption": {
+        "single": null
+      },
+      "technoBladeVariant": ""
+    }
+  }
+}

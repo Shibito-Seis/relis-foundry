@@ -20,12 +20,23 @@
         "Consommation": "—",
         "Enc.": "1",
         "Prix": "700"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · protections"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Plaques"],
+        "Technologie": ["Protection énergétique"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.71,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -70,7 +81,11 @@
         "slot": "Plaques",
         "effectSummary": "Solidité E +1 au torse ; signature énergétique Détectable",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "requiredSlots": {
+          "plates": 1
+        },
+        "hostTypes": ["armor", "equipment", "weapon"]
       },
       "condition": "intact",
       "wear": 0,

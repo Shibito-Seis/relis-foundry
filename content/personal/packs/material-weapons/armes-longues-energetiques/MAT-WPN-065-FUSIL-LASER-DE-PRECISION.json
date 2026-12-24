@@ -28,12 +28,74 @@
         "Empl.": "4",
         "Prix": "6 500"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["energyLongGun"],
+        "Sous-famille": ["Fusils de précision"],
+        "Technologie": ["Laser"],
+        "Accès": ["specialized"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["ranged"],
+        "Portée": ["40/120"],
+        "Cadence": ["single"],
+        "Alimentation": ["energy"],
+        "Mains": ["two"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["photonic"],
+        "Source": ["energy"],
+        "Traits": [
+          "Énergétique",
+          "Fatal d12",
+          "Localisable",
+          "Mortel d10",
+          "Fatal",
+          "Mortel"
+        ],
+        "Compatibilité": ["Cellule standard"],
+        "Signature": ["silent"],
+        "Format électrique": ["standard"],
+        "Classe de puissance": ["standard"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "nativeCell": {
+        "slots": 1,
+        "format": "standard",
+        "interface": "cell",
+        "powerClass": "standard",
+        "technology": null,
+        "cost": null
+      },
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "energetique",
+          "family": "Énergétique",
+          "value": null
+        },
+        {
+          "id": "fatal",
+          "family": "Fatal",
+          "value": "d12"
+        },
+        {
+          "id": "localisable",
+          "family": "Localisable",
+          "value": null
+        },
+        {
+          "id": "mortel",
+          "family": "Mortel",
+          "value": "d10"
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 4.32,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -117,7 +179,7 @@
       "attackMode": "ranged",
       "defenseTarget": "cae",
       "handsMode": "two",
-      "skillId": "melee",
+      "skillId": "shooting",
       "attributeId": "dexterity",
       "accuracy": 2,
       "damageDice": 1,
@@ -143,7 +205,7 @@
       "feedInterface": "",
       "internalCapacity": null,
       "batterySlotCount": 1,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": [],
       "acousticSignature": "silent",
       "ammunitionConsumption": {

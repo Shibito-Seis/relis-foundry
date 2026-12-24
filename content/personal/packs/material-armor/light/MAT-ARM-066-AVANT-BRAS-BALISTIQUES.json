@@ -24,12 +24,24 @@
         "Enc.": "1",
         "Équip.": "2 Actions",
         "Prix": "450"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Protections localisées"],
+        "Sous-famille": ["Membres"],
+        "Accès": ["martial"],
+        "Fonction": ["protection"],
+        "Protection": ["light"],
+        "Conditionnement": ["1 pièce"],
+        "Technologie": ["Protection balistique"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.2,
       "volumeEach": null,
       "bulkEach": 1,
       "containerRef": {

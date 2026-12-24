@@ -18,12 +18,21 @@
         "L",
         "30 jours avec lavage ; suivi privé optionnel",
         "eau et hygiène requises"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Matériel médical"],
+        "Sous-famille": ["Vêtements, hygiène et portage"],
+        "Fonction": ["medical"],
+        "Conditionnement": ["1 ensemble · unité du catalogue"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.24,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -60,7 +69,9 @@
         "labelSnapshot": "",
         "missingPolicy": "diagnose"
       },
-      "equipmentProfile": {},
+      "equipmentProfile": {
+        "functionalCategory": "medical"
+      },
       "condition": "intact",
       "wear": 0,
       "charges": {
@@ -83,7 +94,22 @@
       "maximum": null,
       "rechargeable": false
     },
-    "supplyProfile": {}
+    "supplyProfile": {},
+    "referencePrice": {
+      "amount": 40,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "utilitaire"
 }

@@ -33,12 +33,71 @@
         "unitaryFormulaId": "one-plus-dexterity",
         "automationLot": "10-F",
         "mayLoadOneByOne": true
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["heavyLauncher"],
+        "Sous-famille": ["Lance-missiles"],
+        "Technologie": ["Projection physique"],
+        "Accès": ["heavy"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Missile guidé 90 mm"],
+        "Usage": ["ranged"],
+        "Portée": ["30/90 ; explosion 2"],
+        "Cadence": ["single"],
+        "Alimentation": ["chamber"],
+        "Mains": ["two"],
+        "Compétence": ["heavyWeapons"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": [
+          "Anti-matériel",
+          "Explosif",
+          "Guidage",
+          "Lourde 3",
+          "Pénétration 2",
+          "Lourde",
+          "Pénétration"
+        ],
+        "Signature": ["detonating"],
+        "Calibre": ["MIS-90"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "anti-materiel",
+          "family": "Anti-matériel",
+          "value": null
+        },
+        {
+          "id": "explosif",
+          "family": "Explosif",
+          "value": null
+        },
+        {
+          "id": "guidage",
+          "family": "Guidage",
+          "value": null
+        },
+        {
+          "id": "lourde",
+          "family": "Lourde",
+          "value": "3"
+        },
+        {
+          "id": "penetration",
+          "family": "Pénétration",
+          "value": "2"
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 10.4,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -118,7 +177,7 @@
       "attackMode": "ranged",
       "defenseTarget": "cap",
       "handsMode": "two",
-      "skillId": "melee",
+      "skillId": "heavyWeapons",
       "attributeId": "dexterity",
       "accuracy": 0,
       "damageDice": 2,
@@ -144,7 +203,7 @@
       "feedInterface": "rail",
       "internalCapacity": null,
       "batterySlotCount": null,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": ["grenade"],
       "acousticSignature": "detonating",
       "ammunitionConsumption": {

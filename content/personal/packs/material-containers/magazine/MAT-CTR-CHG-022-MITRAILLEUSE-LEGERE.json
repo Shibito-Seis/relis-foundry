@@ -13,12 +13,23 @@
       "sourceSection": "41.179 Armes lourdes balistiques",
       "weaponName": "Mitrailleuse légère",
       "chamberingId": "BAL-556",
-      "feed": "bande ou boîte de 100"
+      "feed": "bande ou boîte de 100",
+      "facets": {
+        "Catégorie": ["Chargeurs et cassettes"],
+        "Famille": ["Alimentation amovible"],
+        "Sous-famille": ["Bandes"],
+        "Fonction": ["storage"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["5,56 × 45 mm"],
+        "Calibre": ["BAL-556"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.3,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -84,6 +95,22 @@
       "pressureClass": "rifleLight",
       "interfaceId": "belt",
       "capacity": 100
+    },
+    "level": 4,
+    "referencePrice": {
+      "amount": 1200,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "magazine"

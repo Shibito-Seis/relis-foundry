@@ -20,12 +20,22 @@
         "Consommation": "—",
         "Enc.": "0",
         "Prix": "2 000"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · protections"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Plaques"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.81,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -70,7 +80,11 @@
         "slot": "Plaques",
         "effectSummary": "Réduit d'un cran une signature choisie à l'installation",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "requiredSlots": {
+          "plates": 1
+        },
+        "hostTypes": ["armor", "equipment", "weapon"]
       },
       "condition": "intact",
       "wear": 0,

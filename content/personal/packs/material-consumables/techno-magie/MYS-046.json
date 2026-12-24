@@ -30,12 +30,22 @@
         "2",
         "balise ou vue ; signature forte"
       ],
-      "formulaRef": "FLX-3-01"
+      "formulaRef": "FLX-3-01",
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Magie et techno-magie"],
+        "Sous-famille": ["Parchemins et matrices à usage limité"],
+        "Fonction": ["matrice"],
+        "Conditionnement": ["2 usage(s)"],
+        "Technologie": ["technomagical"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.035,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -88,7 +98,7 @@
       },
       "identified": true
     },
-    "level": 3,
+    "level": 5,
     "consumableProfile": {
       "kind": "matrix",
       "effectSummary": "2"
@@ -98,6 +108,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 3830,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "techno-magie"

@@ -20,12 +20,22 @@
         "durable",
         "raccorde une réserve SUP compatible ; ne convertit pas un gaz impropre",
         "046"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Matériel médical"],
+        "Sous-famille": ["Respiration, EVA et température"],
+        "Accès": ["Courant"],
+        "Fonction": ["medical"],
+        "Conditionnement": ["1 unité · durable"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.31,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -62,7 +72,9 @@
         "labelSnapshot": "",
         "missingPolicy": "diagnose"
       },
-      "equipmentProfile": {},
+      "equipmentProfile": {
+        "functionalCategory": "medical"
+      },
       "condition": "intact",
       "wear": 0,
       "charges": {
@@ -84,7 +96,23 @@
       "maximum": null,
       "rechargeable": false
     },
-    "supplyProfile": {}
+    "supplyProfile": {},
+    "level": 1,
+    "referencePrice": {
+      "amount": 120,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "clinique"
 }

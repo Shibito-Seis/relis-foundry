@@ -27,12 +27,48 @@
         "Empl.": "1",
         "Prix": "120"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["improvisedMelee"],
+        "Sous-famille": ["Lames"],
+        "Technologie": ["Physique"],
+        "Accès": ["common"],
+        "Fonction": ["melee"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Alimentation": ["none"],
+        "Mains": ["one"],
+        "Compétence": ["melee"],
+        "Dégâts": ["slashing"],
+        "Source": ["Impact physique"],
+        "Traits": [
+          "Brutale 1",
+          "Polyvalente Perforant",
+          "Brutale",
+          "Polyvalente"
+        ],
+        "Signature": ["loud"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "weaponTraits": [
+        {
+          "id": "brutale",
+          "family": "Brutale",
+          "value": "1"
+        },
+        {
+          "id": "polyvalente",
+          "family": "Polyvalente",
+          "value": "Perforant"
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.61,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -121,7 +157,7 @@
       "damageAttribute": "none",
       "damageFormula": "1d6 Tranchant",
       "damageTypes": ["slashing"],
-      "damageSources": ["ballistic"],
+      "damageSources": [],
       "penetration": null,
       "rangeKind": "special",
       "range": "",

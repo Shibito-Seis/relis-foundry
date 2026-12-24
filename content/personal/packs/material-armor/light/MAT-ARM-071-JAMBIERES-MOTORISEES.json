@@ -24,12 +24,24 @@
         "Enc.": "3",
         "Équip.": "1 minute",
         "Prix": "3 200"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Protections localisées"],
+        "Sous-famille": ["Membres"],
+        "Accès": ["specialized"],
+        "Fonction": ["protection"],
+        "Protection": ["light"],
+        "Conditionnement": ["1 pièce"],
+        "Technologie": ["Assistance motorisée"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 3.3,
       "volumeEach": null,
       "bulkEach": 3,
       "containerRef": {

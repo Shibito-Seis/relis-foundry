@@ -25,12 +25,26 @@
         "Signature": "Faible",
         "Enc.": "2",
         "Prix": "650"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Batteries"],
+        "Famille": ["Réserves électriques"],
+        "Sous-famille": ["Batteries"],
+        "Technologie": ["chemicalAdvanced"],
+        "Fonction": ["power"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["cell"],
+        "Technologie de batterie": ["chemicalAdvanced"],
+        "Format électrique": ["standard"],
+        "Classe de puissance": ["standard"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.56,
       "volumeEach": null,
       "bulkEach": 2,
       "containerRef": {

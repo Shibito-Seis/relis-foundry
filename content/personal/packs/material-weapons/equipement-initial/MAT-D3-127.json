@@ -1,0 +1,198 @@
+{
+  "relisId": "MAT-D3-127",
+  "name": "Lame vibrante basique",
+  "type": "weapon",
+  "folder": "Équipement initial",
+  "tags": ["materiel", "creation"],
+  "system": {
+    "description": "<p>Une microcellule met le fil de cette lame courte en vibration. Le bourdonnement s’entend à proximité et coûte 1 CE par attaque alimentée. Une fois la cellule épuisée, seule subsiste la lame physique.</p>",
+    "traits": [],
+    "requirementRefs": [],
+    "effectRefs": [],
+    "catalog": {
+      "kind": "weapon",
+      "sourceSection": "10-D3 · Équipement initial",
+      "creationKey": "127",
+      "columns": {
+        "Traits": "BAT-001, 1 CE/attaque ; audible",
+        "Fiab.": "3",
+        "Struct.": "L",
+        "Empl.": "1"
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["martialTechnoBlade"],
+        "Sous-famille": ["Lames"],
+        "Technologie": ["Vibratoire"],
+        "Accès": ["common"],
+        "Conditionnement": ["Unité"],
+        "Usage": ["melee"],
+        "Portée": ["contact"],
+        "Alimentation": ["energy"],
+        "Mains": ["one"],
+        "Compétence": ["melee"],
+        "Dégâts": ["slashing"],
+        "Compatibilité": ["Microcellule standard"],
+        "Fonction": ["melee"],
+        "Source": ["Impact physique"],
+        "Signature": ["discreet"],
+        "Format électrique": ["micro"],
+        "Classe de puissance": ["micro"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "cell": "MAT-RES-BAT-001-MICROCELLULE-STANDARD",
+      "nativeCell": {
+        "slots": 1,
+        "format": "micro",
+        "interface": "cell",
+        "powerClass": "micro",
+        "technology": "electric",
+        "cost": null
+      },
+      "weaponTraits": []
+    },
+    "physical": {
+      "quantity": 1,
+      "unit": "count",
+      "massEach": 0.54,
+      "volumeEach": null,
+      "bulkEach": null,
+      "containerRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "container",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "locationKey": "",
+      "custodianRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Actor",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "ownershipState": "owned",
+      "accessibility": "stored",
+      "maintenanceRefs": [],
+      "equipState": "stored",
+      "bodyId": "",
+      "hands": 0,
+      "hostRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Item",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "equipmentProfile": {
+        "functionalCategory": "",
+        "family": "manipulable",
+        "slotsConfigured": true,
+        "bodySlots": [],
+        "effectSummary": "BAT-001, 1 CE/attaque ; audible",
+        "interfaceIds": ["cell"],
+        "providedSlots": {
+          "power": 1
+        }
+      },
+      "condition": "intact",
+      "wear": 0,
+      "charges": {
+        "current": null,
+        "maximum": null,
+        "unit": "charge"
+      },
+      "expiresAt": {
+        "worldTime": null,
+        "calendarId": "",
+        "displayOverride": "",
+        "precision": "exact"
+      },
+      "identified": true
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 650,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    },
+    "weaponProfile": {
+      "familyId": "martialTechnoBlade",
+      "support": "personal",
+      "access": "common",
+      "attackMode": "melee",
+      "defenseTarget": "cap",
+      "handsMode": "one",
+      "skillId": "melee",
+      "attributeId": "dexterity",
+      "accuracy": 0,
+      "damageDice": 1,
+      "damageDie": "d4",
+      "damageBonus": null,
+      "damageAttribute": "none",
+      "damageFormula": "1d4 Tranchant",
+      "damageTypes": ["slashing"],
+      "damageSources": [],
+      "penetration": null,
+      "rangeKind": "contact",
+      "range": "contact",
+      "rangeOptimal": null,
+      "rangeMaximum": null,
+      "recoil": 0,
+      "feedKind": "energy",
+      "hybridPhysicalFeedKind": "",
+      "chamberingId": "",
+      "chamberId": "",
+      "pressureClassId": "",
+      "pressureClass": "",
+      "feedInterfaceId": "",
+      "feedInterface": "",
+      "internalCapacity": null,
+      "batterySlotCount": 1,
+      "modeIds": [],
+      "ammunitionFamilyIds": [],
+      "acousticSignature": "discreet",
+      "ammunitionConsumption": {
+        "single": null
+      },
+      "reloadActions": 1,
+      "reloadProcedure": "Recharger séparément chaque alimentation.",
+      "energyConsumption": {
+        "single": 1
+      },
+      "technoBladeVariant": "vibratoryMaterial",
+      "activationCostCe": 1
+    },
+    "energyProfile": {
+      "kind": "",
+      "format": "micro",
+      "formatId": "micro",
+      "powerClass": "micro",
+      "powerClassId": "micro",
+      "technology": "electric",
+      "technologyId": "electric",
+      "interfaceId": "cell",
+      "current": null,
+      "maximum": null,
+      "rechargeable": false
+    }
+  }
+}

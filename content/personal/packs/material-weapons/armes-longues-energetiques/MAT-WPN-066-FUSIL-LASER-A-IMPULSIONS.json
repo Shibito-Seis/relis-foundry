@@ -28,12 +28,62 @@
         "Empl.": "4",
         "Prix": "5 000"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["energyLongGun"],
+        "Sous-famille": ["Fusils laser"],
+        "Technologie": ["Laser"],
+        "Accès": ["specialized"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["ranged"],
+        "Portée": ["24/72"],
+        "Cadence": ["single", "volley", "burst"],
+        "Alimentation": ["energy"],
+        "Mains": ["two"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["photonic"],
+        "Source": ["energy"],
+        "Traits": ["Énergétique", "Rafale", "Salve"],
+        "Compatibilité": ["Batterie lourde"],
+        "Signature": ["silent"],
+        "Format électrique": ["heavy"],
+        "Classe de puissance": ["heavy"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "nativeCell": {
+        "slots": 1,
+        "format": "heavy",
+        "interface": "cell",
+        "powerClass": "heavy",
+        "technology": null,
+        "cost": null
+      },
+      "authorizedModes": ["single", "volley", "burst"],
+      "weaponTraits": [
+        {
+          "id": "energetique",
+          "family": "Énergétique",
+          "value": null
+        },
+        {
+          "id": "rafale",
+          "family": "Rafale",
+          "value": null
+        },
+        {
+          "id": "salve",
+          "family": "Salve",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 3.7,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -117,7 +167,7 @@
       "attackMode": "ranged",
       "defenseTarget": "cae",
       "handsMode": "two",
-      "skillId": "melee",
+      "skillId": "shooting",
       "attributeId": "dexterity",
       "accuracy": 0,
       "damageDice": 1,
@@ -143,7 +193,7 @@
       "feedInterface": "",
       "internalCapacity": null,
       "batterySlotCount": 1,
-      "modeIds": ["volley", "burst"],
+      "modeIds": ["single", "volley", "burst"],
       "ammunitionFamilyIds": [],
       "acousticSignature": "silent",
       "ammunitionConsumption": {
@@ -152,7 +202,9 @@
       "reloadActions": null,
       "reloadProcedure": "",
       "energyConsumption": {
-        "single": 1
+        "single": 1,
+        "volley": 3,
+        "burst": 6
       }
     },
     "energyProfile": {

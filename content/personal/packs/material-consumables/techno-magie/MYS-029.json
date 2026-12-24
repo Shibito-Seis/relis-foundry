@@ -30,12 +30,22 @@
         "4",
         "accord au premier utilisateur"
       ],
-      "formulaRef": "MAN-0-10"
+      "formulaRef": "MAN-0-10",
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Magie et techno-magie"],
+        "Sous-famille": ["Parchemins et matrices à usage limité"],
+        "Fonction": ["matrice"],
+        "Conditionnement": ["4 usage(s)"],
+        "Technologie": ["technomagical"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.045,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -88,7 +98,7 @@
       },
       "identified": true
     },
-    "level": 0,
+    "level": 1,
     "consumableProfile": {
       "kind": "matrix",
       "effectSummary": "4"
@@ -98,6 +108,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 150,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "techno-magie"

@@ -27,12 +27,38 @@
         "Empl.": "2",
         "Prix": "550"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["martialTechnoBlade"],
+        "Sous-famille": ["Haches"],
+        "Technologie": ["Physique"],
+        "Accès": ["martial"],
+        "Fonction": ["melee"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Alimentation": ["none"],
+        "Mains": ["one"],
+        "Compétence": ["melee"],
+        "Dégâts": ["slashing"],
+        "Source": ["Impact physique"],
+        "Traits": ["Brutale 1", "Brutale"],
+        "Signature": ["loud"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "weaponTraits": [
+        {
+          "id": "brutale",
+          "family": "Brutale",
+          "value": "1"
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.56,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -121,7 +147,7 @@
       "damageAttribute": "none",
       "damageFormula": "1d8 Tranchant",
       "damageTypes": ["slashing"],
-      "damageSources": ["ballistic"],
+      "damageSources": [],
       "penetration": null,
       "rangeKind": "special",
       "range": "",

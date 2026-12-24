@@ -1,0 +1,175 @@
+{
+  "relisId": "MAT-D3-205",
+  "name": "Sabre",
+  "type": "weapon",
+  "folder": "Équipement initial",
+  "tags": ["materiel", "creation"],
+  "system": {
+    "description": "<p>La courbure du sabre accompagne le geste de taille et ramène la garde devant la main. Le porteur peut parer avec sa lame matérielle même en l’absence de toute source d’énergie.</p>",
+    "traits": [],
+    "requirementRefs": [],
+    "effectRefs": [],
+    "catalog": {
+      "kind": "weapon",
+      "sourceSection": "10-D3 · Équipement initial",
+      "creationKey": "205",
+      "columns": {
+        "Traits": "Parade",
+        "Fiab.": "4",
+        "Struct.": "S",
+        "Empl.": "1"
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["martialTechnoBlade"],
+        "Sous-famille": ["Lames"],
+        "Technologie": ["Physique"],
+        "Accès": ["martial"],
+        "Conditionnement": ["Unité"],
+        "Usage": ["melee"],
+        "Portée": ["contact"],
+        "Alimentation": ["none"],
+        "Mains": ["one"],
+        "Compétence": ["melee"],
+        "Dégâts": ["slashing"],
+        "Traits": ["Parade"],
+        "Fonction": ["melee"],
+        "Source": ["Impact physique"],
+        "Signature": ["discreet"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "weaponTraits": [
+        {
+          "id": "parade",
+          "family": "Parade",
+          "value": null
+        }
+      ]
+    },
+    "physical": {
+      "quantity": 1,
+      "unit": "count",
+      "massEach": 0.91,
+      "volumeEach": null,
+      "bulkEach": null,
+      "containerRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "container",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "locationKey": "",
+      "custodianRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Actor",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "ownershipState": "owned",
+      "accessibility": "stored",
+      "maintenanceRefs": [],
+      "equipState": "stored",
+      "bodyId": "",
+      "hands": 0,
+      "hostRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Item",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "equipmentProfile": {
+        "functionalCategory": "",
+        "family": "manipulable",
+        "slotsConfigured": true,
+        "bodySlots": [],
+        "effectSummary": "Parade"
+      },
+      "condition": "intact",
+      "wear": 0,
+      "charges": {
+        "current": null,
+        "maximum": null,
+        "unit": "charge"
+      },
+      "expiresAt": {
+        "worldTime": null,
+        "calendarId": "",
+        "displayOverride": "",
+        "precision": "exact"
+      },
+      "identified": true
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 300,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    },
+    "weaponProfile": {
+      "familyId": "martialTechnoBlade",
+      "support": "personal",
+      "access": "martial",
+      "attackMode": "melee",
+      "defenseTarget": "cap",
+      "handsMode": "one",
+      "skillId": "melee",
+      "attributeId": "dexterity",
+      "accuracy": 0,
+      "damageDice": 1,
+      "damageDie": "d6",
+      "damageBonus": null,
+      "damageAttribute": "none",
+      "damageFormula": "1d6 Tranchant",
+      "damageTypes": ["slashing"],
+      "damageSources": [],
+      "penetration": null,
+      "rangeKind": "contact",
+      "range": "contact",
+      "rangeOptimal": null,
+      "rangeMaximum": null,
+      "recoil": 0,
+      "feedKind": "none",
+      "hybridPhysicalFeedKind": "",
+      "chamberingId": "",
+      "chamberId": "",
+      "pressureClassId": "",
+      "pressureClass": "",
+      "feedInterfaceId": "",
+      "feedInterface": "",
+      "internalCapacity": null,
+      "batterySlotCount": null,
+      "modeIds": [],
+      "ammunitionFamilyIds": [],
+      "acousticSignature": "discreet",
+      "ammunitionConsumption": {
+        "single": null
+      },
+      "reloadActions": null,
+      "reloadProcedure": "",
+      "energyConsumption": {
+        "single": null
+      },
+      "technoBladeVariant": ""
+    }
+  }
+}

@@ -205,6 +205,13 @@ export function installationSlotErrors(
     const required = Number(p.requiredSlots?.[key] ?? 0);
     const occupied = used[key] ?? 0,
       capacity = Number(h.providedSlots?.[key] ?? 0);
+    if (
+      key === "power" &&
+      required > 0 &&
+      host.system.catalog?.nativeCell &&
+      item.system.energyProfile?.kind !== "battery"
+    )
+      errors.push("Le logement natif est réservé à la batterie.");
     if (!Number.isFinite(occupied) || occupied + required > capacity)
       errors.push(
         `${TECHNICAL_SLOTS[key]} sur ${host.name} : ${required} requis, ${occupied} occupé(s), ${capacity} disponible(s) au total.`,

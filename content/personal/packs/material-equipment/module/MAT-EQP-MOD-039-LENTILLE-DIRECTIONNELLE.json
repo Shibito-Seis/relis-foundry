@@ -18,12 +18,22 @@
         "Compatibilité": "Champ de zone",
         "Effet principal": "Transforme une bulle compatible en mur de même volume lors de l'activation",
         "Prix": "2 000"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · boucliers et champs"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Champ de zone"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.26,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -68,7 +78,11 @@
         "slot": "Champ de zone",
         "effectSummary": "Transforme une bulle compatible en mur de même volume lors de l'activation",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "requiredSlots": {
+          "projector": 1
+        },
+        "hostTypes": ["armor", "equipment", "weapon"]
       },
       "condition": "intact",
       "wear": 0,

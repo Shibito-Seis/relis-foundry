@@ -28,12 +28,57 @@
         "Empl.": "3",
         "Prix": "4 000"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["energyLongGun"],
+        "Sous-famille": ["Fusils à arc"],
+        "Technologie": ["Arc électrique"],
+        "Accès": ["specialized"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["ranged"],
+        "Portée": ["16/48"],
+        "Cadence": ["single"],
+        "Alimentation": ["energy"],
+        "Mains": ["two"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["electric"],
+        "Source": ["energy"],
+        "Traits": ["EMP", "Énergétique"],
+        "Compatibilité": ["Cellule standard"],
+        "Signature": ["loud"],
+        "Format électrique": ["standard"],
+        "Classe de puissance": ["standard"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "nativeCell": {
+        "slots": 1,
+        "format": "standard",
+        "interface": "cell",
+        "powerClass": "standard",
+        "technology": null,
+        "cost": null
+      },
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "emp",
+          "family": "EMP",
+          "value": null
+        },
+        {
+          "id": "energetique",
+          "family": "Énergétique",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 3.75,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -117,7 +162,7 @@
       "attackMode": "ranged",
       "defenseTarget": "cae",
       "handsMode": "two",
-      "skillId": "melee",
+      "skillId": "shooting",
       "attributeId": "dexterity",
       "accuracy": 0,
       "damageDice": 1,
@@ -143,7 +188,7 @@
       "feedInterface": "",
       "internalCapacity": null,
       "batterySlotCount": 1,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": [],
       "acousticSignature": "loud",
       "ammunitionConsumption": {

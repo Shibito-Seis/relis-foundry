@@ -17,12 +17,23 @@
         "Interface": "projectile unitaire",
         "Prix standard": "50",
         "Conditionnement": "unité récupérable"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Projectiles"],
+        "Sous-famille": ["projectile"],
+        "Fonction": ["munition"],
+        "Conditionnement": ["unité récupérable"],
+        "Compatibilité": ["Harpon 20 mm"],
+        "Calibre": ["HARP-20"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.15,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -104,7 +115,8 @@
       "specialTraits": [],
       "recoverable": true,
       "loadOrder": 0
-    }
+    },
+    "level": 2
   },
   "folder": "projectile"
 }

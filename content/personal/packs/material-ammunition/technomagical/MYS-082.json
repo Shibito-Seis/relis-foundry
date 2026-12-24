@@ -4,7 +4,7 @@
   "type": "ammunition",
   "tags": ["materiel", "techno-magie"],
   "system": {
-    "description": "<p><strong>Givre liant</strong> appartient au catalogue techno magie.</p><p>0. Mana. 10. MAN-0-06. projecteur Mana.</p>",
+    "description": "<p>Givre liant · Mana · 10 charges. Fonction verrouillée · MAN-0-06.</p><p>Support requis · projecteur Mana. Amorce, CE, Débit et Actions restent nécessaires.</p>",
     "traits": [],
     "requirementRefs": [],
     "effectRefs": [
@@ -30,12 +30,29 @@
         "MAN-0-06",
         "projecteur Mana"
       ],
-      "formulaRef": "MAN-0-06"
+      "formulaRef": "MAN-0-06",
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Cartouches techno-magiques"],
+        "Sous-famille": ["Mana"],
+        "Fonction": ["cartouche MYS"],
+        "Conditionnement": ["10 charges"],
+        "Compatibilité": ["projecteur Mana"],
+        "Technologie": ["technomagical"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "cartridge": {
+        "source": "Mana",
+        "charges": 10,
+        "formula": "MAN-0-06",
+        "compatible": "projecteur Mana"
+      }
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.18,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -88,7 +105,7 @@
       },
       "identified": true
     },
-    "level": 0,
+    "level": 1,
     "ammunitionProfile": {
       "familyId": "technomagical",
       "variantId": "technomagical",
@@ -98,6 +115,21 @@
       "specialTraits": [],
       "recoverable": false,
       "loadOrder": 0
+    },
+    "referencePrice": {
+      "amount": 300,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "technomagical"

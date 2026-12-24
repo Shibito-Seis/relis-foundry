@@ -19,12 +19,21 @@
         "12 h",
         "diagnostic ID/COM/SEC ; +2 pour localiser une panne",
         "022"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Matériel professionnel"],
+        "Sous-famille": ["Trousses techniques et scientifiques"],
+        "Fonction": ["terminal"],
+        "Conditionnement": ["1 ensemble · 12 h"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.42,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -61,7 +70,9 @@
         "labelSnapshot": "",
         "missingPolicy": "diagnose"
       },
-      "equipmentProfile": {},
+      "equipmentProfile": {
+        "functionalCategory": "terminal"
+      },
       "condition": "intact",
       "wear": 0,
       "charges": {
@@ -84,7 +95,22 @@
       "maximum": null,
       "rechargeable": false
     },
-    "supplyProfile": {}
+    "supplyProfile": {},
+    "referencePrice": {
+      "amount": 350,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "utilitaire"
 }

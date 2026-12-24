@@ -25,12 +25,36 @@
         "Gén. Sol./PV": "3/16",
         "Empl.": "6",
         "Prix": "6 500"
+      },
+      "facets": {
+        "Catégorie": ["Champs et barrières"],
+        "Famille": ["Générateurs de champ"],
+        "Sous-famille": ["Champs"],
+        "Fonction": ["generator"],
+        "Protection": ["barrier"],
+        "Conditionnement": ["1 pièce"],
+        "Alimentation": ["cell"],
+        "Compatibilité": ["Batterie standard"],
+        "Technologie": ["Champ énergétique"],
+        "Format électrique": ["standard"],
+        "Classe de puissance": ["standard"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "cell": "MAT-RES-BAT-003-BATTERIE-STANDARD",
+      "nativeCell": {
+        "slots": 1,
+        "format": "standard",
+        "interface": "cell",
+        "powerClass": "standard",
+        "technology": null,
+        "capacity": 24
       }
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 5.5,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -71,7 +95,11 @@
         "family": "manipulable",
         "functionalCategory": "generator",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "interfaceIds": ["cell"],
+        "providedSlots": {
+          "power": 1
+        }
       },
       "condition": "intact",
       "wear": 0,
@@ -108,7 +136,12 @@
       "kind": "",
       "current": null,
       "maximum": null,
-      "rechargeable": false
+      "rechargeable": false,
+      "format": "standard",
+      "formatId": "standard",
+      "powerClass": "standard",
+      "powerClassId": "standard",
+      "interfaceId": "cell"
     },
     "supplyProfile": {},
     "protectionProfile": {

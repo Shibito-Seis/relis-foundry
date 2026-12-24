@@ -18,12 +18,22 @@
         "Compatibilité": "Bouclier matériel",
         "Effet principal": "PV +6 ; Encombrement +1",
         "Prix": "400"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · boucliers et champs"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Bouclier matériel"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.62,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -68,7 +78,11 @@
         "slot": "Bouclier matériel",
         "effectSummary": "PV +6 ; Encombrement +1",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "requiredSlots": {
+          "edge": 1
+        },
+        "hostTypes": ["armor", "equipment", "weapon"]
       },
       "condition": "intact",
       "wear": 0,

@@ -19,7 +19,19 @@
         "Restrictions principales": "portée optimale -20 % ; mécanisme compatible",
         "Prix": "×2"
       },
-      "restrictions": "portée optimale -20 % ; mécanisme compatible"
+      "restrictions": "portée optimale -20 % ; mécanisme compatible",
+      "measure": {
+        "coefficient": "×2"
+      },
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Variantes"],
+        "Sous-famille": ["special"],
+        "Fonction": ["munition"],
+        "Conditionnement": ["pas de pile autonome"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
@@ -79,7 +91,7 @@
     },
     "level": 1,
     "referencePrice": {
-      "amount": 2,
+      "amount": null,
       "currencyRef": {
         "relisId": "MAT-RES-CREDIT",
         "uuid": "",

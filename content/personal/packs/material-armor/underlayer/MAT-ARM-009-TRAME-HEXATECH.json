@@ -24,12 +24,26 @@
         "Empl.": "2",
         "Équip.": "1 minute",
         "Prix": "1 600"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Sous-couches"],
+        "Sous-famille": ["Trame hexatech"],
+        "Accès": ["specialized"],
+        "Fonction": ["protection"],
+        "Protection": ["underlayer"],
+        "Port": ["underlayer"],
+        "Emplacement": ["underlayer"],
+        "Conditionnement": ["1 pièce"],
+        "Technologie": ["Hexatech"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.15,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {

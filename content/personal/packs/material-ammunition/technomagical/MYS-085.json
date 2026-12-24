@@ -4,7 +4,7 @@
   "type": "ammunition",
   "tags": ["materiel", "techno-magie"],
   "system": {
-    "description": "<p><strong>Égide réactive</strong> appartient au catalogue techno magie.</p><p>1. Mana. 6. MAN-1-03. bouclier/champ compatible.</p>",
+    "description": "<p>Égide réactive · Mana · 6 charges. Fonction verrouillée · MAN-1-03.</p><p>Support requis · bouclier/champ compatible. Amorce, CE, Débit et Actions restent nécessaires.</p>",
     "traits": [],
     "requirementRefs": [],
     "effectRefs": [
@@ -30,12 +30,29 @@
         "MAN-1-03",
         "bouclier/champ compatible"
       ],
-      "formulaRef": "MAN-1-03"
+      "formulaRef": "MAN-1-03",
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Cartouches techno-magiques"],
+        "Sous-famille": ["Mana"],
+        "Fonction": ["cartouche MYS"],
+        "Conditionnement": ["6 charges"],
+        "Compatibilité": ["bouclier/champ compatible"],
+        "Technologie": ["technomagical"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "cartridge": {
+        "source": "Mana",
+        "charges": 6,
+        "formula": "MAN-1-03",
+        "compatible": "bouclier/champ compatible"
+      }
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.14,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -98,6 +115,21 @@
       "specialTraits": [],
       "recoverable": false,
       "loadOrder": 0
+    },
+    "referencePrice": {
+      "amount": 600,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "technomagical"

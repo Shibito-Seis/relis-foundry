@@ -17,7 +17,22 @@
         "lots",
         "DRN, STG drones",
         "châssis et fabricant"
-      ]
+      ],
+      "measure": {
+        "uniteTemoin": "lot",
+        "gTemoin": 1800,
+        "crTemoin": 400,
+        "calcul": "Quantité physique du manifeste × témoin / 100 si quantité pour 1 DS. Ne pas additionner US et contenu."
+      },
+      "facets": {
+        "Catégorie": ["Ressources"],
+        "Famille": ["Stocks"],
+        "Sous-famille": ["Catalogue des plateformes et missions"],
+        "Fonction": ["stock"],
+        "Conditionnement": ["lots"]
+      },
+      "saleAtCreation": false,
+      "levelState": "independent"
     },
     "physical": {
       "quantity": 1,
@@ -86,7 +101,8 @@
       "currencyId": "",
       "currencyLabel": "",
       "denomination": 1
-    }
+    },
+    "level": null
   },
   "folder": "ressource-stock"
 }

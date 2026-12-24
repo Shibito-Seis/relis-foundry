@@ -20,12 +20,21 @@
         "Déf.": "CAE",
         "Effet principal": "aveuglement et assourdissement selon résistance",
         "Prix": "200"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Explosifs"],
+        "Sous-famille": ["grenade"],
+        "Fonction": ["consommable spécialisé"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.41,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -98,7 +107,8 @@
       "kind": "grenade",
       "actionCost": 1,
       "area": "Explosion 2",
-      "effectSummary": "aveuglement et assourdissement selon résistance"
+      "effectSummary": "aveuglement et assourdissement selon résistance",
+      "activation": "1+1 Actions"
     },
     "energyProfile": {
       "kind": "",

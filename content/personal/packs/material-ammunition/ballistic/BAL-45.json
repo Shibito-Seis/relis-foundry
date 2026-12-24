@@ -18,12 +18,24 @@
         "Usage courant": "pistolet lourd subsonique",
         "Prix standard": "2",
         "Conditionnement": "boîte de 40"
-      }
+      },
+      "packSize": 40,
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Projectiles"],
+        "Sous-famille": ["ballistic"],
+        "Fonction": ["munition"],
+        "Conditionnement": ["boîte de 40"],
+        "Compatibilité": ["11,43 × 23 mm"],
+        "Calibre": ["BAL-45"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
-      "quantity": 40,
+      "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.02,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -88,7 +100,7 @@
         "missingPolicy": "diagnose"
       },
       "unit": "count",
-      "quantityBasis": 40,
+      "quantityBasis": 1,
       "sourceRefs": []
     },
     "ammunitionProfile": {
@@ -105,7 +117,8 @@
       "specialTraits": [],
       "recoverable": false,
       "loadOrder": 0
-    }
+    },
+    "level": 1
   },
   "folder": "ballistic"
 }

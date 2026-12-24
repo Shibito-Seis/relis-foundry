@@ -17,7 +17,22 @@
         "jours-personnes/tonnes",
         "équipage éveillé",
         "péremption et régime"
-      ]
+      ],
+      "measure": {
+        "uniteTemoin": "jour-personne",
+        "gTemoin": 960,
+        "crTemoin": 12,
+        "calcul": "Quantité physique du manifeste × témoin / 100 si quantité pour 1 DS. Ne pas additionner US et contenu."
+      },
+      "facets": {
+        "Catégorie": ["Ressources"],
+        "Famille": ["Stocks"],
+        "Sous-famille": ["Catalogue de survie et science"],
+        "Fonction": ["stock"],
+        "Conditionnement": ["jours-personnes/tonnes"]
+      },
+      "saleAtCreation": false,
+      "levelState": "independent"
     },
     "physical": {
       "quantity": 1,
@@ -86,7 +101,8 @@
       "currencyId": "",
       "currencyLabel": "",
       "denomination": 1
-    }
+    },
+    "level": null
   },
   "folder": "ressource-stock"
 }

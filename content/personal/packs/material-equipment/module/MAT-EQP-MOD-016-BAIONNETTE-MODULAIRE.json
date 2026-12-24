@@ -20,12 +20,22 @@
         "Installation": "1 Action",
         "Enc.": "1",
         "Prix": "200"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · armes"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Bouche"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.245,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -70,7 +80,11 @@
         "slot": "Bouche",
         "effectSummary": "Profil 1d6 Perforant, arme montée ; gêne Dissimulation",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "requiredSlots": {
+          "muzzle": 1
+        },
+        "hostTypes": ["weapon"]
       },
       "condition": "intact",
       "wear": 0,

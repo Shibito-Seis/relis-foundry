@@ -24,12 +24,25 @@
         "Empl.": "1",
         "Signature": "Visible",
         "Prix": "200"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Protections localisées"],
+        "Sous-famille": ["Casques"],
+        "Accès": ["common"],
+        "Fonction": ["protection"],
+        "Protection": ["light"],
+        "Port": ["helmet"],
+        "Emplacement": ["helmet"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.65,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -68,9 +81,9 @@
       },
       "equipmentProfile": {
         "family": "wearable",
-        "wearForm": "mainHelmet",
+        "wearForm": "helmet",
         "slotsConfigured": true,
-        "bodySlots": ["mainHelmet"]
+        "bodySlots": ["helmet"]
       },
       "condition": "intact",
       "wear": 0,

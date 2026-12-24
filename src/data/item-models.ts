@@ -761,7 +761,7 @@ export class RelisItemData extends foundry.abstract.TypeDataModel {
       }),
       requirementRefs: referenceArrayField(),
       effectRefs: referenceArrayField(),
-      level: optionalNumberField(1, 30),
+      level: optionalNumberField(0, 30),
       quality: optionalNumberField(0, 5),
       rarity: optionalNumberField(0, 6),
       legality: new fields.StringField({

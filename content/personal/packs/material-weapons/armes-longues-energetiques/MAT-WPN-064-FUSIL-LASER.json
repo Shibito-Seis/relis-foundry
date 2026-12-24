@@ -28,12 +28,67 @@
         "Empl.": "3",
         "Prix": "3 800"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["energyLongGun"],
+        "Sous-famille": ["Fusils laser"],
+        "Technologie": ["Laser"],
+        "Accès": ["martial"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["ranged"],
+        "Portée": ["30/90"],
+        "Cadence": ["single"],
+        "Alimentation": ["energy"],
+        "Mains": ["two"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["photonic"],
+        "Source": ["energy"],
+        "Traits": [
+          "Énergétique",
+          "Localisable",
+          "Pénétration 1",
+          "Pénétration"
+        ],
+        "Compatibilité": ["Cellule standard"],
+        "Signature": ["silent"],
+        "Format électrique": ["standard"],
+        "Classe de puissance": ["standard"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "nativeCell": {
+        "slots": 1,
+        "format": "standard",
+        "interface": "cell",
+        "powerClass": "standard",
+        "technology": null,
+        "cost": null
+      },
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "energetique",
+          "family": "Énergétique",
+          "value": null
+        },
+        {
+          "id": "localisable",
+          "family": "Localisable",
+          "value": null
+        },
+        {
+          "id": "penetration",
+          "family": "Pénétration",
+          "value": "1"
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 3.35,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -117,7 +172,7 @@
       "attackMode": "ranged",
       "defenseTarget": "cae",
       "handsMode": "two",
-      "skillId": "melee",
+      "skillId": "shooting",
       "attributeId": "dexterity",
       "accuracy": 0,
       "damageDice": 1,
@@ -143,7 +198,7 @@
       "feedInterface": "",
       "internalCapacity": null,
       "batterySlotCount": 1,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": [],
       "acousticSignature": "silent",
       "ammunitionConsumption": {

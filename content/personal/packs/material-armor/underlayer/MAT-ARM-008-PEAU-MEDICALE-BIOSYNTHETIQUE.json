@@ -24,12 +24,25 @@
         "Empl.": "2",
         "Équip.": "1 minute",
         "Prix": "1 100"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Sous-couches"],
+        "Sous-famille": ["Peau médicale biosynthétique"],
+        "Accès": ["specialized"],
+        "Fonction": ["protection"],
+        "Protection": ["underlayer"],
+        "Port": ["underlayer"],
+        "Emplacement": ["underlayer"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.9,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {

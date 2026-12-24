@@ -4,7 +4,7 @@
   "type": "ammunition",
   "tags": ["materiel", "techno-magie"],
   "system": {
-    "description": "<p><strong>Sceau d’alarme</strong> appartient au catalogue techno magie.</p><p>0. Mana. 6. MAN-0-10. outil de sécurité.</p>",
+    "description": "<p>Sceau d’alarme · Mana · 6 charges. Fonction verrouillée · MAN-0-10.</p><p>Support requis · outil de sécurité. Amorce, CE, Débit et Actions restent nécessaires.</p>",
     "traits": [],
     "requirementRefs": [],
     "effectRefs": [
@@ -30,12 +30,29 @@
         "MAN-0-10",
         "outil de sécurité"
       ],
-      "formulaRef": "MAN-0-10"
+      "formulaRef": "MAN-0-10",
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Cartouches techno-magiques"],
+        "Sous-famille": ["Mana"],
+        "Fonction": ["cartouche MYS"],
+        "Conditionnement": ["6 charges"],
+        "Compatibilité": ["outil de sécurité"],
+        "Technologie": ["technomagical"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "cartridge": {
+        "source": "Mana",
+        "charges": 6,
+        "formula": "MAN-0-10",
+        "compatible": "outil de sécurité"
+      }
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.14,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -88,7 +105,7 @@
       },
       "identified": true
     },
-    "level": 0,
+    "level": 1,
     "ammunitionProfile": {
       "familyId": "technomagical",
       "variantId": "technomagical",
@@ -98,6 +115,21 @@
       "specialTraits": [],
       "recoverable": false,
       "loadOrder": 0
+    },
+    "referencePrice": {
+      "amount": 200,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "technomagical"

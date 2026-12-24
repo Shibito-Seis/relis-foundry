@@ -25,12 +25,26 @@
         "Signature": "Faible",
         "Enc.": "0",
         "Prix": "120"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Batteries"],
+        "Famille": ["Réserves électriques"],
+        "Sous-famille": ["Batteries"],
+        "Technologie": ["electric"],
+        "Fonction": ["power"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["cell"],
+        "Technologie de batterie": ["electric"],
+        "Format électrique": ["light"],
+        "Classe de puissance": ["light"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.135,
       "volumeEach": null,
       "bulkEach": 0,
       "containerRef": {

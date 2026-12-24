@@ -25,12 +25,26 @@
         "Signature": "Thermique",
         "Enc.": "3",
         "Prix": "900"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Batteries"],
+        "Famille": ["Réserves électriques"],
+        "Sous-famille": ["Batteries"],
+        "Technologie": ["electric"],
+        "Fonction": ["power"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["cell"],
+        "Technologie de batterie": ["electric"],
+        "Format électrique": ["heavy"],
+        "Classe de puissance": ["heavy"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.82,
       "volumeEach": null,
       "bulkEach": 3,
       "containerRef": {

@@ -17,7 +17,22 @@
         "cellules/charges",
         "armes à consommable énergétique",
         "compatibilité et refroidissement"
-      ]
+      ],
+      "measure": {
+        "uniteTemoin": "cellule",
+        "gTemoin": 1200,
+        "crTemoin": 500,
+        "calcul": "Quantité physique du manifeste × témoin / 100 si quantité pour 1 DS. Ne pas additionner US et contenu."
+      },
+      "facets": {
+        "Catégorie": ["Ressources"],
+        "Famille": ["Stocks"],
+        "Sous-famille": ["Catalogue des munitions"],
+        "Fonction": ["stock"],
+        "Conditionnement": ["cellules/charges"]
+      },
+      "saleAtCreation": false,
+      "levelState": "independent"
     },
     "physical": {
       "quantity": 1,
@@ -86,7 +101,8 @@
       "currencyId": "",
       "currencyLabel": "",
       "denomination": 1
-    }
+    },
+    "level": null
   },
   "folder": "ressource-stock"
 }

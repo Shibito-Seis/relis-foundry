@@ -33,12 +33,43 @@
         "unitaryFormulaId": "one-plus-dexterity",
         "automationLot": "10-F",
         "mayLoadOneByOne": true
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["bowCrossbowThrown"],
+        "Sous-famille": ["Arbalètes"],
+        "Technologie": ["Mécanique"],
+        "Accès": ["specialized"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Carreau — arbalète à répétition"],
+        "Usage": ["ranged"],
+        "Portée": ["16/48"],
+        "Cadence": ["single", "volley"],
+        "Alimentation": ["internal"],
+        "Mains": ["two"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": ["Salve"],
+        "Signature": ["loud"],
+        "Calibre": ["BOLT-REPEATING"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "authorizedModes": ["single", "volley"],
+      "weaponTraits": [
+        {
+          "id": "salve",
+          "family": "Salve",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 2.8,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -144,11 +175,12 @@
       "feedInterface": "",
       "internalCapacity": 6,
       "batterySlotCount": null,
-      "modeIds": ["volley"],
+      "modeIds": ["single", "volley"],
       "ammunitionFamilyIds": ["arrow"],
       "acousticSignature": "loud",
       "ammunitionConsumption": {
-        "single": 1
+        "single": 1,
+        "volley": 3
       },
       "reloadActions": 1,
       "reloadProcedure": "Chargement manuel du magasin interne de six carreaux.",

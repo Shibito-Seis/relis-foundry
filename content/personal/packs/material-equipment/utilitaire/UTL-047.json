@@ -18,12 +18,21 @@
         "L",
         "Résistance 2 contre bruit/lumière de travail ordinaires",
         "gêne Perception fine −1 si inadaptée"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Matériel professionnel"],
+        "Sous-famille": ["Vêtements, hygiène et portage"],
+        "Fonction": ["accessory"],
+        "Conditionnement": ["1 ensemble · unité du catalogue"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.125,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -60,7 +69,9 @@
         "labelSnapshot": "",
         "missingPolicy": "diagnose"
       },
-      "equipmentProfile": {},
+      "equipmentProfile": {
+        "functionalCategory": "accessory"
+      },
       "condition": "intact",
       "wear": 0,
       "charges": {
@@ -83,7 +94,22 @@
       "maximum": null,
       "rechargeable": false
     },
-    "supplyProfile": {}
+    "supplyProfile": {},
+    "referencePrice": {
+      "amount": 13,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "utilitaire"
 }

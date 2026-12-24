@@ -33,12 +33,72 @@
         "unitaryFormulaId": "one-plus-dexterity",
         "automationLot": "10-F",
         "mayLoadOneByOne": true
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["physicalLongGun"],
+        "Sous-famille": ["Fusils anti-matériel"],
+        "Technologie": ["Balistique"],
+        "Accès": ["heavy"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["12,7 × 99 mm"],
+        "Usage": ["ranged"],
+        "Portée": ["36/108"],
+        "Cadence": ["single"],
+        "Alimentation": ["detachable"],
+        "Mains": ["two"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": [
+          "Anti-matériel",
+          "Balistique",
+          "Brutale 3",
+          "Lourde 3",
+          "Pénétration 3",
+          "Brutale",
+          "Lourde",
+          "Pénétration"
+        ],
+        "Signature": ["detonating"],
+        "Calibre": ["BAL-127L"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "anti-materiel",
+          "family": "Anti-matériel",
+          "value": null
+        },
+        {
+          "id": "balistique",
+          "family": "Balistique",
+          "value": null
+        },
+        {
+          "id": "brutale",
+          "family": "Brutale",
+          "value": "3"
+        },
+        {
+          "id": "lourde",
+          "family": "Lourde",
+          "value": "3"
+        },
+        {
+          "id": "penetration",
+          "family": "Pénétration",
+          "value": "3"
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 9.8,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -118,7 +178,7 @@
       "attackMode": "ranged",
       "defenseTarget": "cap",
       "handsMode": "two",
-      "skillId": "melee",
+      "skillId": "shooting",
       "attributeId": "dexterity",
       "accuracy": -1,
       "damageDice": 1,
@@ -144,7 +204,7 @@
       "feedInterface": "boxMagazine",
       "internalCapacity": null,
       "batterySlotCount": null,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": ["ballistic"],
       "acousticSignature": "detonating",
       "ammunitionConsumption": {

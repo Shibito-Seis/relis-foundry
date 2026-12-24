@@ -13,12 +13,23 @@
       "sourceSection": "41.178 Armes longues physiques",
       "weaponName": "Mitraillette",
       "chamberingId": "BAL-9P",
-      "feed": "chargeur de mitraillette, 30"
+      "feed": "chargeur de mitraillette, 30",
+      "facets": {
+        "Catégorie": ["Chargeurs et cassettes"],
+        "Famille": ["Alimentation amovible"],
+        "Sous-famille": ["Chargeurs"],
+        "Fonction": ["storage"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["9 × 19 mm"],
+        "Calibre": ["BAL-9P"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.14,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -84,6 +95,22 @@
       "pressureClass": "standard",
       "interfaceId": "rail",
       "capacity": 30
+    },
+    "level": 2,
+    "referencePrice": {
+      "amount": 180,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "magazine"

@@ -26,12 +26,44 @@
         "Enc.": "2",
         "Prix": "7 000"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Boucliers"],
+        "Famille": ["Boucliers alimentés"],
+        "Sous-famille": ["Boucliers portés"],
+        "Technologie": ["Énergétique"],
+        "Accès": ["specialized"],
+        "Fonction": ["bouclier"],
+        "Protection": ["shield"],
+        "Port": ["shield"],
+        "Emplacement": ["shield"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Portée": ["Contact"],
+        "Alimentation": ["energy"],
+        "Mains": ["one"],
+        "Compétence": ["melee"],
+        "Compatibilité": ["Cellule standard"],
+        "Signature": ["loud"],
+        "Format électrique": ["standard"],
+        "Classe de puissance": ["standard"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "nativeCell": {
+        "slots": 1,
+        "format": "standard",
+        "interface": "cell",
+        "powerClass": "standard",
+        "technology": null,
+        "cost": null
+      },
+      "weaponTraits": []
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.55,
       "volumeEach": null,
       "bulkEach": 2,
       "containerRef": {
@@ -126,7 +158,7 @@
       "damageAttribute": "none",
       "damageFormula": "",
       "damageTypes": [],
-      "damageSources": ["ballistic"],
+      "damageSources": [],
       "penetration": null,
       "rangeKind": "contact",
       "range": "Contact",

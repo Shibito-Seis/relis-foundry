@@ -26,12 +26,34 @@
         "Enc.": "1",
         "Prix": "300"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Boucliers"],
+        "Famille": ["Boucliers matériels"],
+        "Sous-famille": ["Rondaches"],
+        "Technologie": ["Physique"],
+        "Accès": ["common"],
+        "Fonction": ["bouclier"],
+        "Protection": ["shield"],
+        "Port": ["shield"],
+        "Emplacement": ["shield"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Portée": ["Contact"],
+        "Alimentation": ["none"],
+        "Mains": ["one"],
+        "Compétence": ["melee"],
+        "Compatibilité": ["Attache réactive de parade"],
+        "Signature": ["loud"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "weaponTraits": []
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.45,
       "volumeEach": null,
       "bulkEach": 1,
       "containerRef": {
@@ -73,7 +95,11 @@
         "family": "manipulable",
         "slotsConfigured": true,
         "bodySlots": ["shield"],
-        "shieldHands": 1
+        "shieldHands": 1,
+        "providedSlots": {
+          "edge": 1
+        },
+        "interfaceIds": ["mount148"]
       },
       "condition": "intact",
       "wear": 0,
@@ -122,7 +148,7 @@
       "damageAttribute": "none",
       "damageFormula": "",
       "damageTypes": [],
-      "damageSources": ["ballistic"],
+      "damageSources": [],
       "penetration": null,
       "rangeKind": "contact",
       "range": "Contact",

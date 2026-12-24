@@ -33,12 +33,60 @@
         "unitaryFormulaId": "one-plus-dexterity",
         "automationLot": "10-F",
         "mayLoadOneByOne": true
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["bowCrossbowThrown"],
+        "Sous-famille": ["Arbalètes"],
+        "Technologie": ["Mécanique"],
+        "Accès": ["martial"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Carreau — arbalète lourde"],
+        "Usage": ["ranged"],
+        "Portée": ["24/72"],
+        "Cadence": ["single"],
+        "Alimentation": ["chamber"],
+        "Mains": ["two"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": [
+          "Brutale 1",
+          "Lourde 2",
+          "Pénétration 1",
+          "Brutale",
+          "Lourde",
+          "Pénétration"
+        ],
+        "Signature": ["loud"],
+        "Calibre": ["BOLT-HEAVY"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "brutale",
+          "family": "Brutale",
+          "value": "1"
+        },
+        {
+          "id": "lourde",
+          "family": "Lourde",
+          "value": "2"
+        },
+        {
+          "id": "penetration",
+          "family": "Pénétration",
+          "value": "1"
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 3.4,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -144,7 +192,7 @@
       "feedInterface": "",
       "internalCapacity": null,
       "batterySlotCount": null,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": ["arrow"],
       "acousticSignature": "loud",
       "ammunitionConsumption": {

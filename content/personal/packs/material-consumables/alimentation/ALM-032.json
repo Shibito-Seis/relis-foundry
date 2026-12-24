@@ -20,12 +20,21 @@
         "60 j / 64 portions",
         "90 j sec",
         "base culinaire ; stockage excellent"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Alimentation"],
+        "Sous-famille": ["Légumes et aromates terrestres cultivables"],
+        "Fonction": ["alimentation"],
+        "Conditionnement": ["150 g"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.15,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -78,7 +87,7 @@
       },
       "identified": true
     },
-    "level": 150,
+    "level": 0,
     "consumableProfile": {
       "kind": "utility",
       "effectSummary": "90 j sec"
@@ -88,6 +97,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 2,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "alimentation"

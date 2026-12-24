@@ -20,12 +20,23 @@
         "Installation": "10 min, outils",
         "Enc.": "0",
         "Prix": "1 500"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · armes"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Optique+interne"],
+        "Technologie": ["Optique"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.29,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -70,7 +81,13 @@
         "slot": "Optique+interne",
         "effectSummary": "Interface de verrouillage et télémétrie ; aucun bonus sans données compatibles",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "requiredSlots": {
+          "optic": 1,
+          "internal": 1
+        },
+        "hostTypes": ["weapon"],
+        "compatibleInterfaces": ["sightRail"]
       },
       "condition": "intact",
       "wear": 0,

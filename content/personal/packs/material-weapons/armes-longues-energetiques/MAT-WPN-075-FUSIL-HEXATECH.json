@@ -28,12 +28,67 @@
         "Empl.": "4",
         "Prix": "7 500"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["energyLongGun"],
+        "Sous-famille": ["Fusils techno-magiques"],
+        "Technologie": ["Techno-magique"],
+        "Accès": ["specialized"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["ranged"],
+        "Portée": ["28/84"],
+        "Cadence": ["single"],
+        "Alimentation": ["energy"],
+        "Mains": ["two"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["photonic"],
+        "Source": ["energy"],
+        "Traits": [
+          "Polyvalente Électrique",
+          "Résonante",
+          "Techno-magique",
+          "Polyvalente"
+        ],
+        "Compatibilité": ["Cellule standard"],
+        "Signature": ["discreet"],
+        "Format électrique": ["standard"],
+        "Classe de puissance": ["standard"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "nativeCell": {
+        "slots": 1,
+        "format": "standard",
+        "interface": "cell",
+        "powerClass": "standard",
+        "technology": null,
+        "cost": null
+      },
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "polyvalente",
+          "family": "Polyvalente",
+          "value": "Électrique"
+        },
+        {
+          "id": "resonante",
+          "family": "Résonante",
+          "value": null
+        },
+        {
+          "id": "techno-magique",
+          "family": "Techno-magique",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 3.3,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -117,7 +172,7 @@
       "attackMode": "ranged",
       "defenseTarget": "cae",
       "handsMode": "two",
-      "skillId": "melee",
+      "skillId": "shooting",
       "attributeId": "dexterity",
       "accuracy": 0,
       "damageDice": 1,
@@ -143,7 +198,7 @@
       "feedInterface": "",
       "internalCapacity": null,
       "batterySlotCount": 1,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": [],
       "acousticSignature": "discreet",
       "ammunitionConsumption": {

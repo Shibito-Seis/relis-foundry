@@ -20,12 +20,21 @@
         "50 j / 48 portions",
         "10 j froid",
         "substrat acide spécialisé"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Alimentation"],
+        "Sous-famille": ["Fruits terrestres cultivables"],
+        "Fonction": ["alimentation"],
+        "Conditionnement": ["125 g"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.125,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -78,7 +87,7 @@
       },
       "identified": true
     },
-    "level": 125,
+    "level": 0,
     "consumableProfile": {
       "kind": "utility",
       "effectSummary": "10 j froid"
@@ -88,6 +97,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 5,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "alimentation"

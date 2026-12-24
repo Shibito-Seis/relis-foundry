@@ -27,12 +27,44 @@
         "Empl.": "2",
         "Prix": "500"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["martialTechnoBlade"],
+        "Sous-famille": ["Lames"],
+        "Technologie": ["Physique"],
+        "Accès": ["martial"],
+        "Fonction": ["melee"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Alimentation": ["none"],
+        "Mains": ["one"],
+        "Compétence": ["melee"],
+        "Dégâts": ["slashing"],
+        "Source": ["Impact physique"],
+        "Traits": ["Parade", "Polyvalente Perforant", "Polyvalente"],
+        "Compatibilité": ["Amplificateur de lame", "Insert de garde"],
+        "Signature": ["loud"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "weaponTraits": [
+        {
+          "id": "parade",
+          "family": "Parade",
+          "value": null
+        },
+        {
+          "id": "polyvalente",
+          "family": "Polyvalente",
+          "value": "Perforant"
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.3,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -72,7 +104,12 @@
       "equipmentProfile": {
         "family": "manipulable",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "providedSlots": {
+          "edge": 1,
+          "stock": 1
+        },
+        "interfaceIds": ["mount137", "mount160"]
       },
       "condition": "intact",
       "wear": 0,
@@ -121,7 +158,7 @@
       "damageAttribute": "none",
       "damageFormula": "1d8 Tranchant",
       "damageTypes": ["slashing"],
-      "damageSources": ["ballistic"],
+      "damageSources": [],
       "penetration": null,
       "rangeKind": "special",
       "range": "",

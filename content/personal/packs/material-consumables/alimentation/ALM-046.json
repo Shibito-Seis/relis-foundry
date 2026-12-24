@@ -19,12 +19,21 @@
         "0,5 L",
         "+2 au prochain test contre déshydratation légère ; 1/jour",
         "18 mois"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Alimentation"],
+        "Sous-famille": ["Boissons"],
+        "Fonction": ["alimentation"],
+        "Conditionnement": ["0,5 L"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.5,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -77,7 +86,7 @@
       },
       "identified": true
     },
-    "level": null,
+    "level": 0,
     "consumableProfile": {
       "kind": "utility",
       "effectSummary": "+2 au prochain test contre déshydratation légère ; 1/jour"
@@ -87,6 +96,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 8,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "alimentation"

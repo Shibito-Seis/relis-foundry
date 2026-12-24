@@ -19,12 +19,21 @@
         "0,6 L",
         "20 min",
         "chaude ; compte intégralement son eau si non contaminée"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Alimentation"],
+        "Sous-famille": ["Repas préparés et restauration"],
+        "Fonction": ["alimentation"],
+        "Conditionnement": ["1 bol"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.53,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -77,7 +86,7 @@
       },
       "identified": true
     },
-    "level": 1,
+    "level": 0,
     "consumableProfile": {
       "kind": "utility",
       "effectSummary": "20 min"
@@ -87,6 +96,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 15,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "alimentation"

@@ -20,12 +20,22 @@
         "rechargeable",
         "examine gestation, implantation et urgence obstétrique ; exige formation médicale",
         "037"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Matériel médical"],
+        "Sous-famille": ["Diagnostic et suivi"],
+        "Accès": ["Spécialisé"],
+        "Fonction": ["medical"],
+        "Conditionnement": ["1 unité · rechargeable"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.65,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -62,7 +72,9 @@
         "labelSnapshot": "",
         "missingPolicy": "diagnose"
       },
-      "equipmentProfile": {},
+      "equipmentProfile": {
+        "functionalCategory": "medical"
+      },
       "condition": "intact",
       "wear": 0,
       "charges": {
@@ -84,7 +96,23 @@
       "maximum": null,
       "rechargeable": false
     },
-    "supplyProfile": {}
+    "supplyProfile": {},
+    "level": 3,
+    "referencePrice": {
+      "amount": 2500,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "clinique"
 }

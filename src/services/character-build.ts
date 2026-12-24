@@ -1,3 +1,21 @@
+import {
+  visibleFacets,
+  facetLabel,
+  searchTerms,
+  levels,
+} from "../rules/catalog-navigation";
+import { toolAuthorized, needsImprovised } from "./creation-approval";
+import { equipmentPlan as planInstallation } from "../rules/equipment";
+import { assertAmmunitionLoad } from "../rules/personal-material";
+import type { InventoryItemLike } from "../rules/inventory";
+import {
+  initialLevel,
+  stock,
+  matchFacets,
+  materialById,
+  type Line,
+} from "../rules/creation-loadout";
+import { equipmentPlan, purchaseBundle } from "../rules/creation-plan";
 import type {
   CatalogSelection,
   CharacterCreationDraft,
@@ -6,10 +24,9 @@ import {
   characterActorSource,
   deriveCharacterCreation,
   draftSelections,
-  purchaseQuantity,
+  startingPurchaseTotal,
   remainingPhysicalCredits,
 } from "../rules/character-creation";
-import { startingEquipmentPackage } from "../rules/starting-equipment";
 
 export const MATERIAL_PACK_IDS = [
   "relis.material-weapons",
@@ -29,12 +46,6 @@ const MATERIAL_ITEM_TYPES = new Set([
   "ammunition",
   "resource",
   "container",
-]);
-
-const STACKABLE_MATERIAL_TYPES = new Set([
-  "consumable",
-  "ammunition",
-  "resource",
 ]);
 
 export const BUILD_ITEM_TYPES = new Set([
@@ -157,16 +168,20 @@ function referenceFromSelection(
   };
 }
 
-function sourceRelisId(item: Item): string {
+export function sourceRelisId(item: Item): string {
   return String(
-    item.system?.meta?.relisId ?? item.flags?.relis?.canonicalId ?? "",
+    item.system?.meta?.sourceRef?.relisId ||
+      item.flags?.relis?.canonicalId ||
+      item.system?.meta?.relisId ||
+      "",
   );
 }
 
 function referenceMatches(item: Item, reference: any): boolean {
   return Boolean(
-    (reference?.uuid && reference.uuid === item.uuid) ||
-    (reference?.relisId && reference.relisId === sourceRelisId(item)),
+    reference?.uuid
+      ? reference.uuid === item.uuid
+      : reference?.relisId && reference.relisId === sourceRelisId(item),
   );
 }
 
@@ -247,11 +262,26 @@ export async function loadCatalogSelections(
 ): Promise<CatalogSelection[]> {
   const pack = game.packs?.get(packId);
   if (!pack) throw new Error(`Compendium introuvable : ${packId}.`);
-  const documents = (await pack.getDocuments()) as Item[];
+  if (pack.visible === false) throw Error("Catalogue non accessible.");
+  const index = await pack.getIndex({
+    fields: [
+      "flags.relis.canonicalId",
+      "system.meta.relisId",
+      "system.catalog",
+      ...(!packId.startsWith("relis.material-") ? ["system.description"] : []),
+      "system.level",
+      "system.requirementRefs",
+      "system.referencePrice",
+      "system.physical.massEach",
+    ],
+  });
+  const documents = Array.from(index.values()) as Item[];
   return documents
     .map((document) => ({
       packId,
-      uuid: document.uuid,
+      uuid:
+        document.uuid ||
+        "Compendium." + packId + ".Item." + (document as any)._id,
       relisId: sourceRelisId(document),
       name: document.name,
       type: document.type,
@@ -303,13 +333,17 @@ export async function openCatalogSelectionDocument(
   if (selection.type === "ancestry") {
     const pack = game.packs?.get("relis.creation-ancestry-journals");
     if (pack) {
-      const journals = await pack.getDocuments();
+      const journals = Array.from(
+        (
+          await pack.getIndex({ fields: ["flags.relis.ancestryRelisId"] })
+        ).values(),
+      ) as any[];
       const journal = journals.find(
         (entry: any) =>
           entry.flags?.relis?.ancestryRelisId === selection.relisId,
       );
       if (journal) {
-        await renderCatalogDocumentSheet(journal);
+        await renderCatalogDocumentSheet(await pack.getDocument(journal._id));
         return;
       }
     }
@@ -339,19 +373,26 @@ function catalogMetadata(selection: CatalogSelection): string {
     selection.level === null || selection.level === undefined
       ? ""
       : `Niveau ${selection.level}`;
-  const price = Number(selection.referencePrice?.amount);
+  const row = materialById.get(selection.relisId);
+  const price = selection.referencePrice?.amount;
   return [
     value ? `Valeur ${value}` : "",
     selection.catalog.pathName,
     selection.catalog.branchName,
-    selection.catalog.family,
+    row
+      ? (selection.catalog.facets?.["Sous-famille"] ?? [])
+          .map((v: string) => facetLabel("Sous-famille", v))
+          .join(", ")
+      : selection.catalog.family,
     selection.catalog.postTier === "primary"
       ? "Poste principal"
       : selection.catalog.postTier === "secondary"
         ? "Poste secondaire"
         : "",
     level,
-    Number.isFinite(price) && price > 0
+    row ? (row.g === null ? "Masse à préciser" : row.g + " g") : "",
+    row?.packSize && row.packSize > 1 ? "Lot de " + row.packSize : "",
+    typeof price === "number" && Number.isFinite(price) && price >= 0
       ? `${price.toLocaleString("fr-FR")} crédits`
       : "",
   ]
@@ -364,6 +405,8 @@ export async function openCatalogPicker(options: {
   packId?: string;
   packIds?: string[];
   selectedRelisIds?: string[];
+  budget?: number;
+  owned?: string[];
   predicate?: (selection: CatalogSelection) => boolean;
 }): Promise<CatalogSelection | null> {
   const packIds = options.packIds ?? (options.packId ? [options.packId] : []);
@@ -392,8 +435,10 @@ export async function openCatalogPicker(options: {
   for (const [index, entry] of entries.entries()) {
     const row = document.createElement("article");
     row.className = "relis-catalog-browser__entry";
+    if (entry.catalog.facets && initialLevel(entry.level))
+      entry.catalog.facets.Niveau = [String(entry.level)];
     row.dataset.search = normalizeCatalogSearch(
-      `${entry.name} ${catalogMetadata(entry)} ${plainText(entry.description ?? "")}`,
+      `${entry.name} ${catalogMetadata(entry)} ${plainText(entry.description ?? "")} ${searchTerms(entry.catalog.facets ?? {})}`,
     );
     const input = document.createElement("input");
     input.type = "radio";
@@ -410,6 +455,9 @@ export async function openCatalogPicker(options: {
     const small = document.createElement("small");
     small.textContent = [
       catalogMetadata(entry),
+      materialById.get(entry.relisId)?.g != null
+        ? materialById.get(entry.relisId)!.g + " g"
+        : "",
       selectedIds.has(entry.relisId) ? "Déjà sélectionné" : "",
     ]
       .filter(Boolean)
@@ -432,7 +480,81 @@ export async function openCatalogPicker(options: {
     row.append(input, image, text, actions);
     list.append(row);
   }
-  browser.append(list);
+  const shopping = options.budget !== undefined;
+  const facets: Record<string, Set<string>> = {};
+  for (const e of entries) {
+    const f = e.catalog.facets ?? {};
+    if (initialLevel(e.level) && MATERIAL_ITEM_TYPES.has(e.type))
+      f.Niveau = [String(e.level)];
+    for (const [key, values] of Object.entries(f))
+      for (const val of values as string[])
+        (facets[key] ??= new Set()).add(val);
+  }
+  const toolbar = document.createElement("div");
+  toolbar.className = "relis-browser-tools";
+  const reset = document.createElement("button");
+  reset.type = "button";
+  reset.textContent = "Réinitialiser";
+  const order = document.createElement("select");
+  order.setAttribute("aria-label", "Trier par");
+  for (const label of ["Nom", "Niveau", "Prix", "Masse"])
+    order.add(new Option(label, label));
+  toolbar.append(reset, order);
+  const filters = document.createElement("aside");
+  filters.className = "relis-material-facets";
+  for (const [name, vals] of Object.entries(facets).sort(
+    ([a], [b]) =>
+      (levels.includes(a) ? levels.indexOf(a) : 3) -
+      (levels.includes(b) ? levels.indexOf(b) : 3),
+  )) {
+    const details = document.createElement("details"),
+      head = document.createElement("summary");
+    head.textContent = name;
+    details.append(head);
+    details.open = name === "Catégorie";
+    details.dataset.group = name;
+    for (const val of Array.from(vals).sort((a, b) =>
+      facetLabel(name, a).localeCompare(facetLabel(name, b), "fr"),
+    )) {
+      const label = document.createElement("label"),
+        box = document.createElement("input");
+      box.type = "checkbox";
+      box.dataset.facet = name;
+      box.value = val;
+      label.append(box, document.createTextNode(facetLabel(name, val)));
+      details.append(label);
+    }
+    filters.append(details);
+  }
+  if (filters.children.length) {
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.textContent = "Filtres";
+    toggle.dataset.fold = "true";
+    toolbar.prepend(toggle);
+  }
+  if (shopping) {
+    const quantity = document.createElement("input");
+    quantity.type = "number";
+    quantity.name = "quantity";
+    quantity.min = "1";
+    quantity.max = "999";
+    quantity.step = "1";
+    quantity.value = "1";
+    quantity.setAttribute("aria-label", "Quantité");
+    const pack = document.createElement("button");
+    pack.type = "button";
+    pack.dataset.pack = "true";
+    pack.textContent = "Par lot";
+    toolbar.append("Qté ", quantity, pack);
+  }
+  const preview = document.createElement("div");
+  preview.className = "relis-browser-preview";
+  const main = document.createElement("div");
+  main.className = "relis-browser-main";
+  if (filters.children.length) main.append(filters);
+  main.append(list);
+  browser.append(toolbar, main, preview);
   root.append(browser);
   status.textContent = `${entries.length} résultat${entries.length > 1 ? "s" : ""}.`;
   const attachBrowserListeners = (_event: Event, dialog: any) => {
@@ -451,16 +573,146 @@ export async function openCatalogPicker(options: {
     );
     if (!renderedBrowser || !renderedSearch || !renderedStatus || !renderedList)
       return;
+    if (renderedBrowser.dataset.bound) return;
+    renderedBrowser.dataset.bound = "true";
+    const box = renderedBrowser.querySelector<HTMLElement>("aside");
+    const quantity =
+      renderedBrowser.querySelector<HTMLInputElement>('[name="quantity"]');
+    const sorter = renderedBrowser.querySelector<HTMLSelectElement>("select")!;
+    const preview = renderedBrowser.querySelector<HTMLElement>(
+      ".relis-browser-preview",
+    )!;
+    const rows = Array.from(
+      renderedList.querySelectorAll<HTMLElement>("article"),
+    );
+    function refresh() {
+      const i = renderedList?.querySelector<HTMLInputElement>(
+        'input[name="selection"]:checked',
+      )?.value;
+      const e = i === undefined ? null : entries[Number(i)];
+      preview.textContent = "";
+      if (!e) return;
+      if (shopping)
+        try {
+          const kit = purchaseBundle(e.relisId, Number(quantity?.value));
+          preview.textContent =
+            kit.summary +
+            " · +" +
+            kit.grams +
+            " g · " +
+            kit.price +
+            " cr · solde " +
+            ((options.budget ?? 0) - kit.price) +
+            " cr" +
+            (options.owned?.includes(e.relisId)
+              ? " · Déjà dans votre inventaire"
+              : "");
+        } catch {
+          preview.textContent = "Quantité invalide.";
+        }
+      else preview.textContent = e.name;
+    }
     const filter = () => {
       const query = normalizeCatalogSearch(renderedSearch.value.trim());
-      let visible = 0;
-      for (const row of renderedList.querySelectorAll<HTMLElement>("article")) {
-        const match = !query || (row.dataset.search ?? "").includes(query);
-        row.hidden = !match;
-        if (match) visible += 1;
+      const criteria: Record<string, string[]> = {};
+      for (const option of renderedBrowser.querySelectorAll<HTMLInputElement>(
+        "[data-facet]:checked",
+      ))
+        (criteria[option.dataset.facet!] ??= []).push(option.value);
+      const allowed = visibleFacets(
+        entries.map((e) => e.catalog.facets ?? {}),
+        criteria,
+      );
+      for (const details of renderedBrowser.querySelectorAll<HTMLDetailsElement>(
+        "details[data-group]",
+      )) {
+        const group = details.dataset.group!;
+        details.hidden = !allowed[group]?.size;
+        for (const el of details.querySelectorAll<HTMLInputElement>(
+          "input[data-facet]",
+        )) {
+          const hide = !allowed[group]?.has(el.value);
+          el.closest("label")!.hidden = hide;
+          if (hide && el.checked) {
+            el.checked = false;
+            criteria[group] = criteria[group]!.filter((v) => v !== el.value);
+          }
+        }
       }
-      renderedStatus.textContent = `${visible} résultat${visible > 1 ? "s" : ""}.`;
+      let visible = 0;
+      rows.forEach((row, i) => {
+        const match =
+          (!query || (row.dataset.search ?? "").includes(query)) &&
+          matchFacets(entries[i]?.catalog.facets ?? {}, criteria);
+        row.hidden = !match;
+        if (match) visible++;
+      });
+      renderedStatus.textContent = visible + " / " + rows.length + " résultats";
+      refresh();
     };
+    sorter.onchange = () => {
+      const value = (i: number) => {
+        const entry = entries[i]!,
+          item = materialById.get(entry.relisId);
+        return (
+          (sorter.value === "Niveau"
+            ? entry.level
+            : sorter.value === "Prix"
+              ? item?.price
+              : item?.g) ?? Infinity
+        );
+      };
+      for (const i of rows
+        .map((_, i) => i)
+        .sort(
+          (i, j) =>
+            (sorter.value === "Nom" ? 0 : value(i) - value(j)) ||
+            entries[i]!.name.localeCompare(entries[j]!.name, "fr"),
+        ))
+        renderedList.append(rows[i]!);
+    };
+    renderedBrowser.querySelector<HTMLButtonElement>(
+      ".relis-browser-tools button:not([data-fold])",
+    )!.onclick = () => {
+      renderedSearch.value = "";
+      for (const el of renderedBrowser.querySelectorAll<HTMLInputElement>(
+        "[data-facet]",
+      ))
+        el.checked = false;
+      sorter.selectedIndex = 0;
+      sorter.dispatchEvent(new Event("change"));
+      filter();
+    };
+    box?.addEventListener("change", (event) => {
+      const group = (event.target as HTMLInputElement).dataset.facet;
+      const depth = levels.indexOf(group ?? "");
+      if (depth >= 0 && depth < 2) {
+        const next = box.querySelector<HTMLDetailsElement>(
+          'details[data-group="' + levels[depth + 1] + '"]',
+        );
+        if (next) next.open = true;
+      }
+      filter();
+    });
+    renderedBrowser
+      .querySelector("[data-fold]")
+      ?.addEventListener("click", () => {
+        if (box) box.hidden = !box.hidden;
+      });
+    quantity?.addEventListener("input", refresh);
+    renderedList.addEventListener("change", refresh);
+    renderedBrowser
+      .querySelector("[data-pack]")
+      ?.addEventListener("click", () => {
+        const i =
+          renderedList.querySelector<HTMLInputElement>("input:checked")?.value;
+        if (i !== undefined && quantity) {
+          quantity.value = String(
+            materialById.get(entries[Number(i)]!.relisId)?.packSize ?? 1,
+          );
+          refresh();
+        }
+      });
     renderedSearch.addEventListener("input", filter);
     for (const button of renderedList.querySelectorAll<HTMLButtonElement>(
       "[data-catalog-select-index]",
@@ -472,6 +724,7 @@ export async function openCatalogPicker(options: {
         );
         if (!radio || radio.disabled) return;
         radio.checked = true;
+        refresh();
         for (const candidate of renderedList.querySelectorAll("article"))
           candidate.classList.remove("is-selected");
         radio.closest("article")?.classList.add("is-selected");
@@ -495,13 +748,21 @@ export async function openCatalogPicker(options: {
     position: { width: 760, height: 640 },
     content: root,
     ok: { label: "Valider la sélection" },
-    modal: true,
+    modal: false,
     rejectClose: false,
     render: attachBrowserListeners,
   })) as Record<string, any> | null;
   if (!result || result.selection === undefined || result.selection === "")
     return null;
   const selection = entries[Number(result.selection)] ?? null;
+  if (selection && options.predicate && !options.predicate(selection))
+    throw Error("Sélection non autorisée.");
+  if (selection && shopping) {
+    const count = Number(result.quantity ?? 1);
+    const kit = purchaseBundle(selection.relisId, count);
+    if (kit.price > (options.budget ?? 0)) throw Error("Solde insuffisant.");
+    selection.catalog.creationPurchaseQuantity = count;
+  }
   if (!selection || !["advantage", "drawback"].includes(selection.type))
     return selection;
   const values = [
@@ -550,7 +811,18 @@ async function embeddedSource(
   const source = await fromUuid(selection.uuid);
   if (!source || source.documentName !== "Item")
     throw new Error(`Source de catalogue introuvable : ${selection.name}.`);
+  if (
+    sourceRelisId(source) !== selection.relisId ||
+    source.type !== selection.type ||
+    source.visible === false ||
+    source.system.catalog?.selectable === false
+  )
+    throw Error("Source non autorisée · " + selection.name);
   const data = source.toObject(true);
+  data.flags ??= {};
+  data.flags.core = { ...data.flags.core, sourceId: selection.uuid };
+  data.flags.relis = { ...data.flags.relis, canonicalId: selection.relisId };
+  data._stats = { ...data._stats, compendiumSource: selection.uuid };
   delete data._id;
   data.system ??= {};
   data.system.catalog ??= {};
@@ -690,111 +962,269 @@ export async function removeBuildItem(
 
 async function selectedItemSources(
   draft: CharacterCreationDraft,
-): Promise<Record<string, any>[]> {
-  const unique = new Map<string, CatalogSelection>();
-  for (const selection of draftSelections(draft)) {
-    if (MATERIAL_ITEM_TYPES.has(selection.type)) continue;
-    unique.set(selection.relisId, selection);
-  }
+  plan: ReturnType<typeof equipmentPlan>,
+) {
   const result: Record<string, any>[] = [];
-  for (const selection of unique.values()) {
-    const enriched = JSON.parse(JSON.stringify(selection)) as CatalogSelection;
-    const selectedChoices = draft.profile.selectionChoices[selection.relisId];
-    const selectionDetails = draft.profile.selectionDetails[selection.relisId];
-    if (selectedChoices?.length)
-      enriched.catalog.selectedChoices = selectedChoices;
-    if (selectionDetails?.trim())
-      enriched.catalog.selectionDetails = selectionDetails.trim();
-    result.push(await embeddedSource(enriched));
-  }
-
-  const appendMaterial = async (
-    selection: CatalogSelection,
-    quantity: number,
-    acquisitionKind: "creationGrant" | "creationPurchase",
-    lotId: string,
-  ) => {
-    const count = Math.max(1, Math.trunc(quantity));
-    const copies = STACKABLE_MATERIAL_TYPES.has(selection.type) ? 1 : count;
-    for (let index = 0; index < copies; index += 1) {
-      const source = await embeddedSource(selection);
-      source.system.physical ??= {};
-      source.system.physical.quantity =
-        copies === 1 && STACKABLE_MATERIAL_TYPES.has(selection.type)
-          ? count
-          : 1;
-      source.system.provenance ??= {};
-      source.system.provenance.acquisitionKind = acquisitionKind;
-      source.system.provenance.lotId = lotId;
-      result.push(source);
-    }
-  };
-
-  for (const selection of draft.resources.initialEquipment)
-    await appendMaterial(
-      selection,
-      Number(selection.catalog.creationGrantQuantity) || 1,
-      "creationGrant",
-      String(selection.catalog.creationGrantSourceId ?? "creation"),
-    );
-  for (const selection of draft.resources.purchasedEquipment)
-    await appendMaterial(
-      selection,
-      purchaseQuantity(selection),
-      "creationPurchase",
-      "individual-purchase",
-    );
-
-  if (draft.resources.purchasedPackageIds.length) {
-    const materialCatalog =
-      await loadCatalogSelectionsFromPacks(MATERIAL_PACK_IDS);
-    const byRelisId = new Map(
-      materialCatalog.map((selection) => [selection.relisId, selection]),
-    );
-    for (const packageId of draft.resources.purchasedPackageIds) {
-      const packageEntry = startingEquipmentPackage(packageId);
-      if (!packageEntry?.levelOneAvailable)
-        throw new Error(
-          `Le paquet ${packageEntry?.label ?? packageId} n’est pas disponible à la création niveau 1.`,
-        );
-      for (const content of packageEntry.contents) {
-        const selection = byRelisId.get(content.relisId);
-        if (!selection)
-          throw new Error(
-            `Le paquet ${packageEntry.label} référence un Item absent : ${content.relisId}.`,
-          );
-        await appendMaterial(
-          selection,
-          content.quantity,
-          "creationPurchase",
-          packageEntry.id,
-        );
-      }
-    }
-  }
-
-  const credits = remainingPhysicalCredits(draft);
-  if (credits > 0) {
-    const [selection] = await loadCatalogSelections(
-      "relis.material-resources",
-      (entry) => entry.relisId === "MAT-RES-CREDIT",
-    );
-    if (!selection)
-      throw new Error("La source canonique du crédit physique est absente.");
-    const source = await embeddedSource(selection);
-    source.system.physical.quantity = credits;
-    source.system.provenance.acquisitionKind = "creationGrant";
-    source.system.provenance.lotId = "starting-credits";
+  const common = draftSelections(draft).filter(
+    (x) => !MATERIAL_ITEM_TYPES.has(x.type),
+  );
+  const seen = new Set<string>();
+  for (const [index, selection] of common.entries()) {
+    if (seen.has(selection.relisId)) continue;
+    seen.add(selection.relisId);
+    const enriched = structuredClone(selection);
+    const choices = draft.profile.selectionChoices[selection.relisId],
+      detail = draft.profile.selectionDetails[selection.relisId];
+    if (choices?.length) enriched.catalog.selectedChoices = choices;
+    if (detail?.trim()) enriched.catalog.selectionDetails = detail.trim();
+    const source = await embeddedSource(enriched);
+    source.flags.relis.occurrence = "build-" + index;
     result.push(source);
   }
-  return result;
+  const credits = remainingPhysicalCredits(draft);
+  const lines = [...plan.all];
+  if (credits > 0)
+    lines.push({
+      relisId: "MAT-RES-CREDIT",
+      key: "MAT-RES-CREDIT",
+      quantity: credits,
+      origin: "starting-credits",
+      occurrence: "credits",
+    });
+  const needed = new Set(lines.map((x) => x.relisId));
+  const catalog = new Map(
+    (
+      await loadCatalogSelectionsFromPacks(MATERIAL_PACK_IDS, (e) =>
+        needed.has(e.relisId),
+      )
+    ).map((x) => [x.relisId, x]),
+  );
+  const cache = new Map<string, Record<string, any>>();
+  const piles = new Map<string, Record<string, any>>();
+  for (const line of lines) {
+    const selection = catalog.get(line.relisId);
+    if (!selection)
+      throw Error("Source de matériel manquante · " + line.relisId);
+    if (!cache.has(line.relisId))
+      cache.set(line.relisId, await embeddedSource(selection));
+    const data = structuredClone(cache.get(line.relisId)!);
+    const system = data.system,
+      row = stock[line.key]!;
+    if (
+      line.occurrence !== "credits" &&
+      (!initialLevel(system.level) ||
+        system.level !== row.level ||
+        system.referencePrice?.amount !== row.price ||
+        system.physical.massEach !== (row.g === null ? null : row.g / 1000))
+    )
+      throw Error(
+        "Niveau, masse ou prix modifié · " +
+          selection.name +
+          " — actualisez le catalogue.",
+      );
+    const kind = plan.paid.includes(line)
+      ? "creationPurchase"
+      : "creationGrant";
+    const stackKey = kind + "-" + line.relisId;
+    const stackable =
+      !line.link &&
+      ["consumable", "ammunition", "resource"].includes(data.type) &&
+      !line.key.startsWith("BAT");
+    const prior = stackable ? piles.get(stackKey) : undefined;
+    if (prior) {
+      prior.system.physical.quantity += line.quantity;
+      prior.flags.relis.origins.push(line);
+      continue;
+    }
+    system.physical.quantity = line.quantity;
+    system.provenance = {
+      ...system.provenance,
+      acquisitionKind: kind,
+      lotId: line.origin,
+    };
+    Object.assign(data.flags.relis, {
+      occurrence: line.occurrence,
+      origins: [line],
+    });
+    if (stackable) piles.set(stackKey, data);
+    result.push(data);
+  }
+  const items = new Map(
+    result.map((data) => [data.flags.relis.occurrence, data]),
+  );
+  for (const data of result) {
+    const line = data.flags.relis.origins?.[0] as Line | undefined;
+    if (!line?.link) continue;
+    const host = items.get(line.link);
+    if (!host) throw Error("Hôte manquant · " + data.name);
+    if (line.relation === "internal") {
+      const load = assertAmmunitionLoad(
+        data as InventoryItemLike,
+        host as InventoryItemLike,
+        line.quantity,
+        [],
+      );
+      if (!load || load.sequence.length)
+        throw Error("Magasin interne déjà chargé.");
+      const ammo = data.system.ammunitionProfile;
+      host.system.weaponProfile.loadSequence = [
+        {
+          ammunitionRef: {
+            relisId: line.relisId,
+            uuid: data.flags.core.sourceId,
+            type: "ammunition",
+            documentName: "Item",
+            labelSnapshot: data.name,
+            state: "resolved",
+          },
+          quantity: line.quantity,
+          massEach: data.system.physical.massEach,
+          lotId: line.origin,
+          variantId: line.relisId,
+          profile: { ...ammo, family: ammo.familyId },
+        },
+      ];
+      host.flags.relis.origins.push(line);
+      items.delete(line.occurrence);
+    }
+  }
+  return [...items.values()];
 }
 
+export function verifyOccurrences(
+  sources: Record<string, any>[],
+  items: Item[],
+) {
+  if (items.length !== sources.length)
+    throw Error("Création partielle des Items.");
+  const map = new Map(
+    items.map((item) => [item.flags?.relis?.occurrence, item]),
+  );
+  if (
+    map.size !== items.length ||
+    new Set(items.map((x) => x.uuid)).size !== items.length
+  )
+    throw Error("Occurrence dupliquée.");
+  for (const data of sources) {
+    const item = map.get(data.flags.relis.occurrence);
+    if (
+      !item?.id ||
+      !item.uuid ||
+      sourceRelisId(item) !== data.system.meta.relisId ||
+      item.type !== data.type ||
+      !item.system.meta?.relisId ||
+      item.system.meta.relisId === data.system.meta.relisId ||
+      item.system.meta.sourceRef?.uuid !== data.flags.core.sourceId ||
+      item.system.meta.sourceRef?.relisId !== data.system.meta.relisId ||
+      item.flags?.relis?.canonicalId !== data.system.meta.relisId
+    )
+      throw Error("Copie ou provenance invalide · " + data.name);
+    if (
+      data.system.physical &&
+      item.system.physical?.quantity !== data.system.physical.quantity
+    )
+      throw Error("Quantité incorrecte · " + data.name);
+    if (data.flags.relis.origins) {
+      const actual = item.flags?.relis?.origins;
+      if (
+        !Array.isArray(actual) ||
+        actual.length !== data.flags.relis.origins.length ||
+        data.flags.relis.origins.some((line: Line, i: number) =>
+          Object.entries(line).some(([k, v]) => actual[i]?.[k] !== v),
+        )
+      )
+        throw Error("Provenance du lot incomplète · " + data.name);
+      if (item.system.physical.massEach !== data.system.physical.massEach)
+        throw Error("Masse incohérente · " + data.name);
+    }
+    for (const [index, segment] of (
+      data.system.weaponProfile?.loadSequence ?? []
+    ).entries()) {
+      const observed = item.system.weaponProfile?.loadSequence?.[index];
+      if (
+        observed?.quantity !== segment.quantity ||
+        observed.massEach !== segment.massEach ||
+        observed.ammunitionRef?.relisId !== segment.ammunitionRef.relisId
+      )
+        throw Error("Charge interne incorrecte · " + data.name);
+    }
+  }
+  return map;
+}
+async function linkInventory(
+  actor: Actor,
+  sources: Record<string, any>[],
+  items: Item[],
+) {
+  const byOccurrence = verifyOccurrences(sources, items);
+  const snapshots = items.map((x) => ({
+    id: x.id!,
+    uuid: x.uuid,
+    name: x.name,
+    type: x.type,
+    system: JSON.parse(JSON.stringify(x.system)),
+    flags: x.flags,
+  })) as InventoryItemLike[];
+  const byId = new Map(snapshots.map((x) => [x.id, x]));
+  const updates: Record<string, any>[] = [];
+  for (const item of items) {
+    const line = item.flags?.relis?.origins?.[0] as Line | undefined;
+    if (!line?.link) continue;
+    const target = byOccurrence.get(line.link);
+    if (!target) throw Error("Hôte non persisté · " + item.name);
+    const ref = {
+      relisId: target.system.meta.relisId,
+      uuid: target.uuid,
+      documentName: "Item",
+      type: target.type,
+      state: "resolved",
+      labelSnapshot: target.name,
+      missingPolicy: "diagnose",
+    };
+    if (line.relation === "agent") {
+      updates.push({ _id: item.id, "flags.relis.darts": ref });
+      continue;
+    }
+    const current = byId.get(item.id!)!,
+      host = byId.get(target.id!)!;
+    if (line.relation === "containerRef") {
+      assertAmmunitionLoad(current, host, line.quantity, snapshots);
+      current.system.physical.containerRef = ref;
+      updates.push({
+        _id: item.id,
+        "system.physical.containerRef": ref,
+        "system.physical.locationKey": "container",
+        "system.ammunitionProfile.loadOrder": 1,
+      });
+      continue;
+    }
+    if (line.relation !== "hostRef")
+      throw Error("Relation de matériel inconnue.");
+    const result = planInstallation(
+      snapshots,
+      { id: "primary", ...actor.system?.bodies?.[0] },
+      { itemId: current.id, hostId: host.id, state: "installed" },
+    );
+    if (result.errors.length)
+      throw Error(
+        item.name + " → " + target.name + " · " + result.errors.join(" "),
+      );
+    for (const [path, value] of Object.entries(result.patch))
+      current.system.physical[path.split(".").pop()!] = value;
+    updates.push({ _id: item.id, ...result.patch });
+  }
+  if (updates.length) {
+    const updated = await actor.updateEmbeddedDocuments("Item", updates);
+    if (updated.length !== updates.length)
+      throw Error("Raccordement incomplet des équipements.");
+  }
+  return updates;
+}
 async function synchronizeEmbeddedBuildReferences(
   actor: Actor,
   draft: CharacterCreationDraft,
   createdItems: Item[],
-): Promise<void> {
+): Promise<Record<string, any>> {
   const byRelisId = new Map(
     createdItems
       .map((item) => [sourceRelisId(item), item] as const)
@@ -818,7 +1248,7 @@ async function synchronizeEmbeddedBuildReferences(
   const optionalRef = (selection: CatalogSelection | null) =>
     selection ? ref(selection) : emptyReference;
   const pathReference = optionalRef(draft.path.path);
-  await actor.update({
+  const refs = {
     "system.build.ancestryRef": optionalRef(draft.body.ancestry),
     "system.build.profileRef": optionalRef(draft.profile.profile),
     "system.build.originRef": optionalRef(draft.profile.origin),
@@ -836,7 +1266,9 @@ async function synchronizeEmbeddedBuildReferences(
     "system.build.drawbackRefs": draft.profile.drawbacks.map(ref),
     "system.post.primaryRef": optionalRef(draft.assignments.primaryPost),
     "system.post.secondaryRefs": draft.assignments.secondaryPosts.map(ref),
-  });
+  };
+  await actor.update(refs);
+  return refs;
 }
 
 const characterFinalizations = new Map<string, Promise<Actor>>();
@@ -846,36 +1278,204 @@ async function performCharacterFinalization(
 ): Promise<Actor> {
   const existing = Array.from(game.actors ?? []).find(
     (actor: any) => actor.flags?.relis?.characterCreation?.draftId === draft.id,
-  );
-  if (existing) return existing as Actor;
-  const derived = deriveCharacterCreation(draft);
-  const errors = derived.diagnostics.filter((entry) => entry.level === "error");
-  if (errors.length)
-    throw new Error(
-      `Création bloquée : ${errors.map((entry) => entry.message).join(" ")}`,
+  ) as Actor | undefined;
+  if (existing) {
+    const state = existing.flags.relis.characterCreation;
+    if (
+      state.status !== "complete" ||
+      !state.completedAt ||
+      existing.items.size !== state.itemCount
+    )
+      throw Error(
+        "Création incomplète ou déjà en cours. Inspectez la tentative " +
+          existing.uuid,
+      );
+    return existing;
+  }
+  if (!game.user?.isGM && !(game.user as any)?.can?.("ACTOR_CREATE"))
+    throw Error("Création d’Actor non autorisée.");
+  if (!toolAuthorized(draft))
+    throw Error(
+      "Accord du MJ requis pour le levier de bris. Brouillon conservé.",
     );
+  const plan = equipmentPlan(draft);
+  if (plan.errors.length) throw Error(plan.errors.join(" "));
+  if (
+    draft.resources.grantChoices &&
+    Object.entries(draft.resources.grantChoices).some(
+      ([id, spec]) =>
+        !plan.grants.some((g) => g.id === id && g.options.includes(spec)),
+    )
+  )
+    throw Error("Choix de dotation périmé. Réviser les ressources.");
+  if (plan.price !== startingPurchaseTotal(draft))
+    throw Error("Le montant a changé. Vérifiez le panier.");
+  const pending = draftSelections(draft).filter(
+    (s) => !MATERIAL_ITEM_TYPES.has(s.type),
+  );
+  for (const s of pending) {
+    const doc = await fromUuid(s.uuid);
+    if (
+      !doc ||
+      sourceRelisId(doc) !== s.relisId ||
+      doc.type !== s.type ||
+      !doc.pack ||
+      doc.pack !== s.packId
+    )
+      throw Error("Sélection non canonique · " + s.name);
+    const custom = Object.fromEntries(
+      [
+        "selectedValue",
+        "selectedChoices",
+        "selectionDetails",
+        "creationAutomatic",
+      ]
+        .filter((k) => s.catalog[k] != null)
+        .map((k) => [k, s.catalog[k]]),
+    );
+    s.catalog = {
+      ...JSON.parse(JSON.stringify(doc.system.catalog)),
+      ...custom,
+    };
+    s.level = doc.system.level;
+    s.requirementRefs = JSON.parse(
+      JSON.stringify(doc.system.requirementRefs ?? []),
+    );
+  }
+  const errors = deriveCharacterCreation(draft).diagnostics.filter(
+    (e) => e.level === "error",
+  );
+  if (errors.length)
+    throw Error("Création bloquée · " + errors.map((e) => e.message).join(" "));
+  const sources = await selectedItemSources(draft, plan);
+  const attempt = crypto.randomUUID(),
+    data = characterActorSource(draft);
+  const creation = data.flags.relis.characterCreation;
+  Object.assign(creation, {
+    attempt,
+    status: "building",
+    completedAt: null,
+    itemCount: sources.length,
+    rights: plan.rights,
+    choices: draft.resources.grantChoices,
+    ...(needsImprovised(draft)
+      ? {
+          improvisedTool: {
+            approval: draft.resources.toolRequest,
+            tool: "MAT-D3-194",
+            player: game.user.id,
+          },
+        }
+      : {}),
+  });
+  data.system.progression.automaticGrants.push(
+    ...plan.rights.map((r, i) => ({
+      id: "creation-right-" + i,
+      sort: 2 + i,
+      status: "active",
+      value: r.label + " · " + r.source,
+      visibility: "owner",
+    })),
+  );
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode("relis-character-" + draft.id),
+  );
+  data._id = Array.from(new Uint8Array(digest).slice(0, 8), (n) =>
+    n.toString(16).padStart(2, "0"),
+  ).join("");
   let actor: Actor | null = null;
   try {
-    actor = await Actor.implementation.create(characterActorSource(draft));
-    if (!actor) throw new Error("Foundry n’a pas créé l’Actor demandé.");
-    const items = await selectedItemSources(draft);
-    const createdItems = items.length
-      ? ((await actor.createEmbeddedDocuments("Item", items)) as Item[])
-      : [];
-    await synchronizeEmbeddedBuildReferences(actor, draft, createdItems);
-    return actor;
+    actor = await Actor.implementation.create(data, { keepId: true });
+    if (!actor || actor.flags.relis.characterCreation?.attempt !== attempt)
+      throw Error("Création d’Actor annulée ou concurrente.");
+    const items = (await actor.createEmbeddedDocuments(
+      "Item",
+      sources,
+    )) as Item[];
+    const updates = await linkInventory(actor, sources, items);
+    const references = await synchronizeEmbeddedBuildReferences(
+      actor,
+      draft,
+      items,
+    );
+    const saved = (await fromUuid(actor.uuid)) as Actor;
+    if (
+      !saved ||
+      saved.flags.relis.characterCreation.attempt !== attempt ||
+      saved.flags.relis.characterCreation.status !== "building"
+    )
+      throw Error("Tentative non retrouvée.");
+    verifyOccurrences(sources, Array.from(saved.items) as Item[]);
+    for (const u of updates)
+      for (const [path, value] of Object.entries(u)) {
+        if (path === "_id") continue;
+        const observed = getPath(saved.items.get(u._id), path);
+        if (
+          typeof value !== "object" || value === null
+            ? observed !== value
+            : observed?.uuid !== value.uuid ||
+              observed?.relisId !== value.relisId
+        )
+          throw Error("Échec du raccordement · " + path);
+      }
+    for (const [path, expected] of Object.entries(references)) {
+      const read = getPath(saved, path);
+      const ids = (v: any): string =>
+        JSON.stringify(
+          [v]
+            .flat()
+            .map((x) => [
+              (x?.ref ?? x)?.uuid,
+              (x?.ref ?? x)?.relisId,
+              x?.sourceRef?.uuid,
+            ]),
+        );
+      if (ids(read) !== ids(expected))
+        throw Error("Référence non persistée · " + path);
+    }
+    await saved.update({
+      "flags.relis.characterCreation.status": "complete",
+      "flags.relis.characterCreation.completedAt": Date.now(),
+    });
+    if (
+      (await fromUuid(saved.uuid))?.flags?.relis?.characterCreation?.status !==
+      "complete"
+    )
+      throw Error("Confirmation non persistée.");
+    return saved;
   } catch (error) {
-    if (actor) await actor.delete();
+    if (
+      actor &&
+      actor.flags?.relis?.characterCreation?.attempt === attempt &&
+      actor.flags.relis.characterCreation.status === "building"
+    ) {
+      try {
+        const uuid = actor.uuid;
+        if (actor) await actor.delete();
+        if (await fromUuid(uuid))
+          throw Error("Actor toujours présent.", { cause: error });
+      } catch (cleanup) {
+        throw Error(
+          "Échec initial · " +
+            String(error) +
+            " — nettoyage impossible " +
+            actor.uuid +
+            " · " +
+            String(cleanup),
+          { cause: cleanup },
+        );
+      }
+    }
     throw error;
   }
 }
-
 export async function finalizeCharacterDraft(
   draft: CharacterCreationDraft,
 ): Promise<Actor> {
   const running = characterFinalizations.get(draft.id);
   if (running) return running;
-  const operation = performCharacterFinalization(draft);
+  const operation = performCharacterFinalization(structuredClone(draft));
   characterFinalizations.set(draft.id, operation);
   try {
     return await operation;

@@ -20,12 +20,21 @@
         "Déf.": "selon agent",
         "Effet principal": "libère un agent possédé pendant 3 tours",
         "Prix": "agent + 150"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Explosifs"],
+        "Sous-famille": ["grenade"],
+        "Fonction": ["consommable spécialisé"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.31,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -98,7 +107,8 @@
       "kind": "grenade",
       "actionCost": 1,
       "area": "Nuage rayon 2",
-      "effectSummary": "libère un agent possédé pendant 3 tours"
+      "effectSummary": "libère un agent possédé pendant 3 tours",
+      "activation": "1+1 Actions"
     },
     "energyProfile": {
       "kind": "",

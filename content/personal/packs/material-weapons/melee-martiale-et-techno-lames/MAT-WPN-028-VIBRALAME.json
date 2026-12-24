@@ -27,12 +27,72 @@
         "Empl.": "3",
         "Prix": "2 500"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["martialTechnoBlade"],
+        "Sous-famille": ["Lames"],
+        "Technologie": ["Vibratoire"],
+        "Accès": ["specialized"],
+        "Fonction": ["melee"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Alimentation": ["energy"],
+        "Mains": ["one"],
+        "Compétence": ["melee"],
+        "Dégâts": ["slashing"],
+        "Source": ["Impact physique"],
+        "Traits": [
+          "Parade",
+          "Pénétration 1",
+          "Polyvalente Perforant",
+          "Résonante",
+          "Pénétration",
+          "Polyvalente"
+        ],
+        "Compatibilité": ["Cellule légère standard"],
+        "Signature": ["loud"],
+        "Format électrique": ["light"],
+        "Classe de puissance": ["light"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "cell": "MAT-RES-BAT-002-CELLULE-LEGERE-STANDARD",
+      "nativeCell": {
+        "slots": 1,
+        "format": "light",
+        "interface": "cell",
+        "powerClass": "light",
+        "technology": "electric",
+        "cost": null
+      },
+      "weaponTraits": [
+        {
+          "id": "parade",
+          "family": "Parade",
+          "value": null
+        },
+        {
+          "id": "penetration",
+          "family": "Pénétration",
+          "value": "1"
+        },
+        {
+          "id": "polyvalente",
+          "family": "Polyvalente",
+          "value": "Perforant"
+        },
+        {
+          "id": "resonante",
+          "family": "Résonante",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.03,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -72,7 +132,11 @@
       "equipmentProfile": {
         "family": "manipulable",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "interfaceIds": ["cell"],
+        "providedSlots": {
+          "power": 1
+        }
       },
       "condition": "intact",
       "wear": 0,
@@ -121,25 +185,25 @@
       "damageAttribute": "none",
       "damageFormula": "1d8 Tranchant",
       "damageTypes": ["slashing"],
-      "damageSources": ["energy"],
+      "damageSources": [],
       "penetration": 1,
       "rangeKind": "special",
       "range": "",
       "rangeOptimal": null,
       "rangeMaximum": null,
       "recoil": null,
-      "feedKind": "none",
+      "feedKind": "energy",
       "hybridPhysicalFeedKind": "",
       "chamberingId": "",
       "chamberId": "",
       "pressureClassId": "",
       "pressureClass": "",
-      "feedInterfaceId": "",
-      "feedInterface": "",
+      "feedInterfaceId": "cell",
+      "feedInterface": "cell",
       "internalCapacity": null,
-      "batterySlotCount": null,
+      "batterySlotCount": 1,
       "modeIds": [],
-      "ammunitionFamilyIds": [],
+      "ammunitionFamilyIds": ["battery"],
       "acousticSignature": "loud",
       "ammunitionConsumption": {
         "single": null
@@ -148,7 +212,22 @@
       "reloadProcedure": "",
       "energyConsumption": {
         "single": null
-      }
+      },
+      "activationCostCe": 1,
+      "technoBladeVariant": "vibratoryMaterial"
+    },
+    "energyProfile": {
+      "kind": "",
+      "format": "light",
+      "formatId": "light",
+      "powerClass": "light",
+      "powerClassId": "light",
+      "technology": "electric",
+      "technologyId": "electric",
+      "interfaceId": "cell",
+      "current": null,
+      "maximum": null,
+      "rechargeable": false
     }
   },
   "folder": "Mêlée martiale et techno-lames"

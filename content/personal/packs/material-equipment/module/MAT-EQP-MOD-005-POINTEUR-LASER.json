@@ -20,12 +20,23 @@
         "Installation": "1 Action",
         "Enc.": "0",
         "Prix": "150"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · armes"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Utilitaire"],
+        "Technologie": ["Laser"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.065,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -70,7 +81,11 @@
         "slot": "Utilitaire",
         "effectSummary": "+1 circonstanciel à une Aide de désignation visible ; révèle la direction",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "requiredSlots": {
+          "utility": 1
+        },
+        "hostTypes": ["weapon"]
       },
       "condition": "intact",
       "wear": 0,

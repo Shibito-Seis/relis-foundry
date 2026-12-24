@@ -30,12 +30,57 @@
         "Empl.": "2",
         "Prix": "2 600"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["handgun"],
+        "Sous-famille": ["Pistolets"],
+        "Technologie": ["Arc électrique"],
+        "Accès": ["specialized"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["ranged"],
+        "Portée": ["8/24"],
+        "Cadence": ["single"],
+        "Alimentation": ["energy"],
+        "Mains": ["one"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["electric"],
+        "Source": ["ballistic"],
+        "Traits": ["EMP", "Énergétique"],
+        "Compatibilité": ["Cellule légère"],
+        "Signature": ["loud"],
+        "Format électrique": ["light"],
+        "Classe de puissance": ["light"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "nativeCell": {
+        "slots": 1,
+        "format": "light",
+        "interface": "cell",
+        "powerClass": "light",
+        "technology": null,
+        "cost": null
+      },
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "emp",
+          "family": "EMP",
+          "value": null
+        },
+        {
+          "id": "energetique",
+          "family": "Énergétique",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.95,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -145,7 +190,7 @@
       "feedInterface": "",
       "internalCapacity": null,
       "batterySlotCount": 1,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": [],
       "acousticSignature": "loud",
       "ammunitionConsumption": {

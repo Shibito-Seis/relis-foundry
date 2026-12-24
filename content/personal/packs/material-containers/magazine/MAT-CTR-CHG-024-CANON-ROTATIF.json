@@ -13,12 +13,23 @@
       "sourceSection": "41.179 Armes lourdes balistiques",
       "weaponName": "Canon rotatif",
       "chamberingId": "BAL-762L",
-      "feed": "bande ou trémie de 200"
+      "feed": "bande ou trémie de 200",
+      "facets": {
+        "Catégorie": ["Chargeurs et cassettes"],
+        "Famille": ["Alimentation amovible"],
+        "Sous-famille": ["Bandes"],
+        "Fonction": ["storage"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["7,62 × 51 mm"],
+        "Calibre": ["BAL-762L"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.3,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -84,6 +95,22 @@
       "pressureClass": "rifleHeavy",
       "interfaceId": "belt",
       "capacity": 200
+    },
+    "level": 8,
+    "referencePrice": {
+      "amount": 3000,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "magazine"

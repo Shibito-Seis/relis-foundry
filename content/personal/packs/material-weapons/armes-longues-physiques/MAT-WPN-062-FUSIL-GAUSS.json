@@ -33,12 +33,68 @@
         "unitaryFormulaId": "one-plus-dexterity",
         "automationLot": "10-F",
         "mayLoadOneByOne": true
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["physicalLongGun"],
+        "Sous-famille": ["Fusils Gauss"],
+        "Technologie": ["Électromagnétique"],
+        "Accès": ["heavy"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Pénétrateur Gauss 8 mm", "Cellule standard"],
+        "Usage": ["ranged"],
+        "Portée": ["36/108"],
+        "Cadence": ["single"],
+        "Alimentation": ["hybrid"],
+        "Mains": ["two"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": [
+          "Anti-matériel",
+          "Électromagnétique",
+          "Pénétration 3",
+          "Pénétration"
+        ],
+        "Signature": ["loud"],
+        "Calibre": ["GAUSS-8"],
+        "Format électrique": ["standard"],
+        "Classe de puissance": ["standard"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "nativeCell": {
+        "slots": 1,
+        "format": "standard",
+        "interface": "cell",
+        "powerClass": "standard",
+        "technology": null,
+        "cost": null
+      },
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "anti-materiel",
+          "family": "Anti-matériel",
+          "value": null
+        },
+        {
+          "id": "electromagnetique",
+          "family": "Électromagnétique",
+          "value": null
+        },
+        {
+          "id": "penetration",
+          "family": "Pénétration",
+          "value": "3"
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 5.4,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -122,7 +178,7 @@
       "attackMode": "ranged",
       "defenseTarget": "cap",
       "handsMode": "two",
-      "skillId": "melee",
+      "skillId": "shooting",
       "attributeId": "dexterity",
       "accuracy": 1,
       "damageDice": 1,
@@ -148,7 +204,7 @@
       "feedInterface": "cassette",
       "internalCapacity": null,
       "batterySlotCount": 1,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": ["projectile"],
       "acousticSignature": "loud",
       "ammunitionConsumption": {

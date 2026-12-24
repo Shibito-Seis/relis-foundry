@@ -20,12 +20,21 @@
         "45 j / 36 portions",
         "8 j froid",
         "demande pollinisation et volume horizontal"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Alimentation"],
+        "Sous-famille": ["Fruits terrestres cultivables"],
+        "Fonction": ["alimentation"],
+        "Conditionnement": ["250 g"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.25,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -78,7 +87,7 @@
       },
       "identified": true
     },
-    "level": 250,
+    "level": 0,
     "consumableProfile": {
       "kind": "utility",
       "effectSummary": "8 j froid"
@@ -88,6 +97,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 4,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "alimentation"

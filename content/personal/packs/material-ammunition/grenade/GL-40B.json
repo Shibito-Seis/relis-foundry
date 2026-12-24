@@ -17,12 +17,23 @@
         "Interface": "canon ou barillet compatible",
         "Prix standard": "selon grenade",
         "Conditionnement": "unité"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Projectiles"],
+        "Sous-famille": ["grenade"],
+        "Fonction": ["munition"],
+        "Conditionnement": ["unité"],
+        "Compatibilité": ["Grenade basse vélocité 40 × 46 mm"],
+        "Calibre": ["GL-40B"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.3,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -76,7 +87,7 @@
       "identified": true
     },
     "referencePrice": {
-      "amount": null,
+      "amount": 5,
       "currencyRef": {
         "relisId": "MAT-RES-CREDIT",
         "uuid": "",
@@ -104,7 +115,8 @@
       "specialTraits": [],
       "recoverable": false,
       "loadOrder": 0
-    }
+    },
+    "level": 2
   },
   "folder": "grenade"
 }

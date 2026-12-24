@@ -4,7 +4,7 @@
   "type": "ammunition",
   "tags": ["materiel", "techno-magie"],
   "system": {
-    "description": "<p><strong>Trait thermique</strong> appartient au catalogue techno magie.</p><p>0. Mana. 12. attaque 1d6 chaleur ou froid. arme/focalisateur MYS.</p>",
+    "description": "<p>Trait thermique · Mana · 12 charges. Fonction verrouillée · attaque 1d6 chaleur ou froid.</p><p>Support requis · arme/focalisateur MYS. Amorce, CE, Débit et Actions restent nécessaires.</p>",
     "traits": [],
     "requirementRefs": [],
     "effectRefs": [],
@@ -19,12 +19,29 @@
         "12",
         "attaque 1d6 chaleur ou froid",
         "arme/focalisateur MYS"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Cartouches techno-magiques"],
+        "Sous-famille": ["Mana"],
+        "Fonction": ["cartouche MYS"],
+        "Conditionnement": ["12 charges"],
+        "Compatibilité": ["arme/focalisateur MYS"],
+        "Technologie": ["technomagical"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "cartridge": {
+        "source": "Mana",
+        "charges": 12,
+        "formula": "attaque 1d6 chaleur ou froid",
+        "compatible": "arme/focalisateur MYS"
+      }
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.2,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -77,7 +94,7 @@
       },
       "identified": true
     },
-    "level": 0,
+    "level": 1,
     "ammunitionProfile": {
       "familyId": "technomagical",
       "variantId": "technomagical",
@@ -87,6 +104,21 @@
       "specialTraits": [],
       "recoverable": false,
       "loadOrder": 0
+    },
+    "referencePrice": {
+      "amount": 350,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "technomagical"

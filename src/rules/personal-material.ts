@@ -132,7 +132,10 @@ export function materialDiagnostics(
     if (family === "martialTechnoBlade") {
       const variant = String(weapon.technoBladeVariant ?? "");
       const expected = requiredTechnoBladeFeed(variant);
-      if (!variant)
+      if (
+        !variant &&
+        (weapon.feedKind === "pranaCrystal" || weapon.activationCostCe != null)
+      )
         errors.push({
           level: "warning",
           message: "Choisir l’une des trois variantes de techno-lame.",
@@ -234,7 +237,10 @@ export function materialDiagnostics(
         });
     }
     const modes = [
-      ...new Set(["single", ...Array.from(weapon.modeIds ?? [], String)]),
+      ...new Set([
+        ...(item.system.catalog?.authorizedModes?.length ? [] : ["single"]),
+        ...Array.from(weapon.modeIds ?? [], String),
+      ]),
     ];
     const validateConsumption = (
       profile: Record<string, any>,
@@ -242,14 +248,21 @@ export function materialDiagnostics(
     ) => {
       for (const mode of modes) {
         const value = finite(profile?.[mode]);
-        if (value === null) continue;
+        if (value === null) {
+          if (item.system.catalog?.authorizedModes?.includes(mode))
+            errors.push({
+              level: "error",
+              message: "Consommation du mode autorisé manquante.",
+            });
+          continue;
+        }
         if (!Number.isSafeInteger(value) || value < 1)
           errors.push({
             level: "error",
             message: `${label} invalide pour le mode ${mode} : entier positif requis.`,
           });
       }
-      if (finite(profile?.single) === null)
+      if (modes.includes("single") && finite(profile?.single) === null)
         errors.push({
           level: "warning",
           message: `${label} du tir simple non renseignée.`,
@@ -323,7 +336,11 @@ export function materialDiagnostics(
       });
   }
 
-  if (item.type === "ammunition") {
+  if (
+    item.type === "ammunition" &&
+    item.system.catalog?.kind !== "ammunition-variant" &&
+    !item.system.catalog?.cartridge?.compatible
+  ) {
     const ammo = item.system.ammunitionProfile ?? {};
     if (!String(ammo.chamberId ?? "").trim())
       errors.push({
@@ -582,8 +599,10 @@ export function powerSourceCompatibility(
   weapon: InventoryItemLike,
   items: InventoryItemLike[] = [],
 ): string[] {
-  if (weapon.type !== "weapon")
-    return ["La cible n’est pas une arme compatible."];
+  const native = weapon.system.catalog?.nativeCell;
+  const device = !!native && ["equipment", "armor"].includes(weapon.type);
+  if (weapon.type !== "weapon" && !device)
+    return ["Aucun logement d’alimentation compatible."];
   const feed = String(weapon.system.weaponProfile?.feedKind ?? "");
   const sourceEnergy = source.system.energyProfile ?? {};
   if (sourceEnergy.kind === "pranaCrystal") {
@@ -610,7 +629,7 @@ export function powerSourceCompatibility(
   const errors: string[] = [];
   if (sourceEnergy.kind !== "battery")
     errors.push("La source choisie n’est pas une batterie Item.");
-  if (!["energy", "hybrid"].includes(feed))
+  if (!device && !["energy", "hybrid"].includes(feed))
     errors.push("Cette arme ne reçoit aucune batterie.");
   const targetEnergy = weapon.system.energyProfile ?? {};
   for (const [sourceValue, targetValue, label] of [
@@ -622,9 +641,7 @@ export function powerSourceCompatibility(
     [sourceEnergy.interfaceId, targetEnergy.interfaceId, "interface"],
   ] as const)
     if (!sourceValue || !targetValue || sourceValue !== targetValue)
-      errors.push(
-        `${label} incompatible : ${sourceValue || "non renseigné"} / ${targetValue || "non renseigné"}.`,
-      );
+      errors.push(`${label} incompatible avec le logement.`);
   const requiredClass = String(
     targetEnergy.powerClassId ?? targetEnergy.powerClass ?? "",
   );
@@ -646,7 +663,13 @@ export function powerSourceCompatibility(
     errors.push(
       `Technologie incompatible : ${sourceTechnology || "non renseignée"} / ${targetTechnology}.`,
     );
-  const capacity = Number(weapon.system.weaponProfile?.batterySlotCount ?? 0);
+  const capacity = Number(
+    device
+      ? native.slots
+      : (weapon.system.weaponProfile?.batterySlotCount ?? 0),
+  );
+  if (native?.capacity != null && sourceEnergy.maximum !== native.capacity)
+    errors.push("Capacité nominale incompatible avec le logement.");
   const occupied = items.filter(
     (candidate) =>
       candidate.id !== source.id &&
@@ -912,4 +935,110 @@ export function hostPortSummary(
         installed,
       };
     });
+}
+function loadSequenceQuantity(sequence: any[]): number {
+  return sequence.reduce(
+    (sum, segment) => sum + Math.max(0, Number(segment.quantity ?? 0)),
+    0,
+  );
+}
+
+export function assertAmmunitionLoad(
+  ammunition: InventoryItemLike,
+  target: InventoryItemLike,
+  requested: number,
+  items: InventoryItemLike[],
+  location: "magazine" | "chamber" = "magazine",
+) {
+  if (
+    !Number.isSafeInteger(requested) ||
+    requested <= 0 ||
+    requested > Number(ammunition.system.physical?.quantity) ||
+    target.system.physical?.quantity !== 1
+  )
+    throw Error("Quantité de chargement invalide.");
+  const errors = ammunitionCompatibility(ammunition, target);
+  if (errors.length) throw Error(errors.join(" "));
+  if (["weapon", "armor", "equipment"].includes(target.type)) {
+    const profileKey =
+      target.type === "weapon" ? "weaponProfile" : "supplyProfile";
+    const profile = target.system[profileKey] ?? {};
+    const physicalFeed =
+      target.type === "weapon"
+        ? physicalFeedKind(
+            String(profile.feedKind ?? ""),
+            String(profile.hybridPhysicalFeedKind ?? ""),
+          )
+        : profile.feedKind === "hybrid"
+          ? "internal"
+          : String(profile.feedKind ?? "");
+    if (!["chamber", "internal"].includes(physicalFeed))
+      throw new Error("Cet objet ne possède ni chambre ni magasin interne.");
+    const sequenceKey = location === "chamber" ? "chamberLoad" : "loadSequence";
+    const sequence = JSON.parse(
+      JSON.stringify(Array.from(profile[sequenceKey] ?? [])),
+    );
+    if (location === "chamber") {
+      if (physicalFeed !== "chamber" && !profile.chamberSeparate)
+        throw new Error("Cet objet ne suit pas une chambre séparée.");
+      if (requested !== 1 || sequence.length)
+        throw new Error(
+          "La chambre accepte exactement une munition et doit être vide.",
+        );
+    } else {
+      if (physicalFeed !== "internal")
+        throw new Error("Cette alimentation ne possède aucun magasin interne.");
+      const capacity = Number(
+        target.type === "weapon"
+          ? (profile.internalCapacity ?? 0)
+          : (profile.capacity ?? 0),
+      );
+      if (!Number.isSafeInteger(capacity) || capacity <= 0)
+        throw new Error("Capacité interne invalide.");
+      if (loadSequenceQuantity(sequence) + requested > capacity)
+        throw new Error(
+          `Chargement refusé : ${loadSequenceQuantity(sequence)} déjà chargé(s), ${capacity} place(s).`,
+        );
+    }
+    return { sequence, profileKey, sequenceKey };
+  }
+  if (target.type !== "container" || target.system.containerKind !== "magazine")
+    throw Error("Cible de chargement invalide.");
+  if (
+    ammunition.system.physical?.containerRef?.uuid ||
+    ammunition.system.physical?.containerRef?.relisId
+  )
+    throw new Error(
+      "Sortir d’abord la pile de munitions de son conteneur avant de charger ce chargeur.",
+    );
+  const snapshots = items;
+  const children = magazineContents(snapshots, target);
+  const loaded = children.reduce(
+    (sum, item) => sum + Number(item.system.physical?.quantity ?? 0),
+    0,
+  );
+  const capacity = Number(target.system.magazineProfile?.capacity ?? 0);
+  if (!Number.isSafeInteger(capacity) || capacity <= 0)
+    throw new Error("Capacité du chargeur invalide.");
+  if (loaded + requested > capacity)
+    throw new Error(
+      `Chargeur plein : ${loaded} munition(s), ${capacity} place(s).`,
+    );
+
+  return null;
+}
+
+export function magazineContents(
+  snapshots: InventoryItemLike[],
+  target: InventoryItemLike,
+) {
+  return snapshots.filter(
+    (item) =>
+      item.type === "ammunition" &&
+      ((item.system.physical?.containerRef?.uuid &&
+        item.system.physical.containerRef.uuid === target.uuid) ||
+        (item.system.physical?.containerRef?.relisId &&
+          item.system.physical.containerRef.relisId ===
+            target.system.meta?.relisId)),
+  );
 }

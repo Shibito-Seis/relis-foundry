@@ -1,0 +1,189 @@
+{
+  "relisId": "MAT-D3-139",
+  "name": "Arme anti-blindage",
+  "type": "weapon",
+  "folder": "Équipement initial",
+  "tags": ["materiel", "creation"],
+  "system": {
+    "description": "<p>La crosse robuste de cette arme aide à maintenir la ligne de tir face à une cible protégée. Son magasin interne reçoit cinq cartouches lourdes. Le tireur doit les réintroduire individuellement à l’abri.</p>",
+    "traits": [],
+    "requirementRefs": [],
+    "effectRefs": [],
+    "catalog": {
+      "kind": "weapon",
+      "sourceSection": "10-D3 · Équipement initial",
+      "creationKey": "139",
+      "columns": {
+        "Traits": "Magasin interne · Pénétration 1",
+        "Fiab.": "3",
+        "Struct.": "H",
+        "Empl.": "1"
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["heavyLauncher"],
+        "Sous-famille": ["Fusils anti-matériel"],
+        "Technologie": ["Balistique"],
+        "Accès": ["heavy"],
+        "Conditionnement": ["Unité"],
+        "Compatibilité": ["7,62 × 51 mm"],
+        "Usage": ["ranged"],
+        "Portée": ["15/45"],
+        "Cadence": ["single"],
+        "Alimentation": ["internal"],
+        "Mains": ["two"],
+        "Compétence": ["heavyWeapons"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": ["Pénétration 1", "Balistique", "Pénétration"],
+        "Fonction": ["ranged"],
+        "Signature": ["loud"],
+        "Calibre": ["BAL-762L"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "feed": {
+        "magazine": null,
+        "ammunition": "BAL-762L",
+        "capacity": 5
+      },
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "penetration",
+          "family": "Pénétration",
+          "value": "1"
+        },
+        {
+          "id": "balistique",
+          "family": "Balistique",
+          "value": null
+        }
+      ]
+    },
+    "physical": {
+      "quantity": 1,
+      "unit": "count",
+      "massEach": 4.4,
+      "volumeEach": null,
+      "bulkEach": null,
+      "containerRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "container",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "locationKey": "",
+      "custodianRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Actor",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "ownershipState": "owned",
+      "accessibility": "stored",
+      "maintenanceRefs": [],
+      "equipState": "stored",
+      "bodyId": "",
+      "hands": 0,
+      "hostRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Item",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "equipmentProfile": {
+        "functionalCategory": "",
+        "family": "manipulable",
+        "slotsConfigured": true,
+        "bodySlots": [],
+        "effectSummary": "Magasin interne · Pénétration 1"
+      },
+      "condition": "intact",
+      "wear": 0,
+      "charges": {
+        "current": null,
+        "maximum": null,
+        "unit": "charge"
+      },
+      "expiresAt": {
+        "worldTime": null,
+        "calendarId": "",
+        "displayOverride": "",
+        "precision": "exact"
+      },
+      "identified": true
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 1900,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    },
+    "weaponProfile": {
+      "familyId": "heavyLauncher",
+      "support": "personal",
+      "access": "heavy",
+      "attackMode": "ranged",
+      "defenseTarget": "cap",
+      "handsMode": "two",
+      "skillId": "heavyWeapons",
+      "attributeId": "force",
+      "accuracy": -1,
+      "damageDice": 1,
+      "damageDie": "d6",
+      "damageBonus": null,
+      "damageAttribute": "none",
+      "damageFormula": "1d6",
+      "damageTypes": ["piercing"],
+      "damageSources": ["ballistic"],
+      "penetration": 1,
+      "rangeKind": "increments",
+      "range": "15/45",
+      "rangeOptimal": 15,
+      "rangeMaximum": 45,
+      "recoil": 2,
+      "feedKind": "internal",
+      "hybridPhysicalFeedKind": "",
+      "chamberingId": "BAL-762L",
+      "chamberId": "BAL-762L",
+      "pressureClassId": "rifleHeavy",
+      "pressureClass": "rifleHeavy",
+      "feedInterfaceId": "internalMagazine",
+      "feedInterface": "internalMagazine",
+      "internalCapacity": 5,
+      "batterySlotCount": null,
+      "modeIds": ["single"],
+      "ammunitionFamilyIds": ["ballistic"],
+      "acousticSignature": "loud",
+      "ammunitionConsumption": {
+        "single": 1
+      },
+      "reloadActions": 1,
+      "reloadProcedure": "Recharger séparément chaque alimentation.",
+      "energyConsumption": {
+        "single": null
+      },
+      "technoBladeVariant": ""
+    }
+  }
+}

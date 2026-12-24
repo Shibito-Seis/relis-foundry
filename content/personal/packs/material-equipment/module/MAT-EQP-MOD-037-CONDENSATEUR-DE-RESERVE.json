@@ -18,12 +18,22 @@
         "Compatibilité": "Champ",
         "Effet principal": "RB maximale +6 ; batterie minimale Standard",
         "Prix": "1 500"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · boucliers et champs"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Champ"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.34,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -68,7 +78,11 @@
         "slot": "Champ",
         "effectSummary": "RB maximale +6 ; batterie minimale Standard",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "requiredSlots": {
+          "projector": 1
+        },
+        "hostTypes": ["armor", "equipment", "weapon"]
       },
       "condition": "intact",
       "wear": 0,

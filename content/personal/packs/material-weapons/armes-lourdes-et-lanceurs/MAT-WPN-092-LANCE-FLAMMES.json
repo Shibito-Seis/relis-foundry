@@ -28,12 +28,64 @@
         "Empl.": "6",
         "Prix": "5 000"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["heavyLauncher"],
+        "Sous-famille": ["Lance-flammes"],
+        "Technologie": ["Physique"],
+        "Accès": ["heavy"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["ranged"],
+        "Portée": ["cône 8"],
+        "Cadence": ["single"],
+        "Alimentation": ["internal"],
+        "Mains": ["two"],
+        "Compétence": ["heavyWeapons"],
+        "Dégâts": ["thermal"],
+        "Source": ["ballistic"],
+        "Traits": [
+          "Dispersion",
+          "Énergétique",
+          "Incendiaire",
+          "Lourde 2",
+          "Lourde"
+        ],
+        "Compatibilité": ["Réservoir de combustible", "FUEL-8"],
+        "Signature": ["detonating"],
+        "Calibre": ["FUEL-8"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "dispersion",
+          "family": "Dispersion",
+          "value": null
+        },
+        {
+          "id": "energetique",
+          "family": "Énergétique",
+          "value": null
+        },
+        {
+          "id": "incendiaire",
+          "family": "Incendiaire",
+          "value": null
+        },
+        {
+          "id": "lourde",
+          "family": "Lourde",
+          "value": "2"
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 6.6,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -113,7 +165,7 @@
       "attackMode": "ranged",
       "defenseTarget": "cap",
       "handsMode": "two",
-      "skillId": "melee",
+      "skillId": "heavyWeapons",
       "attributeId": "dexterity",
       "accuracy": 0,
       "damageDice": 1,
@@ -129,21 +181,21 @@
       "rangeOptimal": 8,
       "rangeMaximum": 8,
       "recoil": 0,
-      "feedKind": "chamber",
+      "feedKind": "internal",
       "hybridPhysicalFeedKind": "",
-      "chamberingId": "",
-      "chamberId": "",
-      "pressureClassId": "",
-      "pressureClass": "",
-      "feedInterfaceId": "",
-      "feedInterface": "",
-      "internalCapacity": null,
+      "chamberingId": "FUEL-8",
+      "chamberId": "FUEL-8",
+      "pressureClassId": "standard",
+      "pressureClass": "standard",
+      "feedInterfaceId": "reservoir",
+      "feedInterface": "reservoir",
+      "internalCapacity": 8,
       "batterySlotCount": null,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": [],
       "acousticSignature": "detonating",
       "ammunitionConsumption": {
-        "single": null
+        "single": 1
       },
       "reloadActions": null,
       "reloadProcedure": "",

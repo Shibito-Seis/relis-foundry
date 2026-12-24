@@ -1,0 +1,124 @@
+{
+  "relisId": "MAT-D3-129",
+  "name": "Combinaison de vol renforcée",
+  "type": "armor",
+  "folder": "Équipement initial",
+  "tags": ["materiel", "creation"],
+  "system": {
+    "description": "<p>Conçue pour passer des coursives étroites au siège de pilotage, cette combinaison accompagne les mouvements sans gêner le harnais ni le casque. Les renforts absorbent les chocs ordinaires d’une manœuvre brutale. Elle ne permet aucune sortie dans le vide.</p>",
+    "traits": [],
+    "requirementRefs": [],
+    "effectRefs": [],
+    "catalog": {
+      "kind": "armor",
+      "sourceSection": "10-D3 · Équipement initial",
+      "creationKey": "129",
+      "columns": {
+        "PV/SB": "18/9",
+        "Empl.": 2,
+        "Force": 0,
+        "Équip.": "2 Actions"
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Armures principales"],
+        "Sous-famille": ["vol"],
+        "Accès": ["specialized"],
+        "Fonction": ["Protection"],
+        "Protection": ["light"],
+        "Port": ["armor"],
+        "Emplacement": ["armor"],
+        "Conditionnement": ["Unité"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
+    },
+    "physical": {
+      "quantity": 1,
+      "unit": "count",
+      "massEach": 2.1,
+      "volumeEach": null,
+      "bulkEach": null,
+      "containerRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "container",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "locationKey": "",
+      "custodianRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Actor",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "ownershipState": "owned",
+      "accessibility": "stored",
+      "maintenanceRefs": [],
+      "equipState": "stored",
+      "bodyId": "",
+      "hands": 0,
+      "hostRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Item",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "equipmentProfile": {
+        "family": "wearable",
+        "slotsConfigured": true,
+        "bodySlots": ["armor"],
+        "wearForm": "armor"
+      },
+      "condition": "intact",
+      "wear": 0,
+      "charges": {
+        "current": null,
+        "maximum": null,
+        "unit": "charge"
+      },
+      "expiresAt": {
+        "worldTime": null,
+        "calendarId": "",
+        "displayOverride": "",
+        "precision": "exact"
+      },
+      "identified": true
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 1200,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    },
+    "protectionProfile": {
+      "kind": "light",
+      "access": "specialized",
+      "capBonus": 1,
+      "caeBonus": 0,
+      "solidityPhysical": 2,
+      "solidityEnergy": 1,
+      "coverage": ["T"],
+      "constraintSummary": "Principale légère, protection du gilet civil, compatible siège et casque. non EVA."
+    }
+  }
+}

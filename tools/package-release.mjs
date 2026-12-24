@@ -55,7 +55,9 @@ for (const pack of manifest.packs ?? [])
 fs.rmSync(archive, { force: true });
 const windows = process.platform === "win32";
 execFileSync(
-  windows ? "tar.exe" : "zip",
+  windows
+    ? path.join(process.env.SystemRoot ?? "C:/Windows", "System32", "tar.exe")
+    : "zip",
   windows
     ? ["-a", "-c", "-f", archive, ...fs.readdirSync(stage)]
     : ["-q", "-r", archive, "."],

@@ -17,12 +17,24 @@
         "Interface": "cassette de projecteur",
         "Prix standard": "10",
         "Conditionnement": "boîte de 10, agent non compris"
-      }
+      },
+      "packSize": 10,
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Projectiles"],
+        "Sous-famille": ["dart"],
+        "Fonction": ["munition"],
+        "Conditionnement": ["boîte de 10, agent non compris"],
+        "Compatibilité": ["Dard médical 9 mm vide"],
+        "Calibre": ["DARD-9"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
-      "quantity": 10,
+      "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.01,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -87,7 +99,7 @@
         "missingPolicy": "diagnose"
       },
       "unit": "count",
-      "quantityBasis": 10,
+      "quantityBasis": 1,
       "sourceRefs": []
     },
     "ammunitionProfile": {
@@ -104,7 +116,8 @@
       "specialTraits": [],
       "recoverable": true,
       "loadOrder": 0
-    }
+    },
+    "level": 1
   },
   "folder": "dart"
 }

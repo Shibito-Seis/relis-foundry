@@ -25,12 +25,26 @@
         "Signature": "Visible",
         "Enc.": "1",
         "Prix": "500"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Batteries"],
+        "Famille": ["Réserves électriques"],
+        "Sous-famille": ["Batteries"],
+        "Technologie": ["photovoltaic"],
+        "Fonction": ["power"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["cell"],
+        "Technologie de batterie": ["photovoltaic"],
+        "Format électrique": ["light"],
+        "Classe de puissance": ["micro"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.69,
       "volumeEach": null,
       "bulkEach": 1,
       "containerRef": {

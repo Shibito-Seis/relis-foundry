@@ -19,12 +19,22 @@
         "8",
         "entretien joints, valves et lignes vitales ; distincte de CLN-046",
         "024/046"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Ingénierie"],
+        "Sous-famille": ["Trousses techniques et scientifiques"],
+        "Fonction": ["tool"],
+        "Conditionnement": ["1 ensemble · 8"],
+        "Technologie": ["Pressurisation"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 2.7,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -61,7 +71,9 @@
         "labelSnapshot": "",
         "missingPolicy": "diagnose"
       },
-      "equipmentProfile": {},
+      "equipmentProfile": {
+        "functionalCategory": "tool"
+      },
       "condition": "intact",
       "wear": 0,
       "charges": {
@@ -84,7 +96,22 @@
       "maximum": null,
       "rechargeable": false
     },
-    "supplyProfile": {}
+    "supplyProfile": {},
+    "referencePrice": {
+      "amount": 525,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "utilitaire"
 }

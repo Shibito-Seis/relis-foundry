@@ -431,8 +431,8 @@ assert.equal(
 );
 assert.equal(
   personalContent.entries.length,
-  5100,
-  "Audit P doit publier les 5 100 Items, dont 2 688 Talents de Spécialisation",
+  5294,
+  "Audit P doit publier les 5 294 Items, dont 2 688 Talents de Spécialisation",
 );
 assert.equal(
   manifest.packFolders?.length,
@@ -446,5 +446,5 @@ assert.equal(
 );
 
 console.log(
-  "Manifest RE:LIS valide : 64 types, 5 100 Items, 24 packs Item et 1 pack JournalEntry, chemins, références et URLs contrôlés.",
+  "Manifest RE:LIS valide : 64 types, 5 294 Items, 24 packs Item et 1 pack JournalEntry, chemins, références et URLs contrôlés.",
 );

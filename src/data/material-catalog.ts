@@ -210,6 +210,13 @@ export const TECHNICAL_SIZES = {
 } as const;
 
 export const FEED_INTERFACES = {
+  d3131: "Interface dédiée · Pistolet automatique compact",
+  d3133: "Interface dédiée · Projecteur médical compact",
+  d3166: "Interface dédiée · Fusil d’assaut",
+  d3190: "Interface dédiée · Mitraillette",
+  d3191: "Interface dédiée · Mitrailleuse",
+  d3198: "Interface dédiée · Pistolet lourd",
+  d3202: "Interface dédiée · Fusil de précision électromagnétique léger",
   boxMagazine: "Chargeur droit ou boîte",
   drum: "Chargeur tambour",
   tubularMagazine: "Magasin tubulaire",
@@ -254,6 +261,8 @@ export const PRESSURE_CLASSES = {
 } as const;
 
 export const CHAMBERINGS = {
+  "FUEL-8": "Réservoir de combustible, 8 projections",
+  "CAPSULE-D3": "Capsule personnelle",
   "BAL-22LR": ".22 LR",
   "BAL-635": "6,35 × 16 mm",
   "BAL-765": "7,65 × 17 mm",

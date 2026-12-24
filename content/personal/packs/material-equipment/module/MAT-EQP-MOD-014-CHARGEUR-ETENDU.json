@@ -20,12 +20,22 @@
         "Installation": "1 Action",
         "Enc.": "1",
         "Prix": "500"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · armes"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Alimentation"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.185,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -70,7 +80,11 @@
         "slot": "Alimentation",
         "effectSummary": "Capacité balistique +50 %, Encombrement +1",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "requiredSlots": {
+          "power": 1
+        },
+        "hostTypes": ["weapon"]
       },
       "condition": "intact",
       "wear": 0,

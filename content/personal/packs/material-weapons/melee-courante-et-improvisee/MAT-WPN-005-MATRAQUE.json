@@ -27,12 +27,48 @@
         "Empl.": "1",
         "Prix": "70"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["improvisedMelee"],
+        "Sous-famille": ["Armes contondantes"],
+        "Technologie": ["Physique"],
+        "Accès": ["common"],
+        "Fonction": ["melee"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Alimentation": ["none"],
+        "Mains": ["one"],
+        "Compétence": ["melee"],
+        "Dégâts": ["blunt"],
+        "Source": ["Impact physique"],
+        "Traits": ["Agile", "Non létale", "Parade"],
+        "Signature": ["loud"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "weaponTraits": [
+        {
+          "id": "agile",
+          "family": "Agile",
+          "value": null
+        },
+        {
+          "id": "non-letale",
+          "family": "Non létale",
+          "value": null
+        },
+        {
+          "id": "parade",
+          "family": "Parade",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.48,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -121,7 +157,7 @@
       "damageAttribute": "none",
       "damageFormula": "1d4 Contondant",
       "damageTypes": ["blunt"],
-      "damageSources": ["ballistic"],
+      "damageSources": [],
       "penetration": null,
       "rangeKind": "special",
       "range": "",

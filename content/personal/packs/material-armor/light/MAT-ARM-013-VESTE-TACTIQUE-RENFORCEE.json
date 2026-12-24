@@ -26,12 +26,25 @@
         "Enc.": "2",
         "Équip.": "3 Actions",
         "Prix": "1 000"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Armures principales"],
+        "Sous-famille": ["Légères"],
+        "Accès": ["martial"],
+        "Fonction": ["protection"],
+        "Protection": ["light"],
+        "Port": ["armor"],
+        "Emplacement": ["armor"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 3.05,
       "volumeEach": null,
       "bulkEach": 2,
       "containerRef": {
@@ -70,9 +83,9 @@
       },
       "equipmentProfile": {
         "family": "wearable",
-        "wearForm": "mainArmor",
+        "wearForm": "armor",
         "slotsConfigured": true,
-        "bodySlots": ["mainArmor"]
+        "bodySlots": ["armor"]
       },
       "condition": "intact",
       "wear": 0,

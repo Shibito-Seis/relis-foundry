@@ -26,12 +26,26 @@
         "Empl.": "4",
         "Enc.": "4",
         "Prix": "4 500"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Armures principales"],
+        "Sous-famille": ["Intermédiaires"],
+        "Accès": ["specialized"],
+        "Fonction": ["protection"],
+        "Protection": ["intermediate"],
+        "Port": ["armor"],
+        "Emplacement": ["armor"],
+        "Conditionnement": ["1 pièce"],
+        "Technologie": ["Protection énergétique"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 6,
       "volumeEach": null,
       "bulkEach": 4,
       "containerRef": {
@@ -70,9 +84,9 @@
       },
       "equipmentProfile": {
         "family": "wearable",
-        "wearForm": "mainArmor",
+        "wearForm": "armor",
         "slotsConfigured": true,
-        "bodySlots": ["mainArmor"]
+        "bodySlots": ["armor"]
       },
       "condition": "intact",
       "wear": 0,

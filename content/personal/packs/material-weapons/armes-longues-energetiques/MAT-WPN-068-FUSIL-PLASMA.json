@@ -28,12 +28,68 @@
         "Empl.": "4",
         "Prix": "7 000"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["energyLongGun"],
+        "Sous-famille": ["Fusils plasma"],
+        "Technologie": ["Plasma"],
+        "Accès": ["heavy"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["ranged"],
+        "Portée": ["20/60"],
+        "Cadence": ["single"],
+        "Alimentation": ["energy"],
+        "Mains": ["two"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["plasma"],
+        "Source": ["energy"],
+        "Traits": [
+          "Brutale 2",
+          "Énergétique",
+          "Pénétration 2",
+          "Brutale",
+          "Pénétration"
+        ],
+        "Compatibilité": ["Batterie lourde"],
+        "Signature": ["detonating"],
+        "Format électrique": ["heavy"],
+        "Classe de puissance": ["heavy"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "nativeCell": {
+        "slots": 1,
+        "format": "heavy",
+        "interface": "cell",
+        "powerClass": "heavy",
+        "technology": null,
+        "cost": null
+      },
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "brutale",
+          "family": "Brutale",
+          "value": "2"
+        },
+        {
+          "id": "energetique",
+          "family": "Énergétique",
+          "value": null
+        },
+        {
+          "id": "penetration",
+          "family": "Pénétration",
+          "value": "2"
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 4.08,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -117,7 +173,7 @@
       "attackMode": "ranged",
       "defenseTarget": "cae",
       "handsMode": "two",
-      "skillId": "melee",
+      "skillId": "shooting",
       "attributeId": "dexterity",
       "accuracy": -1,
       "damageDice": 1,
@@ -143,7 +199,7 @@
       "feedInterface": "",
       "internalCapacity": null,
       "batterySlotCount": 1,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": [],
       "acousticSignature": "detonating",
       "ammunitionConsumption": {

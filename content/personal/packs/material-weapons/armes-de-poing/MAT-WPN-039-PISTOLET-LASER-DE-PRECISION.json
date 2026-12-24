@@ -30,12 +30,62 @@
         "Empl.": "3",
         "Prix": "3 800"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["handgun"],
+        "Sous-famille": ["Pistolets"],
+        "Technologie": ["Laser"],
+        "Accès": ["specialized"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["ranged"],
+        "Portée": ["16/48"],
+        "Cadence": ["single"],
+        "Alimentation": ["energy"],
+        "Mains": ["one"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["photonic"],
+        "Source": ["energy"],
+        "Traits": ["Énergétique", "Fatal d10", "Localisable", "Fatal"],
+        "Compatibilité": ["Cellule standard"],
+        "Signature": ["silent"],
+        "Format électrique": ["standard"],
+        "Classe de puissance": ["standard"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "nativeCell": {
+        "slots": 1,
+        "format": "standard",
+        "interface": "cell",
+        "powerClass": "standard",
+        "technology": null,
+        "cost": null
+      },
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "energetique",
+          "family": "Énergétique",
+          "value": null
+        },
+        {
+          "id": "fatal",
+          "family": "Fatal",
+          "value": "d10"
+        },
+        {
+          "id": "localisable",
+          "family": "Localisable",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.88,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -128,7 +178,7 @@
       "damageAttribute": "none",
       "damageFormula": "1d8 Photonique",
       "damageTypes": ["photonic"],
-      "damageSources": ["ballistic"],
+      "damageSources": ["energy"],
       "penetration": null,
       "rangeKind": "increments",
       "range": "16/48",
@@ -145,7 +195,7 @@
       "feedInterface": "",
       "internalCapacity": null,
       "batterySlotCount": 1,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": [],
       "acousticSignature": "silent",
       "ammunitionConsumption": {

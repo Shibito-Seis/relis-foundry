@@ -1,0 +1,115 @@
+{
+  "relisId": "MAT-D3-160",
+  "name": "Insert de garde",
+  "type": "equipment",
+  "folder": "Équipement initial",
+  "tags": ["materiel", "creation"],
+  "system": {
+    "description": "<p>L’insert renforce le point où la lame reçoit une attaque déviée. Il occupe un port de garde et accorde +1 circonstanciel à une déviation déjà permise. Renvoyer le coup exige toujours une capacité propre.</p>",
+    "traits": [],
+    "requirementRefs": [],
+    "effectRefs": [],
+    "catalog": {
+      "kind": "utilitaire",
+      "sourceSection": "10-D3 · Équipement initial",
+      "creationKey": "160",
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Accessoires de spécialité"],
+        "Sous-famille": ["parade"],
+        "Accès": ["Spécialisée"],
+        "Fonction": ["module"],
+        "Conditionnement": ["Unité"],
+        "Compatibilité": ["Épée longue"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
+    },
+    "physical": {
+      "quantity": 1,
+      "unit": "count",
+      "massEach": 0.11,
+      "volumeEach": null,
+      "bulkEach": null,
+      "containerRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "container",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "locationKey": "",
+      "custodianRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Actor",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "ownershipState": "owned",
+      "accessibility": "stored",
+      "maintenanceRefs": [],
+      "equipState": "stored",
+      "bodyId": "",
+      "hands": 0,
+      "hostRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Item",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "equipmentProfile": {
+        "functionalCategory": "module",
+        "family": "resource",
+        "slotsConfigured": true,
+        "bodySlots": [],
+        "installable": true,
+        "installationKind": "accessory",
+        "slot": "accessory",
+        "effectSummary": "Un port sur lame de parade. +1 circonstanciel à une déviation déjà permise. Aucun renvoi gratuit.",
+        "hostTypes": ["weapon"],
+        "requiredSlots": {
+          "stock": 1
+        },
+        "compatibleInterfaces": ["mount160"]
+      },
+      "condition": "intact",
+      "wear": 0,
+      "charges": {
+        "current": null,
+        "maximum": null,
+        "unit": "charge"
+      },
+      "expiresAt": {
+        "worldTime": null,
+        "calendarId": "",
+        "displayOverride": "",
+        "precision": "exact"
+      },
+      "identified": true
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 220,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
+  }
+}

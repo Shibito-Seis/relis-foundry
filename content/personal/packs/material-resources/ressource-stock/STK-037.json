@@ -17,7 +17,22 @@
         "traitements/lots",
         "MED, stratagèmes",
         "stérilité et espèce"
-      ]
+      ],
+      "measure": {
+        "uniteTemoin": "traitement",
+        "gTemoin": 250,
+        "crTemoin": 60,
+        "calcul": "Quantité physique du manifeste × témoin / 100 si quantité pour 1 DS. Ne pas additionner US et contenu."
+      },
+      "facets": {
+        "Catégorie": ["Ressources"],
+        "Famille": ["Stocks"],
+        "Sous-famille": ["Catalogue de survie et science"],
+        "Fonction": ["stock"],
+        "Conditionnement": ["traitements/lots"]
+      },
+      "saleAtCreation": false,
+      "levelState": "independent"
     },
     "physical": {
       "quantity": 1,
@@ -86,7 +101,8 @@
       "currencyId": "",
       "currencyLabel": "",
       "denomination": 1
-    }
+    },
+    "level": null
   },
   "folder": "ressource-stock"
 }

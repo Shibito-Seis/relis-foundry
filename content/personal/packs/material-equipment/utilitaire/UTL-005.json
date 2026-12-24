@@ -19,12 +19,22 @@
         "10",
         "copie, scelle et analyse données sans modifier l’original",
         "030/038"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Matériel professionnel"],
+        "Sous-famille": ["Trousses techniques et scientifiques"],
+        "Fonction": ["terminal"],
+        "Conditionnement": ["1 ensemble · 10"],
+        "Technologie": ["Électronique"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.5,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -61,7 +71,9 @@
         "labelSnapshot": "",
         "missingPolicy": "diagnose"
       },
-      "equipmentProfile": {},
+      "equipmentProfile": {
+        "functionalCategory": "terminal"
+      },
       "condition": "intact",
       "wear": 0,
       "charges": {
@@ -84,7 +96,22 @@
       "maximum": null,
       "rechargeable": false
     },
-    "supplyProfile": {}
+    "supplyProfile": {},
+    "referencePrice": {
+      "amount": 1800,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "utilitaire"
 }

@@ -21,12 +21,21 @@
         "5 ans",
         "compacte ; au-delà de trois jours consécutifs, repos de qualité au plus Correct",
         "033"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Alimentation"],
+        "Sous-famille": ["Rations et aliments conservés"],
+        "Fonction": ["alimentation"],
+        "Conditionnement": ["1 barre"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.12,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -79,7 +88,7 @@
       },
       "identified": true
     },
-    "level": null,
+    "level": 0,
     "consumableProfile": {
       "kind": "utility",
       "effectSummary": "compacte ; au-delà de trois jours consécutifs, repos de qualité au plus Correct"
@@ -89,6 +98,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 6,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "alimentation"

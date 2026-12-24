@@ -18,12 +18,21 @@
         "2",
         "contient 8 Enc. ; accès ordinaire",
         "porté, il ne supprime pas Encombrement"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Contenants"],
+        "Famille": ["container"],
+        "Sous-famille": ["Vêtements, hygiène et portage"],
+        "Fonction": ["storage"],
+        "Conditionnement": ["1 ensemble · unité du catalogue"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.45,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -84,7 +93,23 @@
       "units": 8
     },
     "accessRule": "normal",
-    "magazineProfile": {}
+    "magazineProfile": {},
+    "level": 0,
+    "referencePrice": {
+      "amount": 38,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "general"
 }

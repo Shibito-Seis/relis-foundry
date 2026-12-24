@@ -28,12 +28,44 @@
         "Empl.": "0",
         "Prix": "50"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["bowCrossbowThrown"],
+        "Sous-famille": ["Armes de jet"],
+        "Technologie": ["Mécanique"],
+        "Accès": ["common"],
+        "Fonction": ["thrown"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["thrown"],
+        "Portée": ["8/24"],
+        "Alimentation": ["none"],
+        "Mains": ["one"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": ["Lancée 8", "Repositionner", "Lancée"],
+        "Signature": ["silent"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "weaponTraits": [
+        {
+          "id": "lancee",
+          "family": "Lancée",
+          "value": "8"
+        },
+        {
+          "id": "repositionner",
+          "family": "Repositionner",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.74,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {

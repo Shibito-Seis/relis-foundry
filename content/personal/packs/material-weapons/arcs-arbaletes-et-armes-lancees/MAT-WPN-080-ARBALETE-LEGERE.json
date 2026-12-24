@@ -33,12 +33,48 @@
         "unitaryFormulaId": "one-plus-dexterity",
         "automationLot": "10-F",
         "mayLoadOneByOne": true
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["bowCrossbowThrown"],
+        "Sous-famille": ["Arbalètes"],
+        "Technologie": ["Mécanique"],
+        "Accès": ["common"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Carreau — arbalète légère"],
+        "Usage": ["ranged"],
+        "Portée": ["20/60"],
+        "Cadence": ["single"],
+        "Alimentation": ["chamber"],
+        "Mains": ["two"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": ["Localisable"],
+        "Signature": ["discreet"],
+        "Calibre": ["BOLT-LIGHT"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "feed": {
+        "magazine": null,
+        "ammunition": "BOLT-LIGHT",
+        "capacity": 1
+      },
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "localisable",
+          "family": "Localisable",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.8,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -144,7 +180,7 @@
       "feedInterface": "",
       "internalCapacity": null,
       "batterySlotCount": null,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": ["arrow"],
       "acousticSignature": "discreet",
       "ammunitionConsumption": {

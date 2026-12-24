@@ -19,12 +19,22 @@
         "2 personnes",
         "SEAL/PRESS, 8 h sur réserve externe",
         "aucun O₂ produit"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Survie"],
+        "Sous-famille": ["Bivouac et environnement"],
+        "Fonction": ["survival"],
+        "Conditionnement": ["1 ensemble · 2 personnes"],
+        "Technologie": ["Pressurisation"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 8.5,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -61,7 +71,9 @@
         "labelSnapshot": "",
         "missingPolicy": "diagnose"
       },
-      "equipmentProfile": {},
+      "equipmentProfile": {
+        "functionalCategory": "survival"
+      },
       "condition": "intact",
       "wear": 0,
       "charges": {
@@ -84,7 +96,22 @@
       "maximum": null,
       "rechargeable": false
     },
-    "supplyProfile": {}
+    "supplyProfile": {},
+    "referencePrice": {
+      "amount": 2100,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "utilitaire"
 }

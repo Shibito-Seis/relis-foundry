@@ -643,23 +643,80 @@
         des crédits personnels ; tout solde non dépensé devient un Item Crédit
         physique.</p>
       <h3>Matériel attribué gratuitement</h3>
+      <section class="relis-projection">{{#if projection.overloaded}}<p
+            role="alert"
+          >Surcharge prévue. Vous pourrez déposer des objets après création.</p>{{/if}}{{#if
+          projection.total.missing
+        }}<p role="alert">Masse partielle ·
+            {{projection.total.missing}}
+            valeurs manquantes.</p>{{/if}}
+        <p>Dotations
+          {{projection.freeMass}}
+          kg · Achats
+          {{projection.paidMass}}
+          kg · Total
+          {{projection.total.mass}}
+          kg</p>
+        {{#if projection.total.defined}}<meter
+            value="{{projection.total.meterValue}}"
+            min="0"
+            low="{{projection.total.loaded}}"
+            high="{{projection.total.overloaded}}"
+            max="{{projection.total.overloaded}}"
+          ></meter>
+          Chargé dès
+          {{projection.total.loaded}}
+          kg · Surchargé dès
+          {{projection.total.overloaded}}
+          kg ·
+          {{projection.total.status}}{{else}}Seuils de portage à définir.{{/if}}
+        {{#each projection.errors}}<p role="alert">{{this}}</p>{{/each}}{{#each
+          projection.warnings
+        }}<p>{{this}}</p>{{/each}}
+      </section>
+      {{#if showTool}}<article>Levier de bris · outil dangereux improvisé. Le MJ
+          détermine le profil improvisé applicable à la scène.{{#if
+            toolApproved
+          }} Accord enregistré.{{else}}<button
+              type="button"
+              data-assistant-action="request-tool"
+            >{{#if isGM}}Valider comme MJ{{else}}Demander l’accord du MJ{{/if}}</button>{{/if}}</article>{{/if}}
+      {{#each pendingTools}}<button
+          type="button"
+          data-assistant-action="approve-tool"
+          data-player="{{player}}"
+          data-request="{{id}}"
+        >Autoriser le levier de bris ·
+          {{name}}
+          · brouillon
+          {{draft}}</button>{{/each}}
+      <button type="button" data-assistant-action="refresh-tools">Actualiser les
+        accords du MJ</button>
       <div class="relis-creation-grant-grid">{{#each
           equipmentGrantSources
-        }}<article class="relis-creation-choice-card"><header><strong
-              >{{label}}</strong><button
+        }}<article><h4>{{label}}</h4><p>{{guidance}}</p>
+            {{#if hasItems}}<button
                 type="button"
                 data-assistant-action="pick"
                 data-picker="grantedEquipment"
                 data-grant-source-id="{{id}}"
-                data-grant-source-label="{{label}}"
-              ><i class="fa-solid fa-magnifying-glass"></i>
-                Choisir un Item</button></header><p
-            >{{guidance}}</p></article>{{/each}}</div>
-      <label class="relis-scope-note"><input
-          type="checkbox"
-          data-draft-path="resources.equipmentPending"
-          {{checked draft.resources.equipmentPending}}
-        />Conserver une partie ambiguë de la dotation gratuite en attente</label>
+              >Consulter les fiches et filtrer les lots</button>
+              <button
+                type="button"
+                data-assistant-action="reset-grant"
+                data-grant-source-id="{{id}}"
+              >Tous les lots autorisés</button>{{/if}}
+            {{#each opts}}<button
+                type="button"
+                data-assistant-action="choose-grant"
+                data-grant-source-id="{{grantId}}"
+                data-spec="{{spec}}"
+                aria-pressed="{{selected}}"
+              >{{#if selected}}✓ {{/if}}{{summary}}
+                ·
+                {{grams}}
+                g{{#if missing}}
+                  + masse inconnue{{/if}}</button>{{/each}}</article>{{/each}}</div>
       {{#each initialEquipmentRows}}<article
           class="relis-creation-choice-card"
         ><header><strong>{{name}}</strong><span
@@ -681,11 +738,12 @@
           startingPackageRows
         }}<article class="{{cssClass}}"><header><strong>{{label}}</strong><span
               >{{costLabel}}
-                crédits</span></header><p>{{summary}}</p>{{#if
-              unavailableReason
-            }}<p class="relis-diagnostic relis-diagnostic--warning"><i
-                  class="fa-solid fa-lock"
-                ></i>
+                crédits</span></header><p>{{summary}}</p><p>Solde après
+              modification ·
+              {{after}}
+              cr</p>{{#if unavailableReason}}<p
+                class="relis-diagnostic relis-diagnostic--warning"
+              ><i class="fa-solid fa-lock"></i>
                 {{unavailableReason}}</p>{{/if}}<button
               type="button"
               data-assistant-action="toggle-starting-package"

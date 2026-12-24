@@ -20,12 +20,21 @@
         "Déf.": "CAP",
         "Effet principal": "2d6 Perforant, Explosif",
         "Prix": "150"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Explosifs"],
+        "Sous-famille": ["grenade"],
+        "Fonction": ["consommable spécialisé"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.31,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -98,7 +107,8 @@
       "kind": "grenade",
       "actionCost": 1,
       "area": "Explosion 2",
-      "effectSummary": "2d6 Perforant, Explosif"
+      "effectSummary": "2d6 Perforant, Explosif",
+      "activation": "1 Action amorcer + 1 lancer"
     },
     "energyProfile": {
       "kind": "",

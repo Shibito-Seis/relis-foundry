@@ -26,12 +26,25 @@
         "Empl.": "9",
         "Enc.": "9",
         "Prix": "15 000"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Armures principales"],
+        "Sous-famille": ["Lourdes"],
+        "Accès": ["specialized"],
+        "Fonction": ["protection"],
+        "Protection": ["heavy"],
+        "Port": ["armor"],
+        "Emplacement": ["armor"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 14.2,
       "volumeEach": null,
       "bulkEach": 9,
       "containerRef": {
@@ -70,9 +83,9 @@
       },
       "equipmentProfile": {
         "family": "wearable",
-        "wearForm": "mainArmor",
+        "wearForm": "armor",
         "slotsConfigured": true,
-        "bodySlots": ["mainArmor"]
+        "bodySlots": ["armor"]
       },
       "condition": "intact",
       "wear": 0,

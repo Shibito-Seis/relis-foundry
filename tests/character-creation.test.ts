@@ -243,8 +243,8 @@ describe("assistant canonique 10-D3", () => {
     draft.resources.purchasedPackageIds.push("civil-prudent");
 
     expect(initialPhysicalCredits(draft)).toBe(5_000);
-    expect(startingPurchaseTotal(draft)).toBe(4_900);
-    expect(remainingPhysicalCredits(draft)).toBe(100);
+    expect(startingPurchaseTotal(draft)).toBe(4_160);
+    expect(remainingPhysicalCredits(draft)).toBe(840);
   });
 
   it("référence les huit paquetages payants et verrouille ceux qui dépassent le niveau 1", () => {
@@ -253,7 +253,16 @@ describe("assistant canonique 10-D3", () => {
       STARTING_EQUIPMENT_PACKAGES.filter(({ levelOneAvailable }) =>
         Boolean(levelOneAvailable),
       ).map(({ id }) => id),
-    ).toEqual(["civil-prudent", "technicien", "survie-eva"]);
+    ).toEqual([
+      "civil-prudent",
+      "securite",
+      "eclaireur",
+      "technicien",
+      "medecin-terrain",
+      "pilote",
+      "operateur-energetique",
+      "survie-eva",
+    ]);
     expect(
       STARTING_EQUIPMENT_PACKAGES.filter(({ levelOneAvailable }) =>
         Boolean(!levelOneAvailable),

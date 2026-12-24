@@ -33,12 +33,82 @@
         "unitaryFormulaId": "one-plus-dexterity",
         "automationLot": "10-F",
         "mayLoadOneByOne": true
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["heavyLauncher"],
+        "Sous-famille": ["Mitrailleuses"],
+        "Technologie": ["Balistique"],
+        "Accès": ["heavy"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["5,56 × 45 mm"],
+        "Usage": ["ranged"],
+        "Portée": ["26/78"],
+        "Cadence": ["single", "volley", "burst", "automatic", "suppression"],
+        "Alimentation": ["detachable"],
+        "Mains": ["two"],
+        "Compétence": ["heavyWeapons"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": [
+          "Automatique",
+          "Balistique",
+          "Lourde 2",
+          "Rafale",
+          "Salve",
+          "Suppression",
+          "Lourde"
+        ],
+        "Signature": ["detonating"],
+        "Calibre": ["BAL-556"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "authorizedModes": [
+        "single",
+        "volley",
+        "burst",
+        "automatic",
+        "suppression"
+      ],
+      "weaponTraits": [
+        {
+          "id": "automatique",
+          "family": "Automatique",
+          "value": null
+        },
+        {
+          "id": "balistique",
+          "family": "Balistique",
+          "value": null
+        },
+        {
+          "id": "lourde",
+          "family": "Lourde",
+          "value": "2"
+        },
+        {
+          "id": "rafale",
+          "family": "Rafale",
+          "value": null
+        },
+        {
+          "id": "salve",
+          "family": "Salve",
+          "value": null
+        },
+        {
+          "id": "suppression",
+          "family": "Suppression",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 7.8,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -118,7 +188,7 @@
       "attackMode": "ranged",
       "defenseTarget": "cap",
       "handsMode": "two",
-      "skillId": "melee",
+      "skillId": "heavyWeapons",
       "attributeId": "dexterity",
       "accuracy": -1,
       "damageDice": 1,
@@ -144,11 +214,15 @@
       "feedInterface": "belt",
       "internalCapacity": null,
       "batterySlotCount": null,
-      "modeIds": ["volley", "burst", "automatic", "suppression"],
+      "modeIds": ["single", "volley", "burst", "automatic", "suppression"],
       "ammunitionFamilyIds": ["ballistic"],
       "acousticSignature": "detonating",
       "ammunitionConsumption": {
-        "single": 1
+        "single": 1,
+        "volley": 3,
+        "burst": 8,
+        "automatic": 16,
+        "suppression": 15
       },
       "reloadActions": null,
       "reloadProcedure": "Chargement manuel : jusqu’à 1 + Dextérité munitions par action, sans dépasser la capacité.",

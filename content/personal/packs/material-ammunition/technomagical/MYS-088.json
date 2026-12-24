@@ -4,7 +4,7 @@
   "type": "ammunition",
   "tags": ["materiel", "techno-magie"],
   "system": {
-    "description": "<p><strong>Dissipation large</strong> appartient au catalogue techno magie.</p><p>3. Mana. 2. MAN-3-05. outil Q-3+ et test requis.</p>",
+    "description": "<p>Dissipation large · Mana · 2 charges. Fonction verrouillée · MAN-3-05.</p><p>Support requis · outil Q-3+ et test requis. Amorce, CE, Débit et Actions restent nécessaires.</p>",
     "traits": [],
     "requirementRefs": [],
     "effectRefs": [
@@ -30,12 +30,29 @@
         "MAN-3-05",
         "outil Q-3+ et test requis"
       ],
-      "formulaRef": "MAN-3-05"
+      "formulaRef": "MAN-3-05",
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Cartouches techno-magiques"],
+        "Sous-famille": ["Mana"],
+        "Fonction": ["cartouche MYS"],
+        "Conditionnement": ["2 charges"],
+        "Compatibilité": ["outil Q-3+ et test requis"],
+        "Technologie": ["technomagical"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "cartridge": {
+        "source": "Mana",
+        "charges": 2,
+        "formula": "MAN-3-05",
+        "compatible": "outil Q-3+ et test requis"
+      }
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.1,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -88,7 +105,7 @@
       },
       "identified": true
     },
-    "level": 3,
+    "level": 5,
     "ammunitionProfile": {
       "familyId": "technomagical",
       "variantId": "technomagical",
@@ -98,6 +115,21 @@
       "specialTraits": [],
       "recoverable": false,
       "loadOrder": 0
+    },
+    "referencePrice": {
+      "amount": 2550,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "technomagical"

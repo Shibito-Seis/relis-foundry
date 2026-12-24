@@ -13,12 +13,23 @@
       "sourceSection": "41.177 Armes de poing physiques",
       "weaponName": "Pistolet de poche",
       "chamberingId": "BAL-22LR",
-      "feed": "chargeur propriétaire, 4"
+      "feed": "chargeur propriétaire, 4",
+      "facets": {
+        "Catégorie": ["Chargeurs et cassettes"],
+        "Famille": ["Alimentation amovible"],
+        "Sous-famille": ["Chargeurs"],
+        "Fonction": ["storage"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": [".22 LR", "Pistolet de poche"],
+        "Calibre": ["BAL-22LR"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.14,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -84,6 +95,22 @@
       "pressureClass": "low",
       "interfaceId": "boxMagazine",
       "capacity": 4
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 30,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "magazine"

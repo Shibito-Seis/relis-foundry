@@ -1,128 +1,53 @@
-export interface StartingEquipmentPackageContent {
-  relisId: string;
-  quantity: number;
-}
-
-export interface StartingEquipmentPackage {
-  id: string;
-  label: string;
-  cost: number;
-  summary: string;
-  contents: StartingEquipmentPackageContent[];
-  levelOneAvailable: boolean;
-  unavailableReason: string;
-}
-
-export const STARTING_EQUIPMENT_PACKAGES: StartingEquipmentPackage[] = [
-  {
-    id: "civil-prudent",
-    label: "Civil prudent",
-    cost: 2_500,
-    summary:
-      "Gilet civil, pistolet de service, deux chargeurs garnis, nécessaire d’hygiène et communicateur civil.",
-    contents: [
-      { relisId: "MAT-ARM-011-GILET-DE-PROTECTION-CIVIL", quantity: 1 },
-      { relisId: "MAT-WPN-032-PISTOLET-DE-SERVICE", quantity: 1 },
-      { relisId: "MAT-CTR-CHG-002-PISTOLET-DE-SERVICE", quantity: 2 },
-      { relisId: "BAL-9P", quantity: 24 },
-      { relisId: "UTL-043", quantity: 1 },
-      { relisId: "UTL-049", quantity: 1 },
-    ],
-    levelOneAvailable: true,
-    unavailableReason: "",
+import { bundle } from "./creation-loadout";
+const definitions = [
+  ["civil-prudent", "Civil prudent", "ARM11 WPN32 UTL11 UTL49 UTL43 ALM1"],
+  ["securite", "Sécurité", "ARM12 131 ARM56 UTL57 UTL60"],
+  ["eclaireur", "Éclaireur", "128 WPN45 UTL52 UTL41 UTL15 UTL24 ALM3"],
+  ["technicien", "Technicien", "ARM1 WPN31 UTL1 115 UTL40 45 211 197 224"],
+  ["medecin-terrain", "Médecin de terrain", "135 133 UTL11 PHA1 PHA3"],
+  ["pilote", "Pilote", "129 223 WPN31 UTL47 ALM4"],
+  ["operateur-energetique", "Opérateur énergétique", "ARM3 132 134"],
+  ["survie-eva", "Survie EVA", "ARM73 UTL1 WPN31 UTL54 CLN46 ALM4"],
+] as const;
+export const STARTING_EQUIPMENT_PACKAGES = definitions.map(
+  ([id, label, spec], index) => {
+    const kit = bundle(spec, id, index < 3 ? 3 : 2);
+    const raw = kit.price * 0.93,
+      step = raw < 100 ? 1 : raw < 1000 ? 5 : 10,
+      cost = Math.round(raw / step) * step;
+    const saving = kit.price - cost,
+      discount = (100 * saving) / kit.price;
+    if (cost > 5000 || discount < 5 || discount > 10 || kit.missing)
+      throw Error("Paquet invalide · " + label);
+    return {
+      id: id as string,
+      label,
+      cost,
+      contents: kit.lines,
+      levelOneAvailable: true,
+      unavailableReason: "",
+      detail: kit.price,
+      grams: kit.grams,
+      saving,
+      discount,
+      summary:
+        kit.summary +
+        " · " +
+        kit.grams +
+        " g · Détail " +
+        kit.price +
+        " cr · Économie " +
+        saving +
+        " cr (" +
+        discount.toFixed(2) +
+        " %)",
+    };
   },
-  {
-    id: "securite",
-    label: "Sécurité",
-    cost: 4_500,
-    summary:
-      "Gilet balistique, pistolet automatique, deux recharges et casque balistique.",
-    contents: [],
-    levelOneAvailable: false,
-    unavailableReason:
-      "Le pistolet automatique canonique est de niveau 3 ; ce paquet dépasse donc la limite de création niveau 1.",
-  },
-  {
-    id: "eclaireur",
-    label: "Éclaireur",
-    cost: 4_800,
-    summary:
-      "Armure d’éclaireur, carabine civile, deux recharges et capteurs simples.",
-    contents: [],
-    levelOneAvailable: false,
-    unavailableReason:
-      "L’armure d’éclaireur canonique est de niveau 2 ; ce paquet dépasse donc la limite de création niveau 1.",
-  },
-  {
-    id: "technicien",
-    label: "Technicien",
-    cost: 4_000,
-    summary:
-      "Tenue rembourrée, pistolet de poche, trousse technique et batterie standard.",
-    contents: [
-      { relisId: "MAT-ARM-001-TENUE-REMBOURREE", quantity: 1 },
-      { relisId: "MAT-WPN-031-PISTOLET-DE-POCHE", quantity: 1 },
-      { relisId: "UTL-001", quantity: 1 },
-      { relisId: "MAT-RES-BAT-003-BATTERIE-STANDARD", quantity: 1 },
-    ],
-    levelOneAvailable: true,
-    unavailableReason: "",
-  },
-  {
-    id: "medecin-terrain",
-    label: "Médecin de terrain",
-    cost: 4_800,
-    summary:
-      "Protection médicale légère, projecteur de dards et consommables de soin.",
-    contents: [],
-    levelOneAvailable: false,
-    unavailableReason:
-      "La protection médicale et le projecteur de dards canoniques sont de niveau 2.",
-  },
-  {
-    id: "pilote",
-    label: "Pilote",
-    cost: 4_800,
-    summary:
-      "Combinaison blindée de pilote, casque ou interface, arme de poing et cellule.",
-    contents: [],
-    levelOneAvailable: false,
-    unavailableReason:
-      "La combinaison et l’interface de pilote canoniques sont de niveau 2.",
-  },
-  {
-    id: "operateur-energetique",
-    label: "Opérateur énergétique",
-    cost: 5_000,
-    summary:
-      "Tissu anti-laser, pistolet laser, batterie et protection énergétique légère.",
-    contents: [],
-    levelOneAvailable: false,
-    unavailableReason:
-      "Le pistolet laser canonique est de niveau 2 ; ce paquet dépasse donc la limite de création niveau 1.",
-  },
-  {
-    id: "survie-eva",
-    label: "Survie EVA",
-    cost: 4_500,
-    summary:
-      "Combinaison orbitale d’urgence, casque antichoc, trousse technique et pistolet compact.",
-    contents: [
-      {
-        relisId: "MAT-ARM-073-COMBINAISON-ORBITALE-D-URGENCE",
-        quantity: 1,
-      },
-      { relisId: "MAT-ARM-055-CASQUE-CIVIL-ANTICHOC", quantity: 1 },
-      { relisId: "UTL-001", quantity: 1 },
-      { relisId: "MAT-WPN-031-PISTOLET-DE-POCHE", quantity: 1 },
-    ],
-    levelOneAvailable: true,
-    unavailableReason: "",
-  },
-];
-
-export function startingEquipmentPackage(
-  id: string,
-): StartingEquipmentPackage | undefined {
-  return STARTING_EQUIPMENT_PACKAGES.find((entry) => entry.id === id);
+);
+export type StartingEquipmentPackage =
+  (typeof STARTING_EQUIPMENT_PACKAGES)[number];
+export type StartingEquipmentPackageContent =
+  StartingEquipmentPackage["contents"][number];
+export function startingEquipmentPackage(id: string) {
+  return STARTING_EQUIPMENT_PACKAGES.find((row) => row.id === id);
 }

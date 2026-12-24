@@ -2469,3 +2469,98 @@
     flex-direction: column;
   }
 }
+
+.relis-catalog-browser {
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  min-inline-size: 0;
+}
+.relis-browser-main {
+  display: flex;
+  overflow: hidden;
+  min-height: 0;
+  gap: 0.6rem;
+}
+.relis-browser-main .relis-catalog-browser__list {
+  block-size: 100%;
+  flex: 1;
+  min-width: 0;
+}
+.relis-material-facets {
+  flex: 0 0 28%;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overflow-wrap: anywhere;
+}
+.relis-material-facets label {
+  display: flex;
+  align-items: center;
+}
+.relis-browser-preview,
+.relis-projection {
+  padding: 0.6rem;
+  overflow-wrap: anywhere;
+  border-inline-start: 3px solid currentColor;
+}
+.relis-creation-grant-grid article {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.relis-creation-grant-grid button {
+  height: auto;
+  white-space: normal;
+  line-height: 1.35;
+  padding: 0.45rem;
+  margin-block: 0.15rem;
+  width: 100%;
+}
+.relis-creation-grant-grid [aria-pressed="true"] {
+  border: 2px solid currentColor;
+  font-weight: bold;
+}
+.relis-projection meter {
+  width: 100%;
+}
+
+.relis-browser-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+.relis-browser-tools :is(button, input, select) {
+  flex: 1 1 5rem;
+  min-width: 0;
+  width: auto;
+}
+.relis-browser-preview {
+  max-height: 6rem;
+  overflow: auto;
+}
+.relis-browser-main .relis-catalog-browser__entry {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.relis-creation-grant-grid article {
+  max-height: 26rem;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+
+.relis-material-facets :is(details, label)[hidden],
+.relis-catalog-browser__entry[hidden] {
+  display: none;
+}
+.relis-material-facets details[data-group="Famille"] {
+  padding-inline-start: 0.5rem;
+}
+.relis-material-facets details[data-group="Sous-famille"] {
+  padding-inline-start: 1rem;
+}
+.relis-material-facets summary {
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.75;
+}
+.relis-material-facets input {
+  flex-shrink: 0;
+}

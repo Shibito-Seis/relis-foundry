@@ -13,12 +13,23 @@
       "sourceSection": "41.177 Armes de poing physiques",
       "weaponName": "Pistolet lourd",
       "chamberingId": "BAL-10A",
-      "feed": "chargeur lourd, 8"
+      "feed": "chargeur lourd, 8",
+      "facets": {
+        "Catégorie": ["Chargeurs et cassettes"],
+        "Famille": ["Alimentation amovible"],
+        "Sous-famille": ["Chargeurs"],
+        "Fonction": ["storage"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["10 × 25 mm"],
+        "Calibre": ["BAL-10A"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.14,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -84,6 +95,22 @@
       "pressureClass": "highPressure",
       "interfaceId": "boxMagazine",
       "capacity": 8
+    },
+    "level": 2,
+    "referencePrice": {
+      "amount": 120,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "magazine"

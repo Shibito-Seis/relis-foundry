@@ -13,12 +13,23 @@
       "sourceSection": "41.178 Armes longues physiques",
       "weaponName": "Fusil semi-automatique de précision",
       "chamberingId": "BAL-65P",
-      "feed": "chargeur précision, 10"
+      "feed": "chargeur précision, 10",
+      "facets": {
+        "Catégorie": ["Chargeurs et cassettes"],
+        "Famille": ["Alimentation amovible"],
+        "Sous-famille": ["Chargeurs"],
+        "Fonction": ["storage"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["6,5 × 48 mm précision"],
+        "Calibre": ["BAL-65P"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.14,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -84,6 +95,22 @@
       "pressureClass": "riflePrecisionIntermediate",
       "interfaceId": "boxMagazine",
       "capacity": 10
+    },
+    "level": 3,
+    "referencePrice": {
+      "amount": 350,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "magazine"

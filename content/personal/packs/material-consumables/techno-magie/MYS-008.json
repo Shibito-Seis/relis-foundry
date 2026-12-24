@@ -19,12 +19,22 @@
         "Résistance 4 à une énergie choisie à la fabrication",
         "1 A",
         "10 min ; signature Mana visible"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Magie et techno-magie"],
+        "Sous-famille": ["Potions et élixirs"],
+        "Fonction": ["élixir"],
+        "Conditionnement": ["1 usage(s)"],
+        "Technologie": ["technomagical"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.085,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -77,7 +87,7 @@
       },
       "identified": true
     },
-    "level": 2,
+    "level": 3,
     "consumableProfile": {
       "kind": "matrix",
       "effectSummary": "1 A"
@@ -87,6 +97,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 500,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "techno-magie"

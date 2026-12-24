@@ -18,12 +18,21 @@
         "3",
         "contient 10 Enc. ; Solidité 4, 16 PV",
         "serrure séparée"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Contenants"],
+        "Famille": ["container"],
+        "Sous-famille": ["Vêtements, hygiène et portage"],
+        "Fonction": ["storage"],
+        "Conditionnement": ["1 ensemble · unité du catalogue"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 2.2,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -84,7 +93,23 @@
       "units": 10
     },
     "accessRule": "normal",
-    "magazineProfile": {}
+    "magazineProfile": {},
+    "level": 1,
+    "referencePrice": {
+      "amount": 250,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "general"
 }

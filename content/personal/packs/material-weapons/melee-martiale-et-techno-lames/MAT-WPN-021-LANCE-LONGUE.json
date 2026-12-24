@@ -27,12 +27,59 @@
         "Empl.": "2",
         "Prix": "400"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["martialTechnoBlade"],
+        "Sous-famille": ["Armes d’hast"],
+        "Technologie": ["Physique"],
+        "Accès": ["martial"],
+        "Fonction": ["melee"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Alimentation": ["none"],
+        "Mains": ["two"],
+        "Compétence": ["melee"],
+        "Dégâts": ["piercing"],
+        "Source": ["Impact physique"],
+        "Traits": [
+          "Allonge 2",
+          "Parade",
+          "Renverser",
+          "Repositionner",
+          "Allonge"
+        ],
+        "Signature": ["loud"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "weaponTraits": [
+        {
+          "id": "allonge",
+          "family": "Allonge",
+          "value": "2"
+        },
+        {
+          "id": "parade",
+          "family": "Parade",
+          "value": null
+        },
+        {
+          "id": "renverser",
+          "family": "Renverser",
+          "value": null
+        },
+        {
+          "id": "repositionner",
+          "family": "Repositionner",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.92,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -121,7 +168,7 @@
       "damageAttribute": "none",
       "damageFormula": "1d8 Perforant",
       "damageTypes": ["piercing"],
-      "damageSources": ["ballistic"],
+      "damageSources": [],
       "penetration": null,
       "rangeKind": "special",
       "range": "",

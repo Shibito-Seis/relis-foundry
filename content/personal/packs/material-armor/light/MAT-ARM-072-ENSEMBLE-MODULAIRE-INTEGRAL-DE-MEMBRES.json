@@ -24,12 +24,23 @@
         "Enc.": "5",
         "Équip.": "2 minutes",
         "Prix": "5 500"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Protections localisées"],
+        "Sous-famille": ["Membres"],
+        "Accès": ["specialized"],
+        "Fonction": ["protection"],
+        "Protection": ["light"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 5.7,
       "volumeEach": null,
       "bulkEach": 5,
       "containerRef": {

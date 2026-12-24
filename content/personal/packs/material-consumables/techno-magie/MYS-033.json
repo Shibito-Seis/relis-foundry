@@ -30,12 +30,22 @@
         "6",
         "Q-1, aucune valeur marchande"
       ],
-      "formulaRef": "MAN-1-09"
+      "formulaRef": "MAN-1-09",
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Magie et techno-magie"],
+        "Sous-famille": ["Parchemins et matrices à usage limité"],
+        "Fonction": ["matrice"],
+        "Conditionnement": ["6 usage(s)"],
+        "Technologie": ["technomagical"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.055,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -98,6 +108,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 600,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "techno-magie"

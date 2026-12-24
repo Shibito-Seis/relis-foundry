@@ -35,12 +35,48 @@
         "unitaryFormulaId": "one-plus-dexterity",
         "automationLot": "10-F",
         "mayLoadOneByOne": true
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["handgun"],
+        "Sous-famille": ["Projecteurs de dards"],
+        "Technologie": ["Projection physique"],
+        "Accès": ["specialized"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Dard médical 9 mm vide"],
+        "Usage": ["ranged"],
+        "Portée": ["8/24"],
+        "Cadence": ["single"],
+        "Alimentation": ["detachable"],
+        "Mains": ["one"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": ["Localisable", "Non létale"],
+        "Signature": ["discreet"],
+        "Calibre": ["DARD-9"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "localisable",
+          "family": "Localisable",
+          "value": null
+        },
+        {
+          "id": "non-letale",
+          "family": "Non létale",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.6,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -146,7 +182,7 @@
       "feedInterface": "cassette",
       "internalCapacity": null,
       "batterySlotCount": null,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": ["dart"],
       "acousticSignature": "discreet",
       "ammunitionConsumption": {

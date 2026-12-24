@@ -30,12 +30,68 @@
         "Empl.": "2",
         "Prix": "4 500"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["handgun"],
+        "Sous-famille": ["Pistolets"],
+        "Technologie": ["Plasma"],
+        "Accès": ["specialized"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["ranged"],
+        "Portée": ["8/24"],
+        "Cadence": ["single"],
+        "Alimentation": ["energy"],
+        "Mains": ["one"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["plasma"],
+        "Source": ["energy"],
+        "Traits": [
+          "Brutale 2",
+          "Énergétique",
+          "Pénétration 2",
+          "Brutale",
+          "Pénétration"
+        ],
+        "Compatibilité": ["Cellule légère"],
+        "Signature": ["loud"],
+        "Format électrique": ["light"],
+        "Classe de puissance": ["light"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "nativeCell": {
+        "slots": 1,
+        "format": "light",
+        "interface": "cell",
+        "powerClass": "light",
+        "technology": null,
+        "cost": null
+      },
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "brutale",
+          "family": "Brutale",
+          "value": "2"
+        },
+        {
+          "id": "energetique",
+          "family": "Énergétique",
+          "value": null
+        },
+        {
+          "id": "penetration",
+          "family": "Pénétration",
+          "value": "2"
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.05,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -128,7 +184,7 @@
       "damageAttribute": "none",
       "damageFormula": "1d10 Plasma",
       "damageTypes": ["plasma"],
-      "damageSources": ["ballistic"],
+      "damageSources": ["energy"],
       "penetration": 2,
       "rangeKind": "increments",
       "range": "8/24",
@@ -145,7 +201,7 @@
       "feedInterface": "",
       "internalCapacity": null,
       "batterySlotCount": 1,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": [],
       "acousticSignature": "loud",
       "ammunitionConsumption": {

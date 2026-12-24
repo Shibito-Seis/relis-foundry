@@ -18,12 +18,22 @@
         "10 m",
         "marque frontière, retour ou balise",
         "usage unique après translocation"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Magie et techno-magie"],
+        "Sous-famille": ["Réactifs et nécessaires rituels"],
+        "Fonction": ["réactif"],
+        "Conditionnement": ["10 m"],
+        "Technologie": ["technomagical"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.09,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -76,7 +86,7 @@
       },
       "identified": true
     },
-    "level": null,
+    "level": 1,
     "consumableProfile": {
       "kind": "matrix",
       "effectSummary": "marque frontière, retour ou balise"
@@ -86,6 +96,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 175,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "techno-magie"

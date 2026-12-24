@@ -13,12 +13,23 @@
       "sourceSection": "41.177 Armes de poing physiques",
       "weaponName": "Pistolet automatique",
       "chamberingId": "BAL-9P",
-      "feed": "chargeur automatique renforcé, 20"
+      "feed": "chargeur automatique renforcé, 20",
+      "facets": {
+        "Catégorie": ["Chargeurs et cassettes"],
+        "Famille": ["Alimentation amovible"],
+        "Sous-famille": ["Chargeurs"],
+        "Fonction": ["storage"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["9 × 19 mm"],
+        "Calibre": ["BAL-9P"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.14,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -84,6 +95,22 @@
       "pressureClass": "standard",
       "interfaceId": "boxMagazine",
       "capacity": 20
+    },
+    "level": 3,
+    "referencePrice": {
+      "amount": 160,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "magazine"

@@ -1,0 +1,124 @@
+{
+  "relisId": "MAT-D3-135",
+  "name": "Tenue médicale renforcée",
+  "type": "armor",
+  "folder": "Équipement initial",
+  "tags": ["materiel", "creation"],
+  "system": {
+    "description": "<p>Cette tenue lavable associe des panneaux rembourrés à des poches ouvrables d’une main. Le soignant peut atteindre ses instruments en restant agenouillé auprès d’un blessé. La tenue sert d’armure légère sans améliorer les soins.</p>",
+    "traits": [],
+    "requirementRefs": [],
+    "effectRefs": [],
+    "catalog": {
+      "kind": "armor",
+      "sourceSection": "10-D3 · Équipement initial",
+      "creationKey": "135",
+      "columns": {
+        "PV/SB": "12/6",
+        "Empl.": 1,
+        "Force": 0,
+        "Équip.": "2 Actions"
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Armures principales"],
+        "Sous-famille": ["protection"],
+        "Accès": ["specialized"],
+        "Fonction": ["Protection"],
+        "Protection": ["light"],
+        "Port": ["armor"],
+        "Emplacement": ["armor"],
+        "Conditionnement": ["Unité"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
+    },
+    "physical": {
+      "quantity": 1,
+      "unit": "count",
+      "massEach": 1.45,
+      "volumeEach": null,
+      "bulkEach": null,
+      "containerRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "container",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "locationKey": "",
+      "custodianRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Actor",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "ownershipState": "owned",
+      "accessibility": "stored",
+      "maintenanceRefs": [],
+      "equipState": "stored",
+      "bodyId": "",
+      "hands": 0,
+      "hostRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Item",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "equipmentProfile": {
+        "family": "wearable",
+        "slotsConfigured": true,
+        "bodySlots": ["armor"],
+        "wearForm": "armor"
+      },
+      "condition": "intact",
+      "wear": 0,
+      "charges": {
+        "current": null,
+        "maximum": null,
+        "unit": "charge"
+      },
+      "expiresAt": {
+        "worldTime": null,
+        "calendarId": "",
+        "displayOverride": "",
+        "precision": "exact"
+      },
+      "identified": true
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 750,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    },
+    "protectionProfile": {
+      "kind": "light",
+      "access": "specialized",
+      "capBonus": 1,
+      "caeBonus": 0,
+      "solidityPhysical": 1,
+      "solidityEnergy": 0,
+      "coverage": ["T"],
+      "constraintSummary": "Principale légère, base tenue rembourrée avec surface lavable, sans bonus de soin."
+    }
+  }
+}

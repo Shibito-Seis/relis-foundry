@@ -27,12 +27,26 @@
         "Empl.": "7",
         "Enc.": "5",
         "Prix": "6 500"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Armures principales"],
+        "Sous-famille": ["Combinaisons EVA"],
+        "Accès": ["specialized"],
+        "Fonction": ["protection"],
+        "Protection": ["light"],
+        "Port": ["armor"],
+        "Emplacement": ["armor"],
+        "Conditionnement": ["1 pièce"],
+        "Technologie": ["Pressurisation"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 6.2,
       "volumeEach": null,
       "bulkEach": 5,
       "containerRef": {
@@ -71,9 +85,9 @@
       },
       "equipmentProfile": {
         "family": "wearable",
-        "wearForm": "mainArmor",
+        "wearForm": "armor",
         "slotsConfigured": true,
-        "bodySlots": ["mainArmor"]
+        "bodySlots": ["armor"]
       },
       "condition": "intact",
       "wear": 0,

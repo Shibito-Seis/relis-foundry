@@ -18,12 +18,22 @@
         "Compatibilité": "Bouclier",
         "Effet principal": "Éclairage large ; signature visible",
         "Prix": "150"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · boucliers et champs"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Bouclier"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.13,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -68,7 +78,11 @@
         "slot": "Bouclier",
         "effectSummary": "Éclairage large ; signature visible",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "requiredSlots": {
+          "edge": 1
+        },
+        "hostTypes": ["armor", "equipment", "weapon"]
       },
       "condition": "intact",
       "wear": 0,

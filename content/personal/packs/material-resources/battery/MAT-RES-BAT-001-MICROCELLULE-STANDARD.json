@@ -25,12 +25,26 @@
         "Signature": "Faible",
         "Enc.": "0",
         "Prix": "60"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Batteries"],
+        "Famille": ["Réserves électriques"],
+        "Sous-famille": ["Batteries"],
+        "Technologie": ["electric"],
+        "Fonction": ["power"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["cell"],
+        "Technologie de batterie": ["electric"],
+        "Format électrique": ["micro"],
+        "Classe de puissance": ["micro"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.045,
       "volumeEach": null,
       "bulkEach": 0,
       "containerRef": {

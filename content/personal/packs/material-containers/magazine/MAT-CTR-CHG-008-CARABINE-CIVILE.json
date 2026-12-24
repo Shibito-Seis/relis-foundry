@@ -13,12 +13,27 @@
       "sourceSection": "41.178 Armes longues physiques",
       "weaponName": "Carabine civile",
       "chamberingId": "BAL-556",
-      "feed": "chargeur civil, 10"
+      "feed": "chargeur civil, 10",
+      "facets": {
+        "Catégorie": ["Chargeurs et cassettes"],
+        "Famille": ["Alimentation amovible"],
+        "Sous-famille": ["Chargeurs"],
+        "Fonction": ["storage"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": [
+          "5,56 × 45 mm",
+          "Carabine compacte",
+          "Carabine civile"
+        ],
+        "Calibre": ["BAL-556"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.14,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -84,6 +99,22 @@
       "pressureClass": "rifleLight",
       "interfaceId": "boxMagazine",
       "capacity": 10
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 120,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "magazine"

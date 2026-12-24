@@ -20,12 +20,22 @@
         "Consommation": "1 CE/h",
         "Enc.": "2",
         "Prix": "2 500"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · protections"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Environnement+alimentation"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.84,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -70,7 +80,12 @@
         "slot": "Environnement+alimentation",
         "effectSummary": "Recyclage, pression et diagnostic ; exige atmosphère et consommables",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "requiredSlots": {
+          "environment": 1,
+          "power": 1
+        },
+        "hostTypes": ["armor", "equipment", "weapon"]
       },
       "condition": "intact",
       "wear": 0,

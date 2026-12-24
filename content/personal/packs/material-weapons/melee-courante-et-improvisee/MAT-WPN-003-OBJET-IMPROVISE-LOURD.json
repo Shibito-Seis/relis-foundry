@@ -27,12 +27,42 @@
         "Empl.": "0",
         "Prix": "—"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["improvisedMelee"],
+        "Sous-famille": ["Improvisées"],
+        "Technologie": ["Physique"],
+        "Accès": ["improvised"],
+        "Fonction": ["melee"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Alimentation": ["none"],
+        "Mains": ["two"],
+        "Compétence": ["melee"],
+        "Source": ["Impact physique"],
+        "Traits": ["Brutale 1", "Lourde 2", "Brutale", "Lourde"],
+        "Signature": ["loud"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "weaponTraits": [
+        {
+          "id": "brutale",
+          "family": "Brutale",
+          "value": "1"
+        },
+        {
+          "id": "lourde",
+          "family": "Lourde",
+          "value": "2"
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 3.4,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -121,7 +151,7 @@
       "damageAttribute": "none",
       "damageFormula": "1d8, type cohérent",
       "damageTypes": [],
-      "damageSources": ["ballistic"],
+      "damageSources": [],
       "penetration": null,
       "rangeKind": "special",
       "range": "",

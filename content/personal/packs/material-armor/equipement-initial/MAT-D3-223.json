@@ -1,0 +1,157 @@
+{
+  "relisId": "MAT-D3-223",
+  "name": "Casque de vol",
+  "type": "armor",
+  "folder": "Équipement initial",
+  "tags": ["materiel", "creation"],
+  "system": {
+    "description": "<p>La coque protège la tête du pilote contre les chocs du cockpit. Le casque maintient la liaison avec l’équipage pour 1 CE par heure entamée sur sa cellule légère. Il ne fournit aucune aide de visée.</p>",
+    "traits": [],
+    "requirementRefs": [],
+    "effectRefs": [],
+    "catalog": {
+      "kind": "armor",
+      "sourceSection": "10-D3 · Équipement initial",
+      "creationKey": "223",
+      "columns": {
+        "PV/SB": "10/5",
+        "Empl.": 1,
+        "Force": 0,
+        "Équip.": "1 Action"
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Protections localisées"],
+        "Sous-famille": ["tool"],
+        "Accès": ["specialized"],
+        "Fonction": ["Protection"],
+        "Protection": ["light"],
+        "Port": ["helmet"],
+        "Emplacement": ["helmet"],
+        "Conditionnement": ["Unité"],
+        "Compatibilité": ["Cellule légère standard"],
+        "Alimentation": ["cell"],
+        "Technologie": ["Électronique"],
+        "Format électrique": ["light"],
+        "Classe de puissance": ["light"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "cell": "MAT-RES-BAT-002-CELLULE-LEGERE-STANDARD",
+      "nativeCell": {
+        "slots": 1,
+        "format": "light",
+        "interface": "cell",
+        "powerClass": "light",
+        "technology": "electric",
+        "cost": "1 CE par heure entamée"
+      }
+    },
+    "physical": {
+      "quantity": 1,
+      "unit": "count",
+      "massEach": 0.85,
+      "volumeEach": null,
+      "bulkEach": null,
+      "containerRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "container",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "locationKey": "",
+      "custodianRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Actor",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "ownershipState": "owned",
+      "accessibility": "stored",
+      "maintenanceRefs": [],
+      "equipState": "stored",
+      "bodyId": "",
+      "hands": 0,
+      "hostRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Item",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "equipmentProfile": {
+        "family": "wearable",
+        "slotsConfigured": true,
+        "bodySlots": ["helmet"],
+        "wearForm": "helmet",
+        "requiredSlots": {},
+        "interfaceIds": ["cell"],
+        "providedSlots": {
+          "power": 1
+        }
+      },
+      "condition": "intact",
+      "wear": 0,
+      "charges": {
+        "current": null,
+        "maximum": null,
+        "unit": "charge"
+      },
+      "expiresAt": {
+        "worldTime": null,
+        "calendarId": "",
+        "displayOverride": "",
+        "precision": "exact"
+      },
+      "identified": true
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 450,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    },
+    "protectionProfile": {
+      "kind": "light",
+      "access": "specialized",
+      "capBonus": 0,
+      "caeBonus": 0,
+      "solidityPhysical": 2,
+      "solidityEnergy": 1,
+      "coverage": [],
+      "constraintSummary": "Communication intégrée. Une cellule légère fournit la liaison à raison de 1 CE par heure entamée. Aucune aide de visée."
+    },
+    "energyProfile": {
+      "kind": "",
+      "format": "light",
+      "formatId": "light",
+      "powerClass": "light",
+      "powerClassId": "light",
+      "technology": "electric",
+      "technologyId": "electric",
+      "interfaceId": "cell",
+      "current": null,
+      "maximum": null,
+      "rechargeable": false
+    },
+    "supplyProfile": {}
+  }
+}

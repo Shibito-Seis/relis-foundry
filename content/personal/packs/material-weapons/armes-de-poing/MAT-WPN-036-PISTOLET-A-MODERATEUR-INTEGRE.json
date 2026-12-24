@@ -35,12 +35,48 @@
         "unitaryFormulaId": "one-plus-dexterity",
         "automationLot": "10-F",
         "mayLoadOneByOne": true
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["handgun"],
+        "Sous-famille": ["Pistolets"],
+        "Technologie": ["Balistique"],
+        "Accès": ["specialized"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["9 × 19 mm"],
+        "Usage": ["ranged"],
+        "Portée": ["10/30"],
+        "Cadence": ["single"],
+        "Alimentation": ["detachable"],
+        "Mains": ["one"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": ["Balistique", "Localisable"],
+        "Signature": ["discreet"],
+        "Calibre": ["BAL-9P"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "balistique",
+          "family": "Balistique",
+          "value": null
+        },
+        {
+          "id": "localisable",
+          "family": "Localisable",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.82,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -146,7 +182,7 @@
       "feedInterface": "boxMagazine",
       "internalCapacity": null,
       "batterySlotCount": null,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": ["ballistic"],
       "acousticSignature": "discreet",
       "ammunitionConsumption": {

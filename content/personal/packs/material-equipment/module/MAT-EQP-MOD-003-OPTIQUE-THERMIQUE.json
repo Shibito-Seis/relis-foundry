@@ -20,12 +20,23 @@
         "Installation": "1 Action",
         "Enc.": "0",
         "Prix": "800"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · armes"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Optique"],
+        "Technologie": ["Thermique"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.32,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -70,7 +81,12 @@
         "slot": "Optique",
         "effectSummary": "Détection des signatures thermiques visibles ; ignore fumée légère compatible",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "requiredSlots": {
+          "optic": 1
+        },
+        "hostTypes": ["weapon"],
+        "compatibleInterfaces": ["sightRail"]
       },
       "condition": "intact",
       "wear": 0,

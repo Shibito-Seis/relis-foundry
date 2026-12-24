@@ -19,7 +19,19 @@
         "Restrictions principales": "dard, aiguille ou projectile creux compatible",
         "Prix": "agent + ×2"
       },
-      "restrictions": "dard, aiguille ou projectile creux compatible"
+      "restrictions": "dard, aiguille ou projectile creux compatible",
+      "measure": {
+        "coefficient": "agent + ×2"
+      },
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Variantes"],
+        "Sous-famille": ["special"],
+        "Fonction": ["munition"],
+        "Conditionnement": ["pas de pile autonome"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
@@ -79,7 +91,7 @@
     },
     "level": 2,
     "referencePrice": {
-      "amount": 2,
+      "amount": null,
       "currencyRef": {
         "relisId": "MAT-RES-CREDIT",
         "uuid": "",

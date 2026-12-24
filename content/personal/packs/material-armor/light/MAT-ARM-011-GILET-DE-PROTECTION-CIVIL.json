@@ -26,12 +26,26 @@
         "Enc.": "1",
         "Équip.": "2 Actions",
         "Prix": "500"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Armures principales"],
+        "Sous-famille": ["Légères"],
+        "Accès": ["common"],
+        "Fonction": ["protection"],
+        "Protection": ["light"],
+        "Port": ["armor"],
+        "Emplacement": ["armor"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Plaque traumatique"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 2.1,
       "volumeEach": null,
       "bulkEach": 1,
       "containerRef": {
@@ -70,9 +84,13 @@
       },
       "equipmentProfile": {
         "family": "wearable",
-        "wearForm": "mainArmor",
+        "wearForm": "armor",
         "slotsConfigured": true,
-        "bodySlots": ["mainArmor"]
+        "bodySlots": ["armor"],
+        "providedSlots": {
+          "plates": 1
+        },
+        "interfaceIds": ["mountMOD17"]
       },
       "condition": "intact",
       "wear": 0,

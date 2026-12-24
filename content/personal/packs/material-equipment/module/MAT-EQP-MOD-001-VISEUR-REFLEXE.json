@@ -4,7 +4,7 @@
   "type": "equipment",
   "tags": ["materiel", "equipement", "module-personnel"],
   "system": {
-    "description": "<p><strong>Module :</strong> Viseur réflexe. <strong>Niv. :</strong> 1. <strong>Emplacement :</strong> Optique. <strong>Effet principal :</strong> Ignore 1 point de malus circonstanciel de visée rapide à portée optimale. <strong>Installation :</strong> 1 Action. <strong>Enc. :</strong> 0. <strong>Prix :</strong> 250.</p>",
+    "description": "<p><strong>Module :</strong> Viseur réflexe. <strong>Niv. :</strong> 1. <strong>Emplacement :</strong> Optique. <strong>Effet principal :</strong> Ignore 1 point de malus circonstanciel de visée rapide à portée optimale. <strong>Installation :</strong> 1 Action. <strong>Enc. :</strong> 0. <strong>Prix :</strong> 250.</p><p>Sur le pistolet de poche, utiliser l’embase courte fournie. Le montage occupe l’unique logement optique.</p>",
     "traits": [],
     "requirementRefs": [],
     "effectRefs": [],
@@ -20,12 +20,27 @@
         "Installation": "1 Action",
         "Enc.": "0",
         "Prix": "250"
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · armes"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Rail optique", "Montage optique compact"],
+        "Technologie": ["Optique"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "mounts": {
+        "compactSight": "Embase courte adaptée au pistolet de poche, sans bonus supplémentaire.",
+        "sightRail": "Rail optique standard."
       }
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.085,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -67,10 +82,15 @@
         "family": "resource",
         "installable": true,
         "installationKind": "accessory",
-        "slot": "Optique",
+        "slot": "optic",
         "effectSummary": "Ignore 1 point de malus circonstanciel de visée rapide à portée optimale",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "hostTypes": ["weapon"],
+        "requiredSlots": {
+          "optic": 1
+        },
+        "compatibleInterfaces": ["sightRail", "compactSight"]
       },
       "condition": "intact",
       "wear": 0,

@@ -20,12 +20,21 @@
         "Déf.": "CAP",
         "Effet principal": "3d10 Contondant, Anti-matériel",
         "Prix": "600"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Explosifs"],
+        "Sous-famille": ["charge"],
+        "Fonction": ["consommable spécialisé"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.62,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -98,7 +107,8 @@
       "kind": "charge",
       "actionCost": 3,
       "area": "Explosion 2",
-      "effectSummary": "3d10 Contondant, Anti-matériel"
+      "effectSummary": "3d10 Contondant, Anti-matériel",
+      "activation": "3 Actions poser"
     },
     "energyProfile": {
       "kind": "",

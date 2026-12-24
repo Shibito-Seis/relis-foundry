@@ -17,12 +17,24 @@
         "Interface": "magasin de fusil",
         "Prix standard": "15",
         "Conditionnement": "boîte de 8, agent non compris"
-      }
+      },
+      "packSize": 8,
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Projectiles"],
+        "Sous-famille": ["dart"],
+        "Fonction": ["munition"],
+        "Conditionnement": ["boîte de 8, agent non compris"],
+        "Compatibilité": ["Dard tranquillisant 13 mm vide"],
+        "Calibre": ["TRANQ-13"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
-      "quantity": 8,
+      "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.01,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -87,7 +99,7 @@
         "missingPolicy": "diagnose"
       },
       "unit": "count",
-      "quantityBasis": 8,
+      "quantityBasis": 1,
       "sourceRefs": []
     },
     "ammunitionProfile": {
@@ -104,7 +116,8 @@
       "specialTraits": [],
       "recoverable": false,
       "loadOrder": 0
-    }
+    },
+    "level": 1
   },
   "folder": "dart"
 }

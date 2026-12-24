@@ -35,12 +35,48 @@
         "unitaryFormulaId": "one-plus-dexterity",
         "automationLot": "10-F",
         "mayLoadOneByOne": true
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["handgun"],
+        "Sous-famille": ["Pistolets"],
+        "Technologie": ["Balistique"],
+        "Accès": ["common"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["9 × 19 mm", "Rail optique", "Modulateur"],
+        "Usage": ["ranged"],
+        "Portée": ["12/36"],
+        "Cadence": ["single"],
+        "Alimentation": ["detachable"],
+        "Mains": ["one"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": ["Balistique"],
+        "Signature": ["loud"],
+        "Calibre": ["BAL-9P"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "feed": {
+        "magazine": "MAT-CTR-CHG-002-PISTOLET-DE-SERVICE",
+        "ammunition": "BAL-9P",
+        "capacity": 12
+      },
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "balistique",
+          "family": "Balistique",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.76,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -80,7 +116,12 @@
       "equipmentProfile": {
         "family": "manipulable",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "providedSlots": {
+          "optic": 1,
+          "interface": 1
+        },
+        "interfaceIds": ["sightRail", "mount192"]
       },
       "condition": "intact",
       "wear": 0,
@@ -146,7 +187,7 @@
       "feedInterface": "boxMagazine",
       "internalCapacity": null,
       "batterySlotCount": null,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": ["ballistic"],
       "acousticSignature": "loud",
       "ammunitionConsumption": {

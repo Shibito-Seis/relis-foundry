@@ -18,12 +18,22 @@
         "durable",
         "+1 à une phase de lecture/prédiction",
         "doit être recalibré après incident"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Magie et techno-magie"],
+        "Sous-famille": ["Réactifs et nécessaires rituels"],
+        "Fonction": ["sensor"],
+        "Conditionnement": ["durable"],
+        "Technologie": ["technomagical"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.16,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -60,7 +70,9 @@
         "labelSnapshot": "",
         "missingPolicy": "diagnose"
       },
-      "equipmentProfile": {},
+      "equipmentProfile": {
+        "functionalCategory": "sensor"
+      },
       "condition": "intact",
       "wear": 0,
       "charges": {
@@ -76,14 +88,29 @@
       },
       "identified": true
     },
-    "level": null,
+    "level": 2,
     "energyProfile": {
       "kind": "",
       "current": null,
       "maximum": null,
       "rechargeable": false
     },
-    "supplyProfile": {}
+    "supplyProfile": {},
+    "referencePrice": {
+      "amount": 1800,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "techno-magie"
 }

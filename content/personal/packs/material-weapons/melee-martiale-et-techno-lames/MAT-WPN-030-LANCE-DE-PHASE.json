@@ -27,12 +27,84 @@
         "Empl.": "3",
         "Prix": "7 800"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["martialTechnoBlade"],
+        "Sous-famille": ["Armes d’hast"],
+        "Technologie": ["Physique"],
+        "Accès": ["specialized"],
+        "Fonction": ["melee"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Alimentation": ["energy"],
+        "Mains": ["two"],
+        "Compétence": ["melee"],
+        "Dégâts": ["photonic"],
+        "Source": ["energy"],
+        "Traits": [
+          "Allonge 2",
+          "Conductrice de Prana",
+          "Déviation énergétique",
+          "Pénétration 2",
+          "Résonante",
+          "Techno-magique",
+          "Allonge",
+          "Pénétration"
+        ],
+        "Compatibilité": ["Batterie standard"],
+        "Signature": ["loud"],
+        "Format électrique": ["standard"],
+        "Classe de puissance": ["standard"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "cell": "MAT-RES-BAT-003-BATTERIE-STANDARD",
+      "nativeCell": {
+        "slots": 1,
+        "format": "standard",
+        "interface": "cell",
+        "powerClass": "standard",
+        "technology": "electric",
+        "cost": null
+      },
+      "weaponTraits": [
+        {
+          "id": "allonge",
+          "family": "Allonge",
+          "value": "2"
+        },
+        {
+          "id": "conductrice-de-prana",
+          "family": "Conductrice de Prana",
+          "value": null
+        },
+        {
+          "id": "deviation-energetique",
+          "family": "Déviation énergétique",
+          "value": null
+        },
+        {
+          "id": "penetration",
+          "family": "Pénétration",
+          "value": "2"
+        },
+        {
+          "id": "resonante",
+          "family": "Résonante",
+          "value": null
+        },
+        {
+          "id": "techno-magique",
+          "family": "Techno-magique",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.49,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -72,7 +144,11 @@
       "equipmentProfile": {
         "family": "manipulable",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "interfaceIds": ["cell"],
+        "providedSlots": {
+          "power": 1
+        }
       },
       "condition": "intact",
       "wear": 0,
@@ -128,18 +204,18 @@
       "rangeOptimal": null,
       "rangeMaximum": null,
       "recoil": null,
-      "feedKind": "none",
+      "feedKind": "energy",
       "hybridPhysicalFeedKind": "",
       "chamberingId": "",
       "chamberId": "",
       "pressureClassId": "",
       "pressureClass": "",
-      "feedInterfaceId": "",
-      "feedInterface": "",
+      "feedInterfaceId": "cell",
+      "feedInterface": "cell",
       "internalCapacity": null,
-      "batterySlotCount": null,
+      "batterySlotCount": 1,
       "modeIds": [],
-      "ammunitionFamilyIds": [],
+      "ammunitionFamilyIds": ["battery"],
       "acousticSignature": "loud",
       "ammunitionConsumption": {
         "single": null
@@ -148,7 +224,22 @@
       "reloadProcedure": "",
       "energyConsumption": {
         "single": null
-      }
+      },
+      "activationCostCe": 1,
+      "technoBladeVariant": "retractableConductor"
+    },
+    "energyProfile": {
+      "kind": "",
+      "format": "standard",
+      "formatId": "standard",
+      "powerClass": "standard",
+      "powerClassId": "standard",
+      "technology": "electric",
+      "technologyId": "electric",
+      "interfaceId": "cell",
+      "current": null,
+      "maximum": null,
+      "rechargeable": false
     }
   },
   "folder": "Mêlée martiale et techno-lames"

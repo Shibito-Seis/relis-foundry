@@ -20,12 +20,22 @@
         "1 remplissage",
         "conserve groupe, donneur, date, chaîne du froid et destination médicale ou vampirique",
         "037"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Contenants"],
+        "Famille": ["container"],
+        "Sous-famille": ["Sang, perfusion et transfusion"],
+        "Accès": ["Médical"],
+        "Fonction": ["storage"],
+        "Conditionnement": ["1 unité · 1 remplissage"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.035,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -86,7 +96,23 @@
       "units": 1
     },
     "accessRule": "sealed",
-    "magazineProfile": {}
+    "magazineProfile": {},
+    "level": 1,
+    "referencePrice": {
+      "amount": 20,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "general"
 }

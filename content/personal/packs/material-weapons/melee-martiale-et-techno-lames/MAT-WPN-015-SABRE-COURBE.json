@@ -27,12 +27,53 @@
         "Empl.": "2",
         "Prix": "650"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["martialTechnoBlade"],
+        "Sous-famille": ["Lames"],
+        "Technologie": ["Physique"],
+        "Accès": ["martial"],
+        "Fonction": ["melee"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Alimentation": ["none"],
+        "Mains": ["one"],
+        "Compétence": ["melee"],
+        "Dégâts": ["slashing"],
+        "Source": ["Impact physique"],
+        "Traits": ["Agile", "Fatal d8", "Finesse", "Parade", "Fatal"],
+        "Signature": ["loud"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "weaponTraits": [
+        {
+          "id": "agile",
+          "family": "Agile",
+          "value": null
+        },
+        {
+          "id": "fatal",
+          "family": "Fatal",
+          "value": "d8"
+        },
+        {
+          "id": "finesse",
+          "family": "Finesse",
+          "value": null
+        },
+        {
+          "id": "parade",
+          "family": "Parade",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.15,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -121,7 +162,7 @@
       "damageAttribute": "none",
       "damageFormula": "1d6 Tranchant",
       "damageTypes": ["slashing"],
-      "damageSources": ["ballistic"],
+      "damageSources": [],
       "penetration": null,
       "rangeKind": "special",
       "range": "",

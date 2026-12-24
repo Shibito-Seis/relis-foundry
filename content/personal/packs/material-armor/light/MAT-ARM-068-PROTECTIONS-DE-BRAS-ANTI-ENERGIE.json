@@ -24,12 +24,24 @@
         "Enc.": "2",
         "Équip.": "3 Actions",
         "Prix": "1 200"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Protections localisées"],
+        "Sous-famille": ["Membres"],
+        "Accès": ["specialized"],
+        "Fonction": ["protection"],
+        "Protection": ["light"],
+        "Conditionnement": ["1 pièce"],
+        "Technologie": ["Protection énergétique"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.1,
       "volumeEach": null,
       "bulkEach": 2,
       "containerRef": {

@@ -28,12 +28,49 @@
         "Empl.": "1",
         "Prix": "120"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["bowCrossbowThrown"],
+        "Sous-famille": ["Armes de jet"],
+        "Technologie": ["Mécanique"],
+        "Accès": ["martial"],
+        "Fonction": ["thrown"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["thrown"],
+        "Portée": ["8/24"],
+        "Alimentation": ["none"],
+        "Mains": ["one"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["slashing"],
+        "Source": ["ballistic"],
+        "Traits": ["Agile", "Finesse", "Lancée 8", "Lancée"],
+        "Signature": ["silent"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "weaponTraits": [
+        {
+          "id": "agile",
+          "family": "Agile",
+          "value": null
+        },
+        {
+          "id": "finesse",
+          "family": "Finesse",
+          "value": null
+        },
+        {
+          "id": "lancee",
+          "family": "Lancée",
+          "value": "8"
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.36,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {

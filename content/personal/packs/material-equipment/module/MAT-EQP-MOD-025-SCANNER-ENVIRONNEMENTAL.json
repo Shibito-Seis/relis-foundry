@@ -20,12 +20,23 @@
         "Consommation": "1 CE/h",
         "Enc.": "0",
         "Prix": "900"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · protections"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Capteurs"],
+        "Technologie": ["Électronique"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.265,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -70,7 +81,11 @@
         "slot": "Capteurs",
         "effectSummary": "Analyse atmosphère, radiation et contaminants connus",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "requiredSlots": {
+          "sensors": 1
+        },
+        "hostTypes": ["armor", "equipment", "weapon"]
       },
       "condition": "intact",
       "wear": 0,

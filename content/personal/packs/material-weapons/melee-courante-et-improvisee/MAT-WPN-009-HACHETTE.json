@@ -27,12 +27,43 @@
         "Empl.": "1",
         "Prix": "110"
       },
-      "reloadProfile": null
+      "reloadProfile": null,
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["improvisedMelee"],
+        "Sous-famille": ["Haches"],
+        "Technologie": ["Physique"],
+        "Accès": ["common"],
+        "Fonction": ["melee"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Alimentation": ["none"],
+        "Mains": ["one"],
+        "Compétence": ["melee"],
+        "Dégâts": ["slashing"],
+        "Source": ["Impact physique"],
+        "Traits": ["Brutale 1", "Lancée 4", "Brutale", "Lancée"],
+        "Signature": ["loud"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "weaponTraits": [
+        {
+          "id": "brutale",
+          "family": "Brutale",
+          "value": "1"
+        },
+        {
+          "id": "lancee",
+          "family": "Lancée",
+          "value": "4"
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.72,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -121,7 +152,7 @@
       "damageAttribute": "none",
       "damageFormula": "1d6 Tranchant",
       "damageTypes": ["slashing"],
-      "damageSources": ["ballistic"],
+      "damageSources": [],
       "penetration": null,
       "rangeKind": "special",
       "range": "",

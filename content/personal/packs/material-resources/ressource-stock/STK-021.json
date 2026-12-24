@@ -17,7 +17,22 @@
         "lots/tonnes",
         "REF, IF, support vital",
         "étanchéité et contamination"
-      ]
+      ],
+      "measure": {
+        "uniteTemoin": "kg",
+        "gTemoin": 1000,
+        "crTemoin": 65,
+        "calcul": "Quantité physique du manifeste × témoin / 100 si quantité pour 1 DS. Ne pas additionner US et contenu."
+      },
+      "facets": {
+        "Catégorie": ["Ressources"],
+        "Famille": ["Stocks"],
+        "Sous-famille": ["Catalogue des pièces"],
+        "Fonction": ["stock"],
+        "Conditionnement": ["lots/tonnes"]
+      },
+      "saleAtCreation": false,
+      "levelState": "independent"
     },
     "physical": {
       "quantity": 1,
@@ -86,7 +101,8 @@
       "currencyId": "",
       "currencyLabel": "",
       "denomination": 1
-    }
+    },
+    "level": null
   },
   "folder": "ressource-stock"
 }

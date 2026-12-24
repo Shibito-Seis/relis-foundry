@@ -1,0 +1,176 @@
+{
+  "relisId": "MAT-D3-186",
+  "name": "Lanceur de capsules de brouillard",
+  "type": "weapon",
+  "folder": "Équipement initial",
+  "tags": ["materiel", "creation"],
+  "system": {
+    "description": "<p>Le lanceur dépose une capsule de brouillard au-delà d’un obstacle pour masquer une traversée. Son logement interne doit être rechargé après chaque tir. Les grenades à main ne s’y adaptent pas.</p>",
+    "traits": [],
+    "requirementRefs": [],
+    "effectRefs": [],
+    "catalog": {
+      "kind": "weapon",
+      "sourceSection": "10-D3 · Équipement initial",
+      "creationKey": "186",
+      "columns": {
+        "Traits": "1 interne ; 186 ou 187 ; ne pas doubler les dégâts",
+        "Fiab.": "3",
+        "Struct.": "S",
+        "Empl.": "1"
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["heavyLauncher"],
+        "Sous-famille": ["Lanceurs de capsules"],
+        "Technologie": ["Projection physique"],
+        "Accès": ["heavy"],
+        "Conditionnement": ["Unité"],
+        "Compatibilité": ["CAPSULE-D3"],
+        "Usage": ["ranged"],
+        "Portée": ["8/24"],
+        "Cadence": ["single"],
+        "Alimentation": ["internal"],
+        "Mains": ["two"],
+        "Compétence": ["heavyWeapons"],
+        "Fonction": ["ranged"],
+        "Signature": ["loud"],
+        "Calibre": ["CAPSULE-D3"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "feed": {
+        "magazine": null,
+        "ammunition": "MAT-D3-225",
+        "capacity": 1
+      },
+      "authorizedModes": ["single"],
+      "weaponTraits": [],
+      "variablePayload": true
+    },
+    "physical": {
+      "quantity": 1,
+      "unit": "count",
+      "massEach": 2.4,
+      "volumeEach": null,
+      "bulkEach": null,
+      "containerRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "container",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "locationKey": "",
+      "custodianRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Actor",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "ownershipState": "owned",
+      "accessibility": "stored",
+      "maintenanceRefs": [],
+      "equipState": "stored",
+      "bodyId": "",
+      "hands": 0,
+      "hostRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Item",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "equipmentProfile": {
+        "functionalCategory": "",
+        "family": "manipulable",
+        "slotsConfigured": true,
+        "bodySlots": [],
+        "effectSummary": "1 interne ; 186 ou 187 ; ne pas doubler les dégâts"
+      },
+      "condition": "intact",
+      "wear": 0,
+      "charges": {
+        "current": null,
+        "maximum": null,
+        "unit": "charge"
+      },
+      "expiresAt": {
+        "worldTime": null,
+        "calendarId": "",
+        "displayOverride": "",
+        "precision": "exact"
+      },
+      "identified": true
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 1350,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    },
+    "weaponProfile": {
+      "familyId": "heavyLauncher",
+      "support": "personal",
+      "access": "heavy",
+      "attackMode": "ranged",
+      "defenseTarget": "cap",
+      "handsMode": "two",
+      "skillId": "heavyWeapons",
+      "attributeId": "force",
+      "accuracy": 0,
+      "damageDice": null,
+      "damageDie": "",
+      "damageBonus": null,
+      "damageAttribute": "none",
+      "damageFormula": "Selon capsule",
+      "damageTypes": [],
+      "damageSources": [],
+      "penetration": null,
+      "rangeKind": "increments",
+      "range": "8/24",
+      "rangeOptimal": 8,
+      "rangeMaximum": 24,
+      "recoil": 1,
+      "feedKind": "internal",
+      "hybridPhysicalFeedKind": "",
+      "chamberingId": "CAPSULE-D3",
+      "chamberId": "CAPSULE-D3",
+      "pressureClassId": "specializedProjectile",
+      "pressureClass": "specializedProjectile",
+      "feedInterfaceId": "internalMagazine",
+      "feedInterface": "internalMagazine",
+      "internalCapacity": 1,
+      "batterySlotCount": null,
+      "modeIds": ["single"],
+      "ammunitionFamilyIds": ["projectile"],
+      "acousticSignature": "loud",
+      "ammunitionConsumption": {
+        "single": 1
+      },
+      "reloadActions": 1,
+      "reloadProcedure": "Recharger séparément chaque alimentation.",
+      "energyConsumption": {
+        "single": null
+      },
+      "technoBladeVariant": ""
+    }
+  }
+}

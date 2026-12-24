@@ -1,0 +1,196 @@
+{
+  "relisId": "MAT-D3-166",
+  "name": "Fusil d’assaut",
+  "type": "weapon",
+  "folder": "Équipement initial",
+  "tags": ["materiel", "creation"],
+  "system": {
+    "description": "<p>Une poignée avancée aide à contenir le recul lors des tirs rapprochés. Le chargeur de quinze cartouches oblige à choisir entre des coups isolés, des rafales courtes et un tir automatique gourmand en munitions.</p>",
+    "traits": [],
+    "requirementRefs": [],
+    "effectRefs": [],
+    "catalog": {
+      "kind": "weapon",
+      "sourceSection": "10-D3 · Équipement initial",
+      "creationKey": "166",
+      "columns": {
+        "Traits": "BAL-556 ×15 ; Automatique, Rafale",
+        "Fiab.": "3",
+        "Struct.": "S",
+        "Empl.": "2"
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["physicalLongGun"],
+        "Sous-famille": ["Fusils d’assaut"],
+        "Technologie": ["Balistique"],
+        "Accès": ["martial"],
+        "Conditionnement": ["Unité"],
+        "Compatibilité": ["5,56 × 45 mm"],
+        "Usage": ["ranged"],
+        "Portée": ["18/54"],
+        "Cadence": ["single", "burst", "automatic"],
+        "Alimentation": ["detachable"],
+        "Mains": ["two"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": ["Automatique", "Rafale", "Balistique"],
+        "Fonction": ["ranged"],
+        "Signature": ["loud"],
+        "Calibre": ["BAL-556"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "feed": {
+        "magazine": "MAT-D3-M166",
+        "ammunition": "BAL-556",
+        "capacity": 15
+      },
+      "authorizedModes": ["single", "burst", "automatic"],
+      "weaponTraits": [
+        {
+          "id": "automatique",
+          "family": "Automatique",
+          "value": null
+        },
+        {
+          "id": "rafale",
+          "family": "Rafale",
+          "value": null
+        },
+        {
+          "id": "balistique",
+          "family": "Balistique",
+          "value": null
+        }
+      ]
+    },
+    "physical": {
+      "quantity": 1,
+      "unit": "count",
+      "massEach": 3.1,
+      "volumeEach": null,
+      "bulkEach": null,
+      "containerRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "container",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "locationKey": "",
+      "custodianRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Actor",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "ownershipState": "owned",
+      "accessibility": "stored",
+      "maintenanceRefs": [],
+      "equipState": "stored",
+      "bodyId": "",
+      "hands": 0,
+      "hostRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Item",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "equipmentProfile": {
+        "functionalCategory": "",
+        "family": "manipulable",
+        "slotsConfigured": true,
+        "bodySlots": [],
+        "effectSummary": "BAL-556 ×15 ; Automatique, Rafale"
+      },
+      "condition": "intact",
+      "wear": 0,
+      "charges": {
+        "current": null,
+        "maximum": null,
+        "unit": "charge"
+      },
+      "expiresAt": {
+        "worldTime": null,
+        "calendarId": "",
+        "displayOverride": "",
+        "precision": "exact"
+      },
+      "identified": true
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 1750,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    },
+    "weaponProfile": {
+      "familyId": "physicalLongGun",
+      "support": "personal",
+      "access": "martial",
+      "attackMode": "ranged",
+      "defenseTarget": "cap",
+      "handsMode": "two",
+      "skillId": "shooting",
+      "attributeId": "dexterity",
+      "accuracy": 0,
+      "damageDice": 1,
+      "damageDie": "d6",
+      "damageBonus": null,
+      "damageAttribute": "none",
+      "damageFormula": "1d6",
+      "damageTypes": ["piercing"],
+      "damageSources": ["ballistic"],
+      "penetration": null,
+      "rangeKind": "increments",
+      "range": "18/54",
+      "rangeOptimal": 18,
+      "rangeMaximum": 54,
+      "recoil": 2,
+      "feedKind": "detachable",
+      "hybridPhysicalFeedKind": "",
+      "chamberingId": "BAL-556",
+      "chamberId": "BAL-556",
+      "pressureClassId": "rifleLight",
+      "pressureClass": "rifleLight",
+      "feedInterfaceId": "d3166",
+      "feedInterface": "d3166",
+      "internalCapacity": null,
+      "batterySlotCount": null,
+      "modeIds": ["single", "burst", "automatic"],
+      "ammunitionFamilyIds": ["ballistic"],
+      "acousticSignature": "loud",
+      "ammunitionConsumption": {
+        "single": 1,
+        "burst": 3,
+        "automatic": 10
+      },
+      "reloadActions": 1,
+      "reloadProcedure": "Recharger séparément chaque alimentation.",
+      "energyConsumption": {
+        "single": null
+      },
+      "technoBladeVariant": ""
+    }
+  }
+}

@@ -25,11 +25,11 @@ import {
   type EquipmentBody,
 } from "../rules/equipment";
 import {
-  ammunitionCompatibility,
+  assertAmmunitionLoad,
+  magazineContents,
   energyCompatibility,
 } from "../rules/personal-material";
 import { physicalUnitMass } from "../rules/physical-mass";
-import { physicalFeedKind } from "../data/material-catalog";
 
 type ActorLike = Actor & {
   id?: string;
@@ -871,13 +871,6 @@ function ammunitionQuantity(item: Item): number {
   return quantity;
 }
 
-function loadSequenceQuantity(sequence: any[]): number {
-  return sequence.reduce(
-    (sum, segment) => sum + Math.max(0, Number(segment.quantity ?? 0)),
-    0,
-  );
-}
-
 function itemPathValue(item: Item, path: string): unknown {
   const parts = path.split(".");
   let current: any = item;
@@ -959,57 +952,16 @@ export async function loadAmmunition(
       requested > quantity
     )
       throw new Error("Quantité de chargement invalide.");
-    const compatibility = ammunitionCompatibility(
+    const internalLoad = assertAmmunitionLoad(
       itemSnapshot(ammunition),
       itemSnapshot(target),
+      requested,
+      actorSnapshots(actor),
+      location,
     );
-    if (compatibility.length) throw new Error(compatibility.join(" "));
-
     const operation = operationId();
-    if (["weapon", "armor", "equipment"].includes(target.type)) {
-      const profileKey =
-        target.type === "weapon" ? "weaponProfile" : "supplyProfile";
-      const profile = target.system[profileKey] ?? {};
-      const physicalFeed =
-        target.type === "weapon"
-          ? physicalFeedKind(
-              String(profile.feedKind ?? ""),
-              String(profile.hybridPhysicalFeedKind ?? ""),
-            )
-          : profile.feedKind === "hybrid"
-            ? "internal"
-            : String(profile.feedKind ?? "");
-      if (!["chamber", "internal"].includes(physicalFeed))
-        throw new Error("Cet objet ne possède ni chambre ni magasin interne.");
-      const sequenceKey =
-        location === "chamber" ? "chamberLoad" : "loadSequence";
-      const sequence = JSON.parse(
-        JSON.stringify(Array.from(profile[sequenceKey] ?? [])),
-      );
-      if (location === "chamber") {
-        if (physicalFeed !== "chamber" && !profile.chamberSeparate)
-          throw new Error("Cet objet ne suit pas une chambre séparée.");
-        if (requested !== 1 || sequence.length)
-          throw new Error(
-            "La chambre accepte exactement une munition et doit être vide.",
-          );
-      } else {
-        if (physicalFeed !== "internal")
-          throw new Error(
-            "Cette alimentation ne possède aucun magasin interne.",
-          );
-        const capacity = Number(
-          target.type === "weapon"
-            ? (profile.internalCapacity ?? 0)
-            : (profile.capacity ?? 0),
-        );
-        if (!Number.isSafeInteger(capacity) || capacity <= 0)
-          throw new Error("Capacité interne invalide.");
-        if (loadSequenceQuantity(sequence) + requested > capacity)
-          throw new Error(
-            `Chargement refusé : ${loadSequenceQuantity(sequence)} déjà chargé(s), ${capacity} place(s).`,
-          );
-      }
+    if (internalLoad) {
+      const { profileKey, sequenceKey, sequence } = internalLoad;
       const ammoProfile = ammunition.system.ammunitionProfile ?? {};
       const lotId = String(ammunition.system.provenance?.lotId ?? "");
       const last = sequence.at(-1);
@@ -1061,34 +1013,6 @@ export async function loadAmmunition(
       target.type === "container" &&
       target.system.containerKind === "magazine"
     ) {
-      if (
-        ammunition.system.physical?.containerRef?.uuid ||
-        ammunition.system.physical?.containerRef?.relisId
-      )
-        throw new Error(
-          "Sortir d’abord la pile de munitions de son conteneur avant de charger ce chargeur.",
-        );
-      const snapshots = actorSnapshots(actor);
-      const children = snapshots.filter(
-        (item) =>
-          item.type === "ammunition" &&
-          ((item.system.physical?.containerRef?.uuid &&
-            item.system.physical.containerRef.uuid === target.uuid) ||
-            (item.system.physical?.containerRef?.relisId &&
-              item.system.physical.containerRef.relisId ===
-                target.system.meta?.relisId)),
-      );
-      const loaded = children.reduce(
-        (sum, item) => sum + Number(item.system.physical?.quantity ?? 0),
-        0,
-      );
-      const capacity = Number(target.system.magazineProfile?.capacity ?? 0);
-      if (!Number.isSafeInteger(capacity) || capacity <= 0)
-        throw new Error("Capacité du chargeur invalide.");
-      if (loaded + requested > capacity)
-        throw new Error(
-          `Chargeur plein : ${loaded} munition(s), ${capacity} place(s).`,
-        );
       const data = cloneItemData(ammunition);
       data.system.meta.relisId = createWorldItemId();
       data.system.meta.revision = 0;
@@ -1100,8 +1024,8 @@ export async function loadAmmunition(
       data.system.ammunitionProfile.loadOrder =
         Math.max(
           0,
-          ...children.map((item) =>
-            Number(item.system.ammunitionProfile?.loadOrder ?? 0),
+          ...magazineContents(actorSnapshots(actor), itemSnapshot(target)).map(
+            (item) => Number(item.system.ammunitionProfile?.loadOrder ?? 0),
           ),
         ) + 1;
       const [created] = await actor.createEmbeddedDocuments(

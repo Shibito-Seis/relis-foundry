@@ -4,7 +4,7 @@
   "type": "equipment",
   "tags": ["materiel", "equipement", "module-personnel"],
   "system": {
-    "description": "<p><strong>Module :</strong> Lunette grossissante. <strong>Niv. :</strong> 1. <strong>Emplacement :</strong> Optique. <strong>Effet principal :</strong> Autorise Visée précise sans équipement optique séparé ; +1 après une Action Viser au-delà de l&#39;optimale. <strong>Installation :</strong> 1 Action. <strong>Enc. :</strong> 0. <strong>Prix :</strong> 400.</p>",
+    "description": "<p><strong>Module :</strong> Lunette grossissante. <strong>Niv. :</strong> 1. <strong>Emplacement :</strong> Optique. <strong>Effet principal :</strong> Autorise Visée précise sans équipement optique séparé ; +1 après une Action Viser au-delà de l&#39;optimale. <strong>Installation :</strong> 1 Action. <strong>Enc. :</strong> 0. <strong>Prix :</strong> 400.</p><p>Sur le pistolet de poche, utiliser l’embase courte fournie. Le montage occupe l’unique logement optique.</p>",
     "traits": [],
     "requirementRefs": [],
     "effectRefs": [],
@@ -20,12 +20,26 @@
         "Installation": "1 Action",
         "Enc.": "0",
         "Prix": "400"
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · armes"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Rail optique", "Montage optique compact"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "mounts": {
+        "compactSight": "Embase courte adaptée au pistolet de poche, sans bonus supplémentaire.",
+        "sightRail": "Rail optique standard."
       }
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.24,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -67,10 +81,15 @@
         "family": "resource",
         "installable": true,
         "installationKind": "accessory",
-        "slot": "Optique",
+        "slot": "optic",
         "effectSummary": "Autorise Visée précise sans équipement optique séparé ; +1 après une Action Viser au-delà de l'optimale",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "hostTypes": ["weapon"],
+        "requiredSlots": {
+          "optic": 1
+        },
+        "compatibleInterfaces": ["sightRail", "compactSight"]
       },
       "condition": "intact",
       "wear": 0,

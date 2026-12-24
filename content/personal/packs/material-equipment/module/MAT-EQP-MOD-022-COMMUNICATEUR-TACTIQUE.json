@@ -20,12 +20,23 @@
         "Consommation": "1 CE/8 h",
         "Enc.": "0",
         "Prix": "300"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Modules"],
+        "Famille": ["Personnalisation"],
+        "Sous-famille": ["Modules · protections"],
+        "Fonction": ["module"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["Interface"],
+        "Technologie": ["Électronique"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.13,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -70,7 +81,11 @@
         "slot": "Interface",
         "effectSummary": "Communication chiffrée courte portée ; sensible au brouillage",
         "slotsConfigured": true,
-        "bodySlots": []
+        "bodySlots": [],
+        "requiredSlots": {
+          "interface": 1
+        },
+        "hostTypes": ["armor", "equipment", "weapon"]
       },
       "condition": "intact",
       "wear": 0,

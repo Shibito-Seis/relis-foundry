@@ -4,7 +4,7 @@
   "type": "ammunition",
   "tags": ["materiel", "techno-magie"],
   "system": {
-    "description": "<p><strong>Suspension locale</strong> appartient au catalogue techno magie.</p><p>1. Flux. 4. FLX-1-08. projecteur de zone.</p>",
+    "description": "<p>Suspension locale · Flux · 4 charges. Fonction verrouillée · FLX-1-08.</p><p>Support requis · projecteur de zone. Amorce, CE, Débit et Actions restent nécessaires.</p>",
     "traits": [],
     "requirementRefs": [],
     "effectRefs": [
@@ -30,12 +30,29 @@
         "FLX-1-08",
         "projecteur de zone"
       ],
-      "formulaRef": "FLX-1-08"
+      "formulaRef": "FLX-1-08",
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Cartouches techno-magiques"],
+        "Sous-famille": ["Flux"],
+        "Fonction": ["cartouche MYS"],
+        "Conditionnement": ["4 charges"],
+        "Compatibilité": ["projecteur de zone"],
+        "Technologie": ["technomagical"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "cartridge": {
+        "source": "Flux",
+        "charges": 4,
+        "formula": "FLX-1-08",
+        "compatible": "projecteur de zone"
+      }
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.12,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -88,7 +105,7 @@
       },
       "identified": true
     },
-    "level": 1,
+    "level": 2,
     "ammunitionProfile": {
       "familyId": "technomagical",
       "variantId": "technomagical",
@@ -98,6 +115,21 @@
       "specialTraits": [],
       "recoverable": false,
       "loadOrder": 0
+    },
+    "referencePrice": {
+      "amount": 675,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "technomagical"

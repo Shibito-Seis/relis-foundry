@@ -17,12 +17,24 @@
         "Interface": "cassette + batterie",
         "Prix standard": "30",
         "Conditionnement": "cassette de 8"
-      }
+      },
+      "packSize": 8,
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Projectiles"],
+        "Sous-famille": ["projectile"],
+        "Fonction": ["munition"],
+        "Conditionnement": ["cassette de 8"],
+        "Compatibilité": ["Pénétrateur Gauss 8 mm"],
+        "Calibre": ["GAUSS-8"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
-      "quantity": 8,
+      "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.15,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -87,7 +99,7 @@
         "missingPolicy": "diagnose"
       },
       "unit": "count",
-      "quantityBasis": 8,
+      "quantityBasis": 1,
       "sourceRefs": []
     },
     "ammunitionProfile": {
@@ -104,7 +116,8 @@
       "specialTraits": [],
       "recoverable": false,
       "loadOrder": 0
-    }
+    },
+    "level": 2
   },
   "folder": "projectile"
 }

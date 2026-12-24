@@ -19,7 +19,19 @@
         "Restrictions principales": "interdite aux petits calibres ordinaires",
         "Prix": "×5"
       },
-      "restrictions": "interdite aux petits calibres ordinaires"
+      "restrictions": "interdite aux petits calibres ordinaires",
+      "measure": {
+        "coefficient": "×5"
+      },
+      "facets": {
+        "Catégorie": ["Munitions"],
+        "Famille": ["Variantes"],
+        "Sous-famille": ["special"],
+        "Fonction": ["munition"],
+        "Conditionnement": ["pas de pile autonome"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
@@ -79,7 +91,7 @@
     },
     "level": 4,
     "referencePrice": {
-      "amount": 5,
+      "amount": null,
       "currencyRef": {
         "relisId": "MAT-RES-CREDIT",
         "uuid": "",

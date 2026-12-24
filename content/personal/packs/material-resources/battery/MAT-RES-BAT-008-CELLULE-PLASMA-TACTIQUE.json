@@ -25,12 +25,26 @@
         "Signature": "Thermique majeure",
         "Enc.": "1",
         "Prix": "800"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Batteries"],
+        "Famille": ["Réserves électriques"],
+        "Sous-famille": ["Batteries"],
+        "Technologie": ["plasma"],
+        "Fonction": ["power"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["cell"],
+        "Technologie de batterie": ["plasma"],
+        "Format électrique": ["standard"],
+        "Classe de puissance": ["heavy"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.39,
       "volumeEach": null,
       "bulkEach": 1,
       "containerRef": {

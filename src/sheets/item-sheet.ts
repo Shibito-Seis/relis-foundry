@@ -1001,7 +1001,7 @@ export class RelisItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       Array.from(system.weaponProfile?.ammunitionFamilyIds ?? []).length > 0;
     const weaponModeIds = [
       ...new Set([
-        "single",
+        ...(system.catalog?.authorizedModes?.length ? [] : ["single"]),
         ...Array.from(system.weaponProfile?.modeIds ?? [], String),
       ]),
     ].filter((value) => Object.hasOwn(FIRE_MODES, value));

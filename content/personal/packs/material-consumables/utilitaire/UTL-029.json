@@ -19,12 +19,21 @@
         "6 m²",
         "crée coupe-vent/couvert léger en 1 min",
         "usage unique ; non pressurisé"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Fournitures"],
+        "Sous-famille": ["Bivouac et environnement"],
+        "Fonction": ["survival"],
+        "Conditionnement": ["1 ensemble · 6 m²"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.43,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -87,6 +96,21 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "referencePrice": {
+      "amount": 150,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "utilitaire"

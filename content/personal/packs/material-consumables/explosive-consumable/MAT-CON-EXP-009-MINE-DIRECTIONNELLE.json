@@ -20,12 +20,21 @@
         "Déf.": "CAP",
         "Effet principal": "2d8 Perforant ; déclencheur configuré",
         "Prix": "350"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Consommables"],
+        "Famille": ["Explosifs"],
+        "Sous-famille": ["mine"],
+        "Fonction": ["consommable spécialisé"],
+        "Conditionnement": ["1 pièce"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.78,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -98,7 +107,8 @@
       "kind": "mine",
       "actionCost": 2,
       "area": "Cône 4",
-      "effectSummary": "2d8 Perforant ; déclencheur configuré"
+      "effectSummary": "2d8 Perforant ; déclencheur configuré",
+      "activation": "2 Actions poser"
     },
     "energyProfile": {
       "kind": "",

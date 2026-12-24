@@ -16,12 +16,36 @@
         "désactivation",
         "surcharge",
         "résolution de combat"
+      ],
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["martialTechnoBlade"],
+        "Sous-famille": ["Techno-lames de Prana"],
+        "Technologie": ["Cœur d’Écarlithe"],
+        "Accès": ["specialized"],
+        "Fonction": ["melee"],
+        "Conditionnement": ["1 pièce"],
+        "Usage": ["melee"],
+        "Alimentation": ["pranaCrystal"],
+        "Mains": ["versatile"],
+        "Compétence": ["melee"],
+        "Traits": ["Conductrice de Prana"],
+        "Source": ["prana"]
+      },
+      "saleAtCreation": false,
+      "levelState": "independent",
+      "weaponTraits": [
+        {
+          "id": "conductrice-de-prana",
+          "family": "Conductrice de Prana",
+          "value": null
+        }
       ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.94,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -102,6 +126,22 @@
       "current": null,
       "maximum": null,
       "rechargeable": false
+    },
+    "level": null,
+    "referencePrice": {
+      "amount": 24000,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
     }
   },
   "folder": "Mêlée martiale et techno-lames"

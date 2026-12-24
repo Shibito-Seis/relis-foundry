@@ -24,12 +24,26 @@
         "Empl.": "1",
         "Équip.": "1 minute",
         "Prix": "500"
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armures et protections"],
+        "Famille": ["Sous-couches"],
+        "Sous-famille": ["Combinaison thermo-isolante"],
+        "Accès": ["common"],
+        "Fonction": ["protection"],
+        "Protection": ["underlayer"],
+        "Port": ["underlayer"],
+        "Emplacement": ["underlayer"],
+        "Conditionnement": ["1 pièce"],
+        "Technologie": ["Thermique"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 1.35,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {

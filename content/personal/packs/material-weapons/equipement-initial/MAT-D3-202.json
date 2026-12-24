@@ -1,0 +1,220 @@
+{
+  "relisId": "MAT-D3-202",
+  "name": "Fusil de précision électromagnétique léger",
+  "type": "weapon",
+  "folder": "Équipement initial",
+  "tags": ["materiel", "creation"],
+  "system": {
+    "description": "<p>Une cellule légère alimente les rails qui accélèrent les fléchettes EM-4. Chaque coup prélève un projectile dans la cassette de six et 2 CE dans la cellule. Le tireur peut remplacer les deux alimentations séparément.</p>",
+    "traits": [],
+    "requirementRefs": [],
+    "effectRefs": [],
+    "catalog": {
+      "kind": "weapon",
+      "sourceSection": "10-D3 · Équipement initial",
+      "creationKey": "202",
+      "columns": {
+        "Traits": "Cassette 6 + BAT-002, 2 CE/tir ; Pénétration 1",
+        "Fiab.": "3",
+        "Struct.": "H",
+        "Empl.": "1"
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["physicalLongGun"],
+        "Sous-famille": ["Fusils de précision"],
+        "Technologie": ["Électromagnétique"],
+        "Accès": ["specialized"],
+        "Conditionnement": ["Unité"],
+        "Compatibilité": [
+          "Fléchette ferromagnétique 4 mm",
+          "Cellule légère standard"
+        ],
+        "Usage": ["ranged"],
+        "Portée": ["24/72"],
+        "Cadence": ["single"],
+        "Alimentation": ["hybrid"],
+        "Mains": ["two"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": ["Pénétration 1", "Électromagnétique", "Pénétration"],
+        "Fonction": ["ranged"],
+        "Signature": ["discreet"],
+        "Calibre": ["EM-4"],
+        "Format électrique": ["light"],
+        "Classe de puissance": ["light"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated",
+      "feed": {
+        "magazine": "MAT-D3-M202",
+        "ammunition": "EM-4",
+        "capacity": 6
+      },
+      "cell": "MAT-RES-BAT-002-CELLULE-LEGERE-STANDARD",
+      "nativeCell": {
+        "slots": 1,
+        "format": "light",
+        "interface": "cell",
+        "powerClass": "light",
+        "technology": "electric",
+        "cost": null
+      },
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "penetration",
+          "family": "Pénétration",
+          "value": "1"
+        },
+        {
+          "id": "electromagnetique",
+          "family": "Électromagnétique",
+          "value": null
+        }
+      ]
+    },
+    "physical": {
+      "quantity": 1,
+      "unit": "count",
+      "massEach": 4.2,
+      "volumeEach": null,
+      "bulkEach": null,
+      "containerRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "container",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "locationKey": "",
+      "custodianRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Actor",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "ownershipState": "owned",
+      "accessibility": "stored",
+      "maintenanceRefs": [],
+      "equipState": "stored",
+      "bodyId": "",
+      "hands": 0,
+      "hostRef": {
+        "relisId": "",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "Item",
+        "state": "resolved",
+        "labelSnapshot": "",
+        "missingPolicy": "diagnose"
+      },
+      "equipmentProfile": {
+        "functionalCategory": "",
+        "family": "manipulable",
+        "slotsConfigured": true,
+        "bodySlots": [],
+        "effectSummary": "Cassette 6 + BAT-002, 2 CE/tir ; Pénétration 1",
+        "interfaceIds": ["cell"],
+        "providedSlots": {
+          "power": 1
+        }
+      },
+      "condition": "intact",
+      "wear": 0,
+      "charges": {
+        "current": null,
+        "maximum": null,
+        "unit": "charge"
+      },
+      "expiresAt": {
+        "worldTime": null,
+        "calendarId": "",
+        "displayOverride": "",
+        "precision": "exact"
+      },
+      "identified": true
+    },
+    "level": 1,
+    "referencePrice": {
+      "amount": 2800,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    },
+    "weaponProfile": {
+      "familyId": "physicalLongGun",
+      "support": "personal",
+      "access": "specialized",
+      "attackMode": "ranged",
+      "defenseTarget": "cap",
+      "handsMode": "two",
+      "skillId": "shooting",
+      "attributeId": "dexterity",
+      "accuracy": 1,
+      "damageDice": 1,
+      "damageDie": "d6",
+      "damageBonus": null,
+      "damageAttribute": "none",
+      "damageFormula": "1d6",
+      "damageTypes": ["piercing"],
+      "damageSources": ["ballistic"],
+      "penetration": 1,
+      "rangeKind": "increments",
+      "range": "24/72",
+      "rangeOptimal": 24,
+      "rangeMaximum": 72,
+      "recoil": 1,
+      "feedKind": "hybrid",
+      "hybridPhysicalFeedKind": "detachable",
+      "chamberingId": "EM-4",
+      "chamberId": "EM-4",
+      "pressureClassId": "specializedProjectile",
+      "pressureClass": "specializedProjectile",
+      "feedInterfaceId": "d3202",
+      "feedInterface": "d3202",
+      "internalCapacity": null,
+      "batterySlotCount": 1,
+      "modeIds": ["single"],
+      "ammunitionFamilyIds": ["projectile"],
+      "acousticSignature": "discreet",
+      "ammunitionConsumption": {
+        "single": 1
+      },
+      "reloadActions": 1,
+      "reloadProcedure": "Recharger séparément chaque alimentation.",
+      "energyConsumption": {
+        "single": 2
+      },
+      "technoBladeVariant": ""
+    },
+    "energyProfile": {
+      "kind": "",
+      "format": "light",
+      "formatId": "light",
+      "powerClass": "light",
+      "powerClassId": "light",
+      "technology": "electric",
+      "technologyId": "electric",
+      "interfaceId": "cell",
+      "current": null,
+      "maximum": null,
+      "rechargeable": false
+    }
+  }
+}

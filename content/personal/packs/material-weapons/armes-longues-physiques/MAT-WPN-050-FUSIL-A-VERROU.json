@@ -33,12 +33,53 @@
         "unitaryFormulaId": "one-plus-dexterity",
         "automationLot": "10-F",
         "mayLoadOneByOne": true
-      }
+      },
+      "facets": {
+        "Catégorie": ["Armes"],
+        "Famille": ["physicalLongGun"],
+        "Sous-famille": ["Fusils de précision"],
+        "Technologie": ["Balistique"],
+        "Accès": ["martial"],
+        "Fonction": ["ranged"],
+        "Conditionnement": ["1 pièce"],
+        "Compatibilité": ["7,62 × 51 mm"],
+        "Usage": ["ranged"],
+        "Portée": ["36/108"],
+        "Cadence": ["single"],
+        "Alimentation": ["internal"],
+        "Mains": ["two"],
+        "Compétence": ["shooting"],
+        "Dégâts": ["piercing"],
+        "Source": ["ballistic"],
+        "Traits": ["Balistique", "Fatal d12", "Localisable", "Fatal"],
+        "Signature": ["loud"],
+        "Calibre": ["BAL-762L"]
+      },
+      "saleAtCreation": false,
+      "levelState": "rated",
+      "authorizedModes": ["single"],
+      "weaponTraits": [
+        {
+          "id": "balistique",
+          "family": "Balistique",
+          "value": null
+        },
+        {
+          "id": "fatal",
+          "family": "Fatal",
+          "value": "d12"
+        },
+        {
+          "id": "localisable",
+          "family": "Localisable",
+          "value": null
+        }
+      ]
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 3.9,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -118,7 +159,7 @@
       "attackMode": "ranged",
       "defenseTarget": "cap",
       "handsMode": "two",
-      "skillId": "melee",
+      "skillId": "shooting",
       "attributeId": "dexterity",
       "accuracy": 1,
       "damageDice": 1,
@@ -144,7 +185,7 @@
       "feedInterface": "internalMagazine",
       "internalCapacity": 5,
       "batterySlotCount": null,
-      "modeIds": [],
+      "modeIds": ["single"],
       "ammunitionFamilyIds": ["ballistic"],
       "acousticSignature": "loud",
       "ammunitionConsumption": {

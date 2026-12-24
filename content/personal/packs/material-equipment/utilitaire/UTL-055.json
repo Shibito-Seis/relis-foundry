@@ -19,12 +19,22 @@
         "24 h",
         "dossiers, cartes, formulaires et contrôle d’objets",
         "droits d’accès requis"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Informatique et liaisons"],
+        "Sous-famille": ["Communication, sécurité et données"],
+        "Fonction": ["terminal"],
+        "Conditionnement": ["1 ensemble · unité du catalogue"],
+        "Technologie": ["Électronique"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.42,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -61,7 +71,9 @@
         "labelSnapshot": "",
         "missingPolicy": "diagnose"
       },
-      "equipmentProfile": {},
+      "equipmentProfile": {
+        "functionalCategory": "terminal"
+      },
       "condition": "intact",
       "wear": 0,
       "charges": {
@@ -84,7 +96,22 @@
       "maximum": null,
       "rechargeable": false
     },
-    "supplyProfile": {}
+    "supplyProfile": {},
+    "referencePrice": {
+      "amount": 250,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "utilitaire"
 }

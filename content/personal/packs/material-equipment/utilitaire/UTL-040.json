@@ -18,12 +18,23 @@
         "1",
         "six objets L accessibles sans ouvrir un sac",
         "ne réduit pas leur masse"
-      ]
+      ],
+      "facets": {
+        "Catégorie": ["Équipements"],
+        "Famille": ["Matériel professionnel"],
+        "Sous-famille": ["Vêtements, hygiène et portage"],
+        "Fonction": ["storage"],
+        "Conditionnement": ["1 ensemble · unité du catalogue"],
+        "Port": ["belt"],
+        "Emplacement": ["belt"]
+      },
+      "saleAtCreation": true,
+      "levelState": "rated"
     },
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0.29,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {
@@ -60,7 +71,13 @@
         "labelSnapshot": "",
         "missingPolicy": "diagnose"
       },
-      "equipmentProfile": {},
+      "equipmentProfile": {
+        "functionalCategory": "storage",
+        "wearForm": "belt",
+        "family": "wearable",
+        "slotsConfigured": true,
+        "bodySlots": ["belt"]
+      },
       "condition": "intact",
       "wear": 0,
       "charges": {
@@ -83,7 +100,22 @@
       "maximum": null,
       "rechargeable": false
     },
-    "supplyProfile": {}
+    "supplyProfile": {},
+    "referencePrice": {
+      "amount": 25,
+      "currencyRef": {
+        "relisId": "MAT-RES-CREDIT",
+        "uuid": "",
+        "documentName": "Item",
+        "type": "resource",
+        "state": "resolved",
+        "labelSnapshot": "Crédit",
+        "missingPolicy": "diagnose"
+      },
+      "unit": "count",
+      "quantityBasis": 1,
+      "sourceRefs": []
+    }
   },
   "folder": "utilitaire"
 }
