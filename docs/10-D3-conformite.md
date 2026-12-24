@@ -1,8 +1,8 @@
-# 10-D3 — Matrice de conformité v0.9.3
+# 10-D3 — Matrice de conformité v0.9.4
 
-Base exacte : Bible v171, audit personnel 0.8.4 validé et catalogues canoniques 10-K2-P. 10-D3 reste en recette jusqu’à validation explicite de l’utilisateur.
+Base exacte : Bible v172, audit personnel 0.8.4 validé et catalogues canoniques 10-K2-P. 10-D3 reste en recette jusqu’à validation explicite de l’utilisateur.
 
-| Exigence canonique                       | Implémentation v0.9.3                                                                                                                                                 | Contrôle automatisé                                        | Recette |
+| Exigence canonique                       | Implémentation v0.9.4                                                                                                                                                 | Contrôle automatisé                                        | Recette |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------- |
 | Douze étapes dans l’ordre validé         | Voie en 5, Attributs en 6, Compétences en 7 ; navigation latérale à icônes et pied fixe                                                                               | `character-creation.test.ts`                               | B1      |
 | Brouillon reprenable sans Actor partiel  | Flag utilisateur versionné, sauvegarde automatique/manuelle ; `Actor.create` uniquement à la confirmation                                                             | tests du modèle et inspection de source                    | B2–B3   |
@@ -26,7 +26,7 @@ Base exacte : Bible v171, audit personnel 0.8.4 validé et catalogues canoniques
 | Permissions                              | boutons d’écriture rendus avec `data-owner-control`, services revérifiant propriétaire/MJ                                                                             | test de gabarit                                            | C4      |
 | Journaux d’Ascendance                    | 26 `JournalEntry` dérivées des descriptions des Ascendances sélectionnables                                                                                           | `ancestry-journals.test.js`, compilation LevelDB           | D1      |
 | DialogV2 0.4.1                           | racine `div` nue ; classe portée par l’enfant du navigateur                                                                                                           | test de source et non-régressions existantes               | D3      |
-| Schéma et migrations                     | paquet 0.9.3, contenu 1.4.1, schéma Item 7, aucune migration                                                                                                          | manifeste, tests, validation du paquet                     | A/D     |
+| Schéma et migrations                     | paquet 0.9.4, contenu 1.4.2, schéma Item 7, aucune migration                                                                                                          | manifeste, tests, validation du paquet                     | A/D     |
 
 ## Frontières conservées
 
@@ -34,8 +34,31 @@ Base exacte : Bible v171, audit personnel 0.8.4 validé et catalogues canoniques
 - 10-D5 conserve plusieurs Corps, Présentations, portraits, Tokens et Garde-Robe complète.
 - 10-F conserve l’exécution des Actions, effets passifs en combat et automatismes de rechargement.
 - 10-J conserve les comptes bancaires et opérations ; 10-D3 ne crée qu’un Item de crédits physiques lorsque ce choix est explicitement résolu.
-- L’équipement initial peut rester en attente lorsque le catalogue ne fournit pas une attribution univoque. Aucun objet canonique n’est inventé.
+- Toute option obligatoire doit être résolue avant finalisation. Un emplacement secondaire réservé ne produit rien.
+
+## Contrôles supplémentaires
+
+| Cas       | Résultat attendu                                              | Contrôle local                                                 | Recette |
+| --------- | ------------------------------------------------------------- | -------------------------------------------------------------- | ------- |
+| B4        | Lire et fermer une fiche en conservant recherche et sélection | DialogV2 non modal, essai visuel requis                        | B4      |
+| D3        | Chaque choix appartient à une source active                   | creation-loadout.test.ts, contrôle du lot et des dépendances   | D3      |
+| Catalogue | 761 références reprises, 194 nouvelles, 221 besoins traités   | k2-content.test.js, import en simulation avec --audit-material | D4      |
+| Économie  | Huit forfaits et six budgets, quantités physiques             | creation-loadout.test.ts                                       | E1–E5   |
+| E6        | Provenance, occurrence, UUID local, relecture et reprise      | verifyOccurrences, essai de panne sur monde jetable requis     | E6      |
+| Portage   | Masse des occurrences, seuils du corps si disponibles         | carriedMass et projection                                      | F       |
+
+## Consolidation 0.9.4
+
+| Domaine      | Contrôle automatisé dans consolidation.test.js                                                       | Recette |
+| ------------ | ---------------------------------------------------------------------------------------------------- | ------- |
+| Catalogue    | 955 diagnostics et hiérarchies, 194 descriptions distinctes, facettes contextualisées                | B       |
+| Sources      | 400 compositions des 232 sources, quatre montages optiques, accord MJ du sixième choix               | D       |
+| Alimentation | Onze cycles de cellule, refus du double chargeur, remplacement hybride, capacité interne et réserves | D, F    |
+| Port         | Anneau, bracelets, écran, plaque, champ, sous-couche et armure                                       | F       |
+| Forfaits     | Huit compositions et coûts, à compléter avec les 48 cas économiques de creation-loadout              | E       |
+
+Deux approvisionnements historiques hors création restent à arbitrer. Le laser lourd requiert une cellule spéciale de 120 CE et le lance-flammes un combustible FUEL-8. Aucune référence existante ne les remplace. La vérification des textes contrôle la présence et la diversité. Leur appréciation éditoriale reste humaine.
 
 ## État
 
-Le code et les documents sont construits et contrôlés localement. Cela ne vaut pas validation fonctionnelle : 10-D3 demeure ouvert jusqu’au retour explicite sur `RE-LIS_Recette10_D3_v0.9.3.md`.
+Le code et les documents sont construits et contrôlés localement. Cela ne vaut pas validation fonctionnelle : 10-D3 demeure ouvert jusqu’au retour explicite sur `RE-LIS_Recette10_D3_v0.9.4.md`.

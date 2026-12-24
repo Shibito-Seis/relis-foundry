@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.9.4 — Dotations de création et inventaire
+
+- Les 52 Profils, 12 Voies et 84 Spécialisations dans chacun des deux rôles ouvrent leurs propres choix. Les lots gratuits et les achats conservent leurs provenances.
+- Le contenu 1.4.2 comprend 5 294 Items dont 955 références matérielles, 24 packs Item et 26 Journaux dans leur pack. Le schéma Item reste 7, sans migration des mondes.
+- Les huit paquetages sont calculés au détail avec réserves. Les achats individuels indiquent quantité, coût total, masse et solde.
+- Le navigateur non modal sépare lecture et sélection. La finalisation contrôle les copies locales et leurs UUID avant confirmation.
+- 10-D3 reste ouvert. Lecture, restrictions par source et reprise après erreur attendent la recette manuelle sur The Forge.
+
 ## 0.9.3 — défilement et lecture au premier plan
 
 - Force une hauteur interne bornée et une piste verticale visible sur les listes des navigateurs de compendium, y compris sous Chromium/The Forge.

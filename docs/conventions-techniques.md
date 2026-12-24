@@ -29,3 +29,11 @@ Organiser les compendiums par catégories et sous-catégories pertinentes avec r
 - Compétences libres selon `1 + max(0, Intelligence)`, indépendamment des autres sources, avec bonus d’Atouts explicitement structurés et sans doublon.
 - Distinguer les dotations gratuites de Profil, Voie et Spécialisations selon leurs règles du budget personnel supplémentaire de 5 000 crédits. Autoriser paquetages prédéfinis et objets individuels admissibles, seuls ou combinés. Conserver le solde et empêcher tout double décompte. Laisser en attente une attribution ambiguë.
 - Modifier ces règles uniquement sur décision explicite ou référence canonique plus récente.
+
+## Création et matériel 0.9.4
+
+Les corrections par identifiant et les ajouts résident dans content/personal/material-rules.json. Comparer les sources avec tools/import-k2-bible.mjs en passant --bible, le chemin du référentiel, --dry-run et --audit-material. Une simulation ne supprime aucun pack. Le contrôle k2-content compare les fiches à material-index.json. Toute modification du catalogue exige de maintenir les trois représentations alignées.
+
+Les options de creation-grants.json sont évaluées en fonction du rôle et de la source. Une clé désigne une référence du registre. Le suffixe *n indique une quantité. Le préfixe @ désigne un droit sans Item. Les dépendances sont développées avant calcul des masses et des tarifs. Les prix monétaires sont unitaires, le conditionnement fixe le nombre d’unités proposées.
+
+Les copies conservent leur propre identifiant et portent une provenance canonique et un identifiant d’occurrence. Le raccordement emploie les UUID embarqués. La suppression compensatoire ne concerne que l’Actor en construction de la tentative courante. Une interruption brutale peut nécessiter un contrôle du MJ.
