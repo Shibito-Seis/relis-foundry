@@ -2,7 +2,7 @@
 
 Premier socle technique du système `relis`, ciblé sur Foundry VTT 14.365 et The Forge.
 
-La version 0.9.6 prépare la recette de création sur Foundry 14.365. Le contenu personnel 1.4.3 comprend 5 294 Items et 26 Journaux. Schéma Item 7 sans migration.
+La version 0.9.7 prépare la recette de création sur Foundry 14.365. Le contenu personnel 1.4.3 comprend 5 294 Items et 26 Journaux. Schéma Item 7 sans migration.
 
 L’Écarlithe noire brute, le Cœur d’Écarlithe incolore et la techno-lame de Prana sont de vrais Items distincts. Chaque Cœur reçoit un tirage stable de 20 situations dans une banque de 48 — 8 simples, 8 intermédiaires et 4 complexes — sur six axes et quinze couleurs. Réponses, choix MJ, nom coloré, sujet de l’accord et historique persistent. La couleur n’accorde aucun bonus mécanique. Le propriétaire répond pour son PJ ; le MJ répond pour un PNJ et garde seul la modification directe ou la réinitialisation. L’activation, la surcharge et la résolution de combat restent en 10-F.
 
@@ -49,7 +49,7 @@ en SVG interne jusqu’à la passe graphique finale.
 Les trois densités PNJ sont conservées. Les commandes modifiables sont réservées
 au propriétaire autorisé ou au MJ. Le pied de fiche affiche la version réelle.
 10-E2-P, la revue visuelle 0.4.3, 10-E3-P, 10-E4-P et 10-K1-P sont validés.
-10-K2-P et l’audit personnel sont validés et clos. 10-D3 attend la recette 0.9.6. Aucun contrôle visuel automatisé par navigateur :
+10-K2-P et l’audit personnel sont validés et clos. 10-D3 attend la recette 0.9.7. Aucun contrôle visuel automatisé par navigateur :
 la recette utilisateur se fait seul, bloc par bloc ; les autres participants
 restent réservés à la procédure finale.
 Les préférences de repli restent locales au navigateur, par utilisateur et Actor.
@@ -73,7 +73,7 @@ npm test
 npm run package
 ```
 
-L’archive installable est créée sous `build/relis-v0.9.6.zip`. Son `system.json` se
+L’archive installable est créée sous `build/relis-v0.9.7.zip`. Son `system.json` se
 trouve à la racine de l’archive, conformément au paquet téléchargé par Foundry. Le
 paquet exclut les tests, les outils et les dépendances de développement ; il conserve
 la source map du bundle afin que les erreurs de la recette distante soient traçables.
@@ -82,6 +82,12 @@ la source map du bundle afin que les erreurs de la recette distante soient traç
 
 Tous droits réservés — voir `LICENSE`. La visibilité publique du dépôt n’autorise
 pas la réutilisation du code, du contenu ou des médias.
+
+## 0.9.7 — Finalisation du personnage
+
+- Corriger le refus des installations initiales pendant la création du personnage. Après validation des compatibilités, enregistrer les liens comme une opération interne d’inventaire et préserver la provenance des objets.
+- Garder le contrôle des modifications directes et le refus des raccordements partiels. Le test de transaction appelle désormais le contrôle preUpdateItem avec un parent et vérifie le nettoyage, la conservation du brouillon et une nouvelle tentative sans doublon.
+- Reprendre en E6, manipulation 7 sur 9, avec le dernier brouillon inachevé du même MJ. Contenu 1.4.3, schéma Item 7, aucune migration. 10-D3 reste ouvert.
 
 ## 0.9.6 — Achats libres et illustrations
 

@@ -2,7 +2,7 @@
   "id": "relis",
   "title": "RE:LiS - Origin's",
   "description": "Système de jeu officiel RE:LIS pour Foundry Virtual Tabletop.",
-  "version": "0.9.6",
+  "version": "0.9.7",
   "compatibility": {
     "minimum": "14",
     "verified": "14",
@@ -275,7 +275,7 @@
   "primaryTokenAttribute": "derived.trackables.hitPoints",
   "url": "https://github.com/Shibito-Seis/relis-foundry",
   "manifest": "https://raw.githubusercontent.com/Shibito-Seis/relis-foundry/main/system.json",
-  "download": "https://github.com/Shibito-Seis/relis-foundry/releases/download/v0.9.6/relis-v0.9.6.zip",
+  "download": "https://github.com/Shibito-Seis/relis-foundry/releases/download/v0.9.7/relis-v0.9.7.zip",
   "documentTypes": {
     "Actor": {
       "character": {

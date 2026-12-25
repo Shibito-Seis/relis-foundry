@@ -1,5 +1,5 @@
 export const SYSTEM_ID = "relis";
-export const PACKAGE_VERSION = "0.9.6";
+export const PACKAGE_VERSION = "0.9.7";
 export const SCHEMA_VERSION = "7";
 export const RULES_VERSION = "1.0.0";
 export const CONTENT_VERSION = "1.4.3";

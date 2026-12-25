@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.9.7 — Finalisation du personnage
+
+- Corriger le refus des installations initiales pendant la création du personnage. Après validation des compatibilités, enregistrer les liens comme une opération interne d’inventaire et préserver la provenance des objets.
+- Garder le contrôle des modifications directes et le refus des raccordements partiels. Le test de transaction appelle désormais le contrôle preUpdateItem avec un parent et vérifie le nettoyage, la conservation du brouillon et une nouvelle tentative sans doublon.
+- Reprendre en E6, manipulation 7 sur 9, avec le dernier brouillon inachevé du même MJ. Contenu 1.4.3, schéma Item 7, aucune migration. 10-D3 reste ouvert.
+
 ## 0.9.6 — Achats libres, illustrations et nom du système
 
 - Afficher « RE:LiS - Origin's » dans Foundry. Conserver l’identifiant relis, les UUID, les compendiums, les crédits, la description et les chemins existants.

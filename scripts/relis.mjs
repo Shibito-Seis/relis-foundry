@@ -1,6 +1,6 @@
 // src/config.ts
 var SYSTEM_ID = "relis";
-var PACKAGE_VERSION = "0.9.6";
+var PACKAGE_VERSION = "0.9.7";
 var RULES_VERSION = "1.0.0";
 var CONTENT_VERSION = "1.4.3";
 var ACTOR_TYPES = [
@@ -18335,7 +18335,10 @@ async function linkInventory(actor, sources, items) {
 		});
 	}
 	if (updates.length) {
-		if ((await actor.updateEmbeddedDocuments("Item", updates)).length !== updates.length) throw Error("Raccordement incomplet des équipements.");
+		if ((await actor.updateEmbeddedDocuments("Item", updates, {
+			relisInventoryOperation: true,
+			relisProvenance: true
+		})).length !== updates.length) throw Error("Raccordement incomplet des équipements.");
 	}
 	return updates;
 }

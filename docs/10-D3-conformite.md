@@ -1,8 +1,8 @@
-# 10-D3 — Matrice de conformité v0.9.6
+# 10-D3 — Matrice de conformité v0.9.7
 
 Base exacte : Bible v172, audit personnel 0.8.4 validé et catalogues canoniques 10-K2-P. 10-D3 reste en recette jusqu’à validation explicite de l’utilisateur.
 
-| Exigence canonique                       | Implémentation v0.9.6                                                                                                                                                 | Contrôle automatisé                                        | Recette |
+| Exigence canonique                       | Implémentation v0.9.7                                                                                                                                                 | Contrôle automatisé                                        | Recette |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------- |
 | Douze étapes dans l’ordre validé         | Voie en 5, Attributs en 6, Compétences en 7 ; navigation latérale à icônes et pied fixe                                                                               | `character-creation.test.ts`                               | B1      |
 | Brouillon reprenable sans Actor partiel  | Flag utilisateur versionné, sauvegarde automatique/manuelle ; `Actor.create` uniquement à la confirmation                                                             | tests du modèle et inspection de source                    | B2–B3   |
@@ -26,7 +26,7 @@ Base exacte : Bible v172, audit personnel 0.8.4 validé et catalogues canoniques
 | Permissions                              | boutons d’écriture rendus avec `data-owner-control`, services revérifiant propriétaire/MJ                                                                             | test de gabarit                                            | C4      |
 | Journaux d’Ascendance                    | 26 `JournalEntry` dérivées des descriptions des Ascendances sélectionnables                                                                                           | `ancestry-journals.test.js`, compilation LevelDB           | D1      |
 | DialogV2 0.4.1                           | racine `div` nue ; classe portée par l’enfant du navigateur                                                                                                           | test de source et non-régressions existantes               | D3      |
-| Schéma et migrations                     | paquet 0.9.6, contenu 1.4.3, schéma Item 7, aucune migration                                                                                                          | manifeste, tests, validation du paquet                     | A/D     |
+| Schéma et migrations                     | paquet 0.9.7, contenu 1.4.3, schéma Item 7, aucune migration                                                                                                          | manifeste, tests, validation du paquet                     | A/D     |
 
 ## Frontières conservées
 
@@ -68,11 +68,17 @@ Deux approvisionnements historiques hors création restent à arbitrer. Le laser
 | Compétences, choix multiples et sources | picker-state, character-creation, creation-loadout | C et D6, quotas et persistance          |
 | Budget et finalisation                  | picker-state, consolidation, creation-transaction  | E et F, annulation et acteurs existants |
 
-Les tests locaux ne mesurent ni la disposition des fenêtres, ni le focus ou la sérialisation des formulaires par Foundry. La recette 0.9.6 reprend en E4 avec les illustrations puis en E6.
+Les tests locaux ne mesurent ni la disposition des fenêtres, ni le focus ou la sérialisation des formulaires par Foundry. La recette 0.9.7 reprend en E6, manipulation 7 sur 9.
 
 ## État
 
-Le code et les documents sont construits et contrôlés localement. Cela ne vaut pas validation fonctionnelle : 10-D3 demeure ouvert jusqu’au retour explicite sur `RE-LIS_Recette10_D3_v0.9.6.md`.
+Le code et les documents sont construits et contrôlés localement. Cela ne vaut pas validation fonctionnelle : 10-D3 demeure ouvert jusqu’au retour explicite sur `RE-LIS_Recette10_D3_v0.9.7.md`.
+
+## 0.9.7 — Finalisation du personnage
+
+- Corriger le refus des installations initiales pendant la création du personnage. Après validation des compatibilités, enregistrer les liens comme une opération interne d’inventaire et préserver la provenance des objets.
+- Garder le contrôle des modifications directes et le refus des raccordements partiels. Le test de transaction appelle désormais le contrôle preUpdateItem avec un parent et vérifie le nettoyage, la conservation du brouillon et une nouvelle tentative sans doublon.
+- Reprendre en E6, manipulation 7 sur 9, avec le dernier brouillon inachevé du même MJ. Contenu 1.4.3, schéma Item 7, aucune migration. 10-D3 reste ouvert.
 
 ### Achats libres et recette 0.9.6
 
