@@ -1,3 +1,4 @@
+import { registerItemHooks } from "../src/hooks/items";
 import fs from "node:fs";
 import { it, expect, vi } from "vitest";
 import { createCharacterDraft } from "../src/rules/character-creation";
@@ -59,7 +60,17 @@ it("nettoie une tentative partielle puis relit la nouvelle sans double création
       get: (id) => ({ getIndex: async () => packs.get(id) ?? new Map() }),
     },
   };
-  let fail = true;
+  let fail = true,
+    rejectOne = false;
+  const hooks = {},
+    warn = vi.fn();
+  vi.stubGlobal("Hooks", {
+    on: (name, fn) => {
+      hooks[name] = fn;
+    },
+  });
+  vi.stubGlobal("ui", { notifications: { warn } });
+  registerItemHooks();
   const update = (obj, patch) => {
     for (const [path, value] of Object.entries(patch)) {
       const names = path.split("."),
@@ -81,6 +92,7 @@ it("nettoie une tentative partielle puis relit la nouvelle sans double création
       createEmbeddedDocuments: async (_, sources) => {
         const items = sources.map((x, i) => ({
           ...globalThis.structuredClone(x),
+          parent: actor,
           id: String(i),
           uuid: actor.uuid + ".Item." + i,
           system: buildOwnedItemSystem(
@@ -97,11 +109,16 @@ it("nettoie une tentative partielle puis relit la nouvelle sans double création
         actor.items[Symbol.iterator] = actor.items.values;
         return items.reverse();
       },
-      updateEmbeddedDocuments: async (_, updates) =>
-        updates.map((u) => {
+      updateEmbeddedDocuments: async (_, updates, options = {}) =>
+        updates.flatMap((u, i) => {
           const x = actor.items.get(u._id);
+          if (
+            hooks.preUpdateItem(x, u, options) === false ||
+            (rejectOne && i === 0)
+          )
+            return [];
           update(x, u);
-          return x;
+          return [x];
         }),
     };
     world.actors.push(actor);
@@ -117,6 +134,13 @@ it("nettoie une tentative partielle puis relit la nouvelle sans double création
     expect(world.actors).toHaveLength(0);
     expect(d).toEqual(before);
     fail = false;
+    rejectOne = true;
+    await expect(finalizeCharacterDraft(d)).rejects.toThrow(
+      "Raccordement incomplet",
+    );
+    expect(world.actors).toHaveLength(0);
+    expect(d).toEqual(before);
+    rejectOne = false;
     const [first, second] = await Promise.all([
       finalizeCharacterDraft(d),
       finalizeCharacterDraft(d),
@@ -124,7 +148,29 @@ it("nettoie une tentative partielle puis relit la nouvelle sans double création
     expect(second).toBe(first);
     expect(first.flags.relis.characterCreation.status).toBe("complete");
     expect(await finalizeCharacterDraft(d)).toBe(first);
-    expect(create).toHaveBeenCalledTimes(2);
+    expect(create).toHaveBeenCalledTimes(3);
+    expect(world.actors).toHaveLength(1);
+    expect(warn).not.toHaveBeenCalled();
+    const installed = [...first.items.values()].filter(
+      (x) => x.system.physical?.hostRef?.uuid,
+    );
+    expect(installed.length).toBeGreaterThan(0);
+    for (const x of installed) {
+      expect(
+        x.system.physical.hostRef.uuid.startsWith(first.uuid + ".Item."),
+      ).toBe(true);
+      expect(x.system.provenance?.manualOverrides ?? []).toEqual([]);
+    }
+    expect(
+      hooks.preUpdateItem(
+        installed[0],
+        { system: { physical: { equipState: "carried" } } },
+        {},
+      ),
+    ).toBe(false);
+    expect(warn).toHaveBeenCalledWith(
+      "Changer l’état d’équipement depuis l’inventaire de l’Actor.",
+    );
   } finally {
     vi.unstubAllGlobals();
   }

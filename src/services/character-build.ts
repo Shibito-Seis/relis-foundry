@@ -1396,7 +1396,11 @@ async function linkInventory(
     updates.push({ _id: item.id, ...result.patch });
   }
   if (updates.length) {
-    const updated = await actor.updateEmbeddedDocuments("Item", updates);
+    // Les liens validés ci-dessus initialisent l’inventaire et sa provenance.
+    const updated = await actor.updateEmbeddedDocuments("Item", updates, {
+      relisInventoryOperation: true,
+      relisProvenance: true,
+    });
     if (updated.length !== updates.length)
       throw Error("Raccordement incomplet des équipements.");
   }
