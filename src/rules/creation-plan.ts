@@ -15,7 +15,7 @@ export function purchaseBundle(id: string, n: number) {
   const row = materialById.get(id);
   if (!row || !permittedPurchase(id))
     throw Error("Objet non commercialisable à la création.");
-  return bundle(row.key + "*" + n, "achat-" + row.key, 2);
+  return bundle(row.key + "*" + n, "achat-" + row.key, "article");
 }
 export function equipmentPlan(
   d: CharacterCreationDraft,

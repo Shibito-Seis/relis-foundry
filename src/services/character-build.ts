@@ -1,3 +1,4 @@
+import { illustration } from "../rules/illustration";
 import {
   catalogView,
   paintSelection,
@@ -5,7 +6,6 @@ import {
   normalizeCatalogSearch,
   orders,
   preventSearchSubmit,
-  purchaseAllowed,
   type PickerRow,
 } from "../rules/picker-state";
 import { facetLabel, searchTerms, levels } from "../rules/catalog-navigation";
@@ -19,7 +19,14 @@ import {
   materialById,
   type Line,
 } from "../rules/creation-loadout";
-import { equipmentPlan, purchaseBundle } from "../rules/creation-plan";
+import { equipmentPlan } from "../rules/creation-plan";
+import {
+  compatibleAccessories,
+  quoteOrder,
+  type Accessory,
+  type OrderLine,
+} from "../rules/optional-purchases";
+import { renderCompatible } from "../ui/compatible-purchases";
 import type {
   CatalogSelection,
   CharacterCreationDraft,
@@ -212,7 +219,7 @@ export function buildSlotRows(actor: Actor): BuildSlotRow[] {
       return {
         id: item.id,
         name: item.name,
-        img: item.img || "icons/svg/item-bag.svg",
+        img: illustration(item),
         relisId: sourceRelisId(item),
         selected,
         legacy: !selected,
@@ -263,6 +270,7 @@ export function legacyBuildDiagnostics(actor: Actor): string[] {
 export async function loadCatalogSelections(
   packId: string,
   predicate?: (selection: CatalogSelection) => boolean,
+  profiles?: Map<string, InventoryItemLike>,
 ): Promise<CatalogSelection[]> {
   const pack = game.packs?.get(packId);
   if (!pack) throw new Error("Le compendium demandé est introuvable.");
@@ -276,10 +284,32 @@ export async function loadCatalogSelections(
       "system.level",
       "system.requirementRefs",
       "system.referencePrice",
-      "system.physical.massEach",
+      ...(!profiles ? ["system.physical.massEach"] : []),
+      ...(profiles
+        ? [
+            "system.physical",
+            "system.weaponProfile",
+            "system.ammunitionProfile",
+            "system.energyProfile",
+            "system.containerKind",
+            "system.magazineProfile",
+            "system.supplyProfile",
+            "system.protectionProfile",
+          ]
+        : []),
     ],
   });
   const documents = Array.from(index.values()) as Item[];
+  if (profiles)
+    for (const doc of documents) {
+      const id = sourceRelisId(doc);
+      profiles.set(id, {
+        id,
+        name: doc.name,
+        type: doc.type,
+        system: doc.system as Record<string, any>,
+      });
+    }
   return documents
     .map((document) => ({
       packId,
@@ -289,7 +319,7 @@ export async function loadCatalogSelections(
       relisId: sourceRelisId(document),
       name: document.name,
       type: document.type,
-      img: document.img || "icons/svg/item-bag.svg",
+      img: illustration(document),
       catalog: JSON.parse(JSON.stringify(document.system?.catalog ?? {})),
       level:
         document.system?.level === null || document.system?.level === undefined
@@ -316,9 +346,10 @@ export async function loadCatalogSelections(
 export async function loadCatalogSelectionsFromPacks(
   packIds: string[],
   predicate?: (selection: CatalogSelection) => boolean,
+  profiles?: Map<string, InventoryItemLike>,
 ): Promise<CatalogSelection[]> {
   const groups = await Promise.all(
-    packIds.map((packId) => loadCatalogSelections(packId, predicate)),
+    packIds.map((packId) => loadCatalogSelections(packId, predicate, profiles)),
   );
   return groups
     .flat()
@@ -405,16 +436,27 @@ export async function openCatalogPicker(options: {
   packIds?: string[];
   selectedRelisIds?: string[];
   budget?: number;
-  owned?: string[];
+  owned?: Map<string, number>;
+  onOrder?: (rows: OrderLine[]) => void;
+  loadPreview?: (grams: number) => string;
   quantities?: Map<string, number>;
   predicate?: (selection: CatalogSelection) => boolean;
 }): Promise<CatalogSelection | null> {
   const packIds = options.packIds ?? (options.packId ? [options.packId] : []);
   if (!packIds.length) throw new Error("Aucun catalogue n’a été fourni.");
+  const profiles = new Map<string, InventoryItemLike>();
   const entries = await loadCatalogSelectionsFromPacks(
     packIds,
     options.predicate,
+    options.budget === undefined ? undefined : profiles,
   );
+  const catalog = new Map(entries.map((e) => [e.relisId, e]));
+  const offers = entries.map((e) => profiles.get(e.relisId)!);
+  const extras = new Map<string, number>();
+  const cache = new Map<string, Accessory[]>();
+  let active: string | undefined;
+  let parts: Accessory[] = [];
+
   const root = document.createElement("div");
   const browser = document.createElement("section");
   browser.className = "relis-catalog-browser";
@@ -464,6 +506,8 @@ export async function openCatalogPicker(options: {
     });
     input.setAttribute("aria-label", `Sélectionner ${entry.name}`);
     const image = document.createElement("img");
+    image.loading = "lazy";
+    image.decoding = "async";
     image.src = entry.img;
     image.alt = "";
     const text = document.createElement("span");
@@ -573,7 +617,15 @@ export async function openCatalogPicker(options: {
   main.className = "relis-browser-main";
   if (filters.children.length) main.append(filters);
   main.append(list);
-  browser.append(toolbar, main, preview);
+  browser.append(toolbar, main);
+  if (shopping) {
+    const panel = document.createElement("details");
+    panel.className = "relis-compatible";
+    panel.hidden = true;
+    browser.classList.add("relis-shopping");
+    browser.append(panel);
+  }
+  browser.append(preview);
   root.append(browser);
   status.textContent = `${entries.length} résultat${entries.length > 1 ? "s" : ""}.`;
   const attachBrowserListeners = (_event: Event, dialog: any) => {
@@ -610,6 +662,8 @@ export async function openCatalogPicker(options: {
     const clearSelection = renderedBrowser.querySelector<HTMLButtonElement>(
       "[data-clear-selection]",
     )!;
+    const panel =
+      renderedBrowser.querySelector<HTMLDetailsElement>(".relis-compatible");
     function refresh() {
       const radio = renderedList?.querySelector<HTMLInputElement>(
         'input[name="selection"]:checked:not(:disabled)',
@@ -618,6 +672,29 @@ export async function openCatalogPicker(options: {
       paintSelection(rows, selected);
       const e = selected === null ? null : entries[selected];
       clearSelection.disabled = !e;
+      if (panel && active !== e?.relisId) {
+        active = e?.relisId;
+        extras.clear();
+        if (active && !cache.has(active))
+          cache.set(
+            active,
+            compatibleAccessories(profiles.get(active)!, offers),
+          );
+        parts = active ? cache.get(active)! : [];
+        renderCompatible(
+          panel,
+          parts,
+          catalog,
+          extras,
+          options.owned ?? new Map(),
+          refresh,
+          (entry) => {
+            void openCatalogSelectionDocument(entry).catch(() =>
+              ui.notifications.error("Fiche indisponible."),
+            );
+          },
+        );
+      }
       let valid = !!e;
       preview.textContent = "";
       if (e) {
@@ -627,29 +704,45 @@ export async function openCatalogPicker(options: {
           const n = Number(quantity?.value);
           try {
             if (!Number.isSafeInteger(n) || n < 1 || n > 999) throw Error();
-            const kit = purchaseBundle(e.relisId, n);
-            const owned = options.quantities?.get(e.relisId) ?? 0;
-            valid = purchaseAllowed(n, kit.price, options.budget!, owned);
+            const quote = quoteOrder(
+              e,
+              n,
+              extras,
+              parts,
+              catalog,
+              options.quantities ?? new Map(),
+              options.budget!,
+            );
+            valid = quote.balance >= 0;
             preview.textContent =
               prefix +
-              kit.summary +
-              " · +" +
-              kit.grams +
-              " g · " +
-              kit.price +
-              " cr · solde " +
-              (options.budget! - kit.price) +
-              " cr" +
-              (options.owned?.includes(e.relisId)
-                ? " · Déjà dans votre inventaire"
+              n +
+              " × " +
+              e.name +
+              (quote.rows.length > 1
+                ? " · " + (quote.rows.length - 1) + " complément(s)"
                 : "") +
-              (!valid
-                ? owned + n > 999
-                  ? " · Limite de 999 unités"
-                  : " · Solde insuffisant"
+              " · +" +
+              quote.grams +
+              " g · " +
+              quote.price +
+              " cr · solde " +
+              quote.balance +
+              " cr" +
+              (options.loadPreview
+                ? " · " + options.loadPreview(quote.grams)
+                : "") +
+              (options.owned?.has(e.relisId)
+                ? " · Déjà acquis × " + options.owned.get(e.relisId)
+                : "") +
+              (!valid ? " · Solde insuffisant." : "") +
+              (quote.warnings.length
+                ? " · Vérifiez vos réserves. Non inclus dans cet achat : " +
+                  quote.warnings.join(", ")
                 : "");
-          } catch {
-            preview.textContent = "Quantité invalide.";
+          } catch (error) {
+            preview.textContent =
+              error instanceof Error ? error.message : "Quantité invalide.";
             valid = false;
           }
         } else preview.textContent = prefix + e.name;
@@ -665,6 +758,13 @@ export async function openCatalogPicker(options: {
       refresh();
     };
     renderedSearch.addEventListener("keydown", preventSearchSubmit, true);
+    panel?.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.target instanceof HTMLInputElement) preventSearchSubmit(e);
+      },
+      true,
+    );
     renderedBrowser.closest("form")?.addEventListener(
       "submit",
       (event) => {
@@ -807,16 +907,40 @@ export async function openCatalogPicker(options: {
   if (selection && options.predicate && !options.predicate(selection))
     throw Error("Sélection non autorisée.");
   if (selection && shopping) {
-    const count = Number(result.quantity ?? 1);
+    if (active !== selection.relisId)
+      throw Error("La sélection a changé. Rouvrez les achats.");
+    const latest = new Map<string, InventoryItemLike>();
+    const allowed = await loadCatalogSelectionsFromPacks(
+      packIds,
+      options.predicate,
+      latest,
+    );
+    const fresh = new Map(allowed.map((e) => [e.relisId, e]));
+    const main = fresh.get(selection.relisId);
+    if (!main || main.uuid !== selection.uuid)
+      throw Error("Article devenu indisponible.");
+    const validParts = compatibleAccessories(
+      latest.get(main.relisId)!,
+      allowed.map((e) => latest.get(e.relisId)!),
+    );
+    const quote = quoteOrder(
+      main,
+      Number(result.quantity),
+      extras,
+      validParts,
+      fresh,
+      options.quantities ?? new Map(),
+      options.budget!,
+    );
     if (
-      !Number.isSafeInteger(count) ||
-      count <= 0 ||
-      count + (options.quantities?.get(selection.relisId) ?? 0) > 999
+      quote.rows.some(
+        (x) => x.selection.uuid !== catalog.get(x.selection.relisId)?.uuid,
+      )
     )
-      throw Error("Quantité invalide.");
-    const kit = purchaseBundle(selection.relisId, count);
-    if (kit.price > (options.budget ?? 0)) throw Error("Solde insuffisant.");
-    selection.catalog.creationPurchaseQuantity = count;
+      throw Error("Le catalogue a changé. Rouvrez les achats.");
+    if (quote.balance < 0) throw Error("Solde insuffisant.");
+    options.onOrder?.(quote.rows);
+    selection.catalog.creationPurchaseQuantity = Number(result.quantity);
   }
   if (!selection || !["advantage", "drawback"].includes(selection.type))
     return selection;

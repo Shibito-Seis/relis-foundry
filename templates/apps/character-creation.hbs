@@ -133,8 +133,12 @@
             }}</select></label>
       </div>
       <article class="relis-creation-selection">
-        <div><span>Ascendance</span><strong
-          >{{selectionSummary.ancestry}}</strong></div>
+        <div><span>Ascendance</span><strong>{{#if draft.body.ancestry}}<img
+                class="relis-choice-img"
+                loading="lazy"
+                src="{{art.ancestry}}"
+                alt=""
+              />{{/if}}{{selectionSummary.ancestry}}</strong></div>
         <button
           type="button"
           data-assistant-action="pick"
@@ -297,7 +301,12 @@
           ><i class="fa-solid fa-magnifying-glass"></i>
             Ajouter</button>{{#each advantageRows}}<article
               class="relis-creation-choice-card"
-            ><header><strong>{{name}}
+            ><header><strong>{{#if img}}<img
+                      class="relis-choice-img"
+                      loading="lazy"
+                      src="{{img}}"
+                      alt=""
+                    />{{/if}}{{name}}
                   ·
                   {{catalog.selectedValue}}</strong><button
                   type="button"
@@ -348,7 +357,12 @@
           ><i class="fa-solid fa-magnifying-glass"></i>
             Ajouter</button>{{#each drawbackRows}}<article
               class="relis-creation-choice-card"
-            ><header><strong>{{name}}
+            ><header><strong>{{#if img}}<img
+                      class="relis-choice-img"
+                      loading="lazy"
+                      src="{{img}}"
+                      alt=""
+                    />{{/if}}{{name}}
                   ·
                   {{catalog.selectedValue}}{{#if catalog.creationAutomatic}}
                     · Automatique{{/if}}</strong><button
@@ -529,7 +543,13 @@
       ><i class="fa-solid fa-magnifying-glass"></i> Ajouter</button>
       {{#each secondarySpecializationRows}}<article
           class="relis-creation-choice-card"
-        ><header><strong>{{name}} · Rang 1</strong><button
+        ><header><strong>{{#if img}}<img
+                  class="relis-choice-img"
+                  loading="lazy"
+                  src="{{img}}"
+                  alt=""
+                />{{/if}}{{name}}
+              · Rang 1</strong><button
               type="button"
               data-assistant-action="open-selection"
               data-selection-uuid="{{uuid}}"
@@ -551,8 +571,12 @@
         même emplacement lorsqu’ils appartiennent à la même branche : lire leur
         fiche permet de choisir l’effet voulu.</p>
       <div class="relis-creation-talent-grid">
-        <article><h3>Talent d’Ascendance</h3><strong
-          >{{draft.talents.ancestryTalent.name}}</strong><button
+        <article><h3>Talent d’Ascendance</h3><strong><img
+              class="relis-choice-img"
+              loading="lazy"
+              src="{{art.ancestryTalent}}"
+              alt=""
+            />{{draft.talents.ancestryTalent.name}}</strong><button
             type="button"
             data-assistant-action="pick"
             data-picker="ancestryTalent"
@@ -563,8 +587,12 @@
               data-assistant-action="clear-selection"
               data-selection-path="talents.ancestryTalent"
             ><i class="fa-solid fa-trash-can"></i></button>{{/if}}</article>
-        <article><h3>Talent de Profil</h3><strong
-          >{{draft.talents.profileTalent.name}}</strong><button
+        <article><h3>Talent de Profil</h3><strong><img
+              class="relis-choice-img"
+              loading="lazy"
+              src="{{art.profileTalent}}"
+              alt=""
+            />{{draft.talents.profileTalent.name}}</strong><button
             type="button"
             data-assistant-action="pick"
             data-picker="profileTalent"
@@ -575,8 +603,12 @@
               data-assistant-action="clear-selection"
               data-selection-path="talents.profileTalent"
             ><i class="fa-solid fa-trash-can"></i></button>{{/if}}</article>
-        <article><h3>Talent principal</h3><strong
-          >{{draft.talents.primaryTalent.name}}</strong><button
+        <article><h3>Talent principal</h3><strong><img
+              class="relis-choice-img"
+              loading="lazy"
+              src="{{art.primaryTalent}}"
+              alt=""
+            />{{draft.talents.primaryTalent.name}}</strong><button
             type="button"
             data-assistant-action="pick"
             data-picker="primaryTalent"
@@ -595,7 +627,12 @@
       ><i class="fa-solid fa-magnifying-glass"></i> Ajouter</button>
       {{#each draft.talents.secondaryTalents}}<div
           class="relis-creation-token"
-        ><span>{{name}}</span><button
+        ><span>{{#if img}}<img
+                class="relis-choice-img"
+                loading="lazy"
+                src="{{img}}"
+                alt=""
+              />{{/if}}{{name}}</span><button
             type="button"
             data-assistant-action="remove-selection"
             data-selection-path="talents.secondaryTalents"
@@ -719,7 +756,12 @@
                   + masse inconnue{{/if}}</button>{{/each}}</article>{{/each}}</div>
       {{#each initialEquipmentRows}}<article
           class="relis-creation-choice-card"
-        ><header><strong>{{name}}</strong><span
+        ><header><strong>{{#if img}}<img
+                  class="relis-choice-img"
+                  loading="lazy"
+                  src="{{img}}"
+                  alt=""
+                />{{/if}}{{name}}</strong><span
               class="relis-creation-source-badge"
             >{{sourceLabel}}</span><button
               type="button"
@@ -752,6 +794,10 @@
               data-selection-disabled="{{disabled}}"
             >{{#if selected}}Retirer le paquet{{else}}Acheter le paquet{{/if}}</button></article>{{/each}}</div>
       <h3>Achats libres</h3>
+      <p>Chaque article est vendu seul. Ajoutez séparément les chargeurs, les
+        munitions, les cellules et les consommables nécessaires. Les compléments
+        facultatifs apparaissent après sélection et restent des lignes séparées.
+        Les paquetages et les dotations conservent leur contenu complet.</p>
       <button
         type="button"
         data-assistant-action="pick"
@@ -760,7 +806,12 @@
         Acheter un Item de niveau 1 ou inférieur</button>
       {{#each purchasedEquipmentRows}}<article
           class="relis-creation-choice-card"
-        ><header><strong>{{name}}</strong><span>{{unitPrice}}
+        ><header><strong>{{#if img}}<img
+                  class="relis-choice-img"
+                  loading="lazy"
+                  src="{{img}}"
+                  alt=""
+                />{{/if}}{{name}}</strong><span>{{unitPrice}}
               crédits ×
               {{quantity}}
               =
@@ -871,7 +922,12 @@
         data-selection-disabled="{{secondaryPostLimitReached}}"
       ><i class="fa-solid fa-magnifying-glass"></i> Ajouter</button>{{#each
         draft.assignments.secondaryPosts
-      }}<div class="relis-creation-token"><span>{{name}}</span><button
+      }}<div class="relis-creation-token"><span>{{#if img}}<img
+                class="relis-choice-img"
+                loading="lazy"
+                src="{{img}}"
+                alt=""
+              />{{/if}}{{name}}</span><button
             type="button"
             data-assistant-action="open-selection"
             data-selection-uuid="{{uuid}}"

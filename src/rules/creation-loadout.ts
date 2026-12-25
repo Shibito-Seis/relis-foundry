@@ -2,6 +2,7 @@ import type { CharacterCreationDraft } from "./character-creation";
 import records from "./material-index.json";
 import rights from "./creation-grants.json";
 
+export const medicalAgents = ["PHA14", "227", "228"] as const;
 export interface Stock {
   relisId: string;
   name: string;
@@ -37,7 +38,11 @@ export interface Bundle {
   missing: number;
   summary: string;
 }
-export function bundle(spec: string, origin: string, sets = 2): Bundle {
+export function bundle(
+  spec: string,
+  origin: string,
+  sets: number | "article" = 2,
+): Bundle {
   const lines: Line[] = [],
     rights: string[] = [];
   let grams = 0,
@@ -112,6 +117,8 @@ export function bundle(spec: string, origin: string, sets = 2): Bundle {
         "hostRef",
       );
       if (!module) prior = item;
+      // En achat libre, le conditionnement fixe la quantité, jamais les accessoires.
+      if (sets === "article") continue;
       const total =
         key === "133" || key === "132" ? 2 : row.type === "weapon" ? sets : 1;
       if (row.feed) {
@@ -129,8 +136,7 @@ export function bundle(spec: string, origin: string, sets = 2): Bundle {
             mag ? "containerRef" : "internal",
           );
           if (key === "133")
-            for (const agent of ["PHA14", "227", "228"])
-              add(agent, 1, shot, "agent");
+            for (const agent of medicalAgents) add(agent, 1, shot, "agent");
         }
       }
       if (row.battery)

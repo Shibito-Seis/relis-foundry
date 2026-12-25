@@ -1,4 +1,4 @@
-import { materialById, bundle, permittedPurchase } from "./creation-loadout";
+import { materialById, permittedPurchase } from "./creation-loadout";
 import {
   ATTRIBUTE_LABELS,
   SKILL_DEFINITIONS,
@@ -1353,8 +1353,8 @@ export function purchaseQuantity(selection: CatalogSelection): number {
 
 export function purchaseUnitPrice(selection: CatalogSelection): number {
   const row = materialById.get(selection.relisId);
-  if (row && permittedPurchase(selection.relisId))
-    return bundle(row.key, "achat").price;
+  if (row && row.price !== null && permittedPurchase(selection.relisId))
+    return row.price;
   return Math.max(
     0,
     Number(

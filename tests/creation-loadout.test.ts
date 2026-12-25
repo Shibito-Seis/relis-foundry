@@ -159,3 +159,64 @@ it("retire les droits inactifs et différencie les doublons utiles", () => {
   expect(plan.all.filter((l) => l.key === "WPN31")).toHaveLength(2);
   expect(plan.price).toBe(1720);
 });
+import {
+  purchaseUnitPrice,
+  startingPurchaseTotal,
+  remainingPhysicalCredits,
+} from "../src/rules/character-creation";
+
+it("vend le projecteur et le pistolet seuls sans altérer la dotation ni le forfait médical", () => {
+  const d = createCharacterDraft("remplacement");
+  d.resources.grantChoices = { tenue: "136", choix: "WPN31" };
+  d.resources.purchasedPackageIds = ["medecin-terrain"];
+  const before = equipmentPlan(d);
+  const purchases = ["133", "WPN31"].map(
+    (key) =>
+      ({
+        ...stock[key]!,
+        catalog: {
+          creationPurchaseQuantity: 1,
+          creationPurchaseUnitPrice: 9999,
+        },
+      }) as any,
+  );
+  d.resources.purchasedEquipment = purchases;
+  const after = equipmentPlan(d);
+  expect(purchases.map(purchaseUnitPrice)).toEqual([900, 300]);
+  expect(after.price).toBe(3500);
+  expect(startingPurchaseTotal(d)).toBe(3500);
+  expect(remainingPhysicalCredits(d)).toBe(1500);
+  expect(after.free).toEqual(before.free);
+  expect(after.free.some((x) => x.key === "CHG1")).toBe(true);
+  expect(after.paid.slice(2)).toEqual(before.paid);
+  expect(after.paid.slice(0, 2).map((x) => x.key)).toEqual(["133", "WPN31"]);
+  expect(after.paidMass - before.paidMass).toBeCloseTo(0.94);
+});
+it("n’ajoute aucun composant implicite aux achats libres du catalogue", () => {
+  for (const item of materialById.values()) {
+    if (!permittedPurchase(item.relisId)) continue;
+    const buy = purchaseBundle(item.relisId, 2);
+    expect(buy.price, item.name).toBe(2 * item.price!);
+    expect(buy.grams, item.name).toBeCloseTo(2 * item.g!);
+    expect(
+      buy.lines.every((l) => l.key === item.key && !l.link),
+      item.name,
+    ).toBe(true);
+    expect(buy.lines.reduce((n, l) => n + l.quantity, 0)).toBe(2);
+    if (item.type === "weapon")
+      expect(new Set(buy.lines.map((l) => l.occurrence)).size).toBe(2);
+  }
+  for (const key of [
+    "M133",
+    "DARD-9",
+    "PHA14",
+    "227",
+    "228",
+    "CHG1",
+    "BAL-22LR",
+    "BAT2",
+  ])
+    expect(permittedPurchase(stock[key]!.relisId), key).toBe(true);
+  for (const n of [0, -1, 1.5, 1000])
+    expect(() => purchaseBundle(stock["133"]!.relisId, n)).toThrow();
+});

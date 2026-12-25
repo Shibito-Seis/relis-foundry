@@ -1,3 +1,5 @@
+import { carriedMass } from "../rules/equipment";
+import { illustration } from "../rules/illustration";
 import { reconcileSkills } from "../rules/picker-state";
 import {
   toolAuthorized,
@@ -7,13 +9,14 @@ import {
   requestTool,
   withdrawTool,
 } from "../services/creation-approval";
+import { activeGrants, grants, chooseGrant } from "../rules/creation-loadout";
+import { equipmentPlan } from "../rules/creation-plan";
 import {
-  activeGrants,
-  grants,
-  chooseGrant,
-  permittedPurchase,
-} from "../rules/creation-loadout";
-import { equipmentPlan, purchaseBundle } from "../rules/creation-plan";
+  atCreation,
+  mergeOrder,
+  repriceCart,
+  type OrderLine,
+} from "../rules/optional-purchases";
 import {
   ATTRIBUTE_LABELS,
   SKILL_DEFINITIONS,
@@ -103,6 +106,7 @@ function selectionView(
 ): Record<string, any> {
   return {
     ...selection,
+    img: illustration(selection),
     description: selection.description ?? "",
     excerpt: plainText(selection.description ?? "").slice(0, 420),
     detailPath: `profile.selectionDetails.${selection.relisId}`,
@@ -561,6 +565,12 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
       hitPointSources: derived.hitPointSources,
       requiredQualifiedSkills: derived.requiredQualifiedSkills ?? "—",
       selectedQualifiedSkills: derived.qualifiedSkillCount,
+      art: {
+        ancestry: illustration(this.draft.body.ancestry),
+        ancestryTalent: illustration(this.draft.talents.ancestryTalent),
+        profileTalent: illustration(this.draft.talents.profileTalent),
+        primaryTalent: illustration(this.draft.talents.primaryTalent),
+      },
       selectionSummary: {
         ancestry: selectedSummary(this.draft.body.ancestry),
         profile: selectedSummary(this.draft.profile.profile),
@@ -1013,6 +1023,7 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
         this.draft.profile.profile?.relisId,
         this.draft.profile.origin?.relisId,
         this.draft.resources.purchasedPackageIds,
+        this.draft.resources.grantChoices,
         this.draft.path,
         this.draft.talents,
         this.draft.profile.advantages,
@@ -1187,12 +1198,7 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
         packIds: MATERIAL_PACK_IDS,
         path: "resources.purchasedEquipment",
         multiple: true,
-        predicate: (entry) =>
-          permittedPurchase(entry.relisId) &&
-          entry.catalog.saleAtCreation === true &&
-          (entry.level === 0 || entry.level === 1) &&
-          Number.isFinite(Number(entry.referencePrice?.amount)) &&
-          Number(entry.referencePrice?.amount) > 0,
+        predicate: atCreation,
       },
     };
     const configuration = mapping[kind];
@@ -1213,6 +1219,7 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
       : current?.relisId
         ? [current.relisId]
         : [];
+    let pending: OrderLine[] = [];
     const pickerOptions: Parameters<typeof openCatalogPicker>[0] = {
       title: configuration.title,
       selectedRelisIds: selected,
@@ -1222,7 +1229,44 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
     };
     if (kind === "purchasedEquipment") {
       pickerOptions.budget = remainingPhysicalCredits(this.draft);
-      pickerOptions.owned = equipmentPlan(this.draft).all.map((l) => l.relisId);
+      const plan = equipmentPlan(this.draft);
+      pickerOptions.owned = new Map();
+      for (const l of plan.all)
+        pickerOptions.owned.set(
+          l.relisId,
+          (pickerOptions.owned.get(l.relisId) ?? 0) + l.quantity,
+        );
+      pickerOptions.loadPreview = (grams) => {
+        const preview = carriedMass(
+          [
+            {
+              id: "preview",
+              name: "Panier",
+              type: "equipment",
+              system: {
+                physical: {
+                  unit: "count",
+                  quantity: 1,
+                  massEach: plan.total.mass + grams / 1000,
+                },
+              },
+            },
+          ],
+          {
+            id: "primary",
+            carrying: this.draft.body.ancestry?.catalog.carrying,
+          },
+        );
+        return (
+          "Charge prévue " +
+          preview.mass.toLocaleString("fr-FR", { maximumFractionDigits: 6 }) +
+          " kg · " +
+          (plan.total.missing ? "Charge incomplète" : preview.status)
+        );
+      };
+      pickerOptions.onOrder = (rows) => {
+        pending = rows;
+      };
       pickerOptions.selectedRelisIds = [];
       pickerOptions.quantities = new Map(
         this.draft.resources.purchasedEquipment.map((x) => [
@@ -1238,27 +1282,23 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
     if (!choice) return;
     ensureCurrent();
     if (kind === "purchasedEquipment") {
-      const qty = Number(choice.catalog.creationPurchaseQuantity ?? 1);
-      if (
-        purchaseBundle(choice.relisId, qty).price >
-        remainingPhysicalCredits(this.draft)
-      )
-        throw Error("Solde insuffisant.");
-      const old = this.draft.resources.purchasedEquipment.find(
-        (x) => x.relisId === choice.relisId,
+      if (!pending.length || pending[0]?.selection.relisId !== choice.relisId)
+        throw Error("Sélection d’achat incomplète.");
+      const previous = this.draft.resources.purchasedEquipment;
+      const next = mergeOrder(
+        previous,
+        pending,
+        remainingPhysicalCredits(this.draft),
       );
-      if (old) {
-        if (Number(old.catalog.creationPurchaseQuantity ?? 1) + qty > 999)
-          throw Error("Limite de 999 unités par achat.");
-        old.catalog.creationPurchaseQuantity =
-          Number(old.catalog.creationPurchaseQuantity ?? 1) + qty;
-        await this.saveAndRender();
-        return;
+      setDraftValue(this.draft, configuration.path, next);
+      try {
+        await this.save();
+      } catch (error) {
+        this.draft.resources.purchasedEquipment = previous;
+        throw error;
       }
-      choice.catalog.creationPurchaseUnitPrice = purchaseBundle(
-        choice.relisId,
-        1,
-      ).price;
+      await this.render({ force: true });
+      return;
     }
     const automaticDrawbacks: CatalogSelection[] = [];
     if (kind === "ancestry") {
@@ -1365,6 +1405,15 @@ export async function openCharacterCreationAssistant(): Promise<void> {
     id,
     game.user?.id ?? "",
   );
+  const recalculated = repriceCart(draft.resources.purchasedEquipment);
+  if (recalculated.length)
+    ui.notifications.warn(
+      "Panier recalculé aux prix unitaires, sans accessoires implicites. Vérifiez vos achats avant validation · " +
+        recalculated.join(", ") +
+        " · solde " +
+        remainingPhysicalCredits(draft) +
+        " cr",
+    );
   drafts[id] = draft;
   await writeDrafts(drafts);
   new RelisCharacterCreationAssistant(draft).render(true);
