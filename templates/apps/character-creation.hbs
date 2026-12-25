@@ -688,8 +688,7 @@
           data-request="{{id}}"
         >Autoriser le levier de bris ·
           {{name}}
-          · brouillon
-          {{draft}}</button>{{/each}}
+          · demande en cours</button>{{/each}}
       <button type="button" data-assistant-action="refresh-tools">Actualiser les
         accords du MJ</button>
       <div class="relis-creation-grant-grid">{{#each
@@ -706,7 +705,8 @@
                 data-assistant-action="reset-grant"
                 data-grant-source-id="{{id}}"
               >Tous les lots autorisés</button>{{/if}}
-            {{#each opts}}<button
+            {{#if hiddenChoice}}<p>Choix conservé hors filtre ·
+                {{hiddenChoice}}</p>{{/if}}{{#each opts}}<button
                 type="button"
                 data-assistant-action="choose-grant"
                 data-grant-source-id="{{grantId}}"
@@ -748,6 +748,7 @@
               type="button"
               data-assistant-action="toggle-starting-package"
               data-package-id="{{id}}"
+              aria-pressed="{{selected}}"
               data-selection-disabled="{{disabled}}"
             >{{#if selected}}Retirer le paquet{{else}}Acheter le paquet{{/if}}</button></article>{{/each}}</div>
       <h3>Achats libres</h3>
@@ -942,7 +943,7 @@
       <details><summary>Attributs calculés</summary>{{#each attributes}}<div
             class="relis-summary-row"
           ><span>{{label}}</span><b>{{value}}</b></div>{{/each}}</details>
-      <p><small>Brouillon {{draft.id}} · révision {{draft.revision}}</small></p>
+      <p><small>Brouillon · révision {{draft.revision}}</small></p>
     </details>
   </aside>
 

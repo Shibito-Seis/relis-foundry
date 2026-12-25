@@ -163,6 +163,26 @@ describe("construction manuelle PF2e-like 10-D3", () => {
     expect(style).toContain(".relis-catalog-browser__list::-webkit-scrollbar");
   });
 
+  it("borne toute la chaîne DialogV2 et réserve le défilement aux résultats", () => {
+    const css = fs.readFileSync("styles/relis.css", "utf8");
+    const service = fs.readFileSync("src/services/character-build.ts", "utf8");
+    const blocks = (selector) =>
+      [...css.matchAll(/([^{}]+)\{([^{}]*)\}/gu)]
+        .filter(([, s]) => s.trim().endsWith(selector))
+        .map(([, , body]) => body);
+    const list = blocks(".relis-catalog-browser__list");
+    expect(list).toHaveLength(1);
+    expect(list[0]).toContain("grid-auto-rows: max-content");
+    expect(blocks(".relis-catalog-browser")).toHaveLength(1);
+    expect(blocks(".relis-catalog-browser")[0]).toContain(
+      "auto auto auto minmax(0, 1fr) auto",
+    );
+    expect(css).toContain(".window-content :has(.relis-catalog-browser)");
+    expect(blocks(".relis-browser-main")[0]).toContain("min-height: 0");
+    expect(service).toContain("list.tabIndex = 0");
+    expect(service).toContain("renderedList.scrollTop = 0");
+  });
+
   it("impose les sélecteurs Foundry, les plafonds de choix et le nettoyage sûr", () => {
     const assistant = fs.readFileSync(
       "src/ui/character-creation-assistant.ts",

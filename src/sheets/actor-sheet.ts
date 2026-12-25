@@ -1289,6 +1289,21 @@ export class RelisActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     });
     if (!choice) return;
     try {
+      const selectedNow =
+        buildSlotRows(this.actor)
+          .find((slot) => slot.key === slotKey)
+          ?.items.filter((item) => item.selected)
+          .map((item) => item.relisId) ?? [];
+      if (
+        (!this.actor.isOwner && !game.user?.isGM) ||
+        JSON.stringify(selectedNow) !== JSON.stringify(selectedRelisIds) ||
+        (slotKey === "primarySpecialization" &&
+          String(this.actor.system.build?.pathRef?.labelSnapshot ?? "") !==
+            pathName)
+      )
+        throw Error(
+          "La fiche a changé. Rouvrez le sélecteur pour actualiser les choix.",
+        );
       await assignBuildSelection(this.actor, slotKey, choice);
       ui.notifications.info(`${choice.name} est rattaché à la fiche.`);
       await this.render({ force: true });

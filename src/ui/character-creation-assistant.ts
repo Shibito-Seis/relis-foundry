@@ -1,3 +1,4 @@
+import { reconcileSkills } from "../rules/picker-state";
 import {
   toolAuthorized,
   needsImprovised,
@@ -8,6 +9,7 @@ import {
 } from "../services/creation-approval";
 import {
   activeGrants,
+  grants,
   chooseGrant,
   permittedPurchase,
 } from "../rules/creation-loadout";
@@ -282,7 +284,8 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
     const freeSelected = new Set(this.draft.skills.freeChoices);
     const qualifiedSkills = qualifiedSkillKeys(this.draft);
     const favoriteSkills = new Set(this.draft.skills.favorites);
-    const skillLabel = (key: SkillKey) => SKILL_DEFINITIONS[key]?.[0] ?? key;
+    const skillLabel = (key: SkillKey) =>
+      SKILL_DEFINITIONS[key]?.[0] ?? "Compétence non reconnue";
     const profileSkillRows = profileSkills.map((key) => ({
       key,
       label: skillLabel(key),
@@ -363,6 +366,12 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
       );
     const equipmentGrantSources = projection.grants.map((g) => ({
       ...g,
+      hiddenChoice:
+        this.narrowed[g.id] &&
+        g.chosen &&
+        !g.chosen.lines.some((l) => l.relisId === this.narrowed[g.id])
+          ? g.chosen.summary
+          : "",
       hasItems: g.opts.some((x) => x.lines.length),
       opts: g.opts.filter(
         (x) =>
@@ -408,7 +417,7 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
         )
         .map((user: any) => ({ id: user.id, name: user.name })),
       bodyNatureLabel:
-        BODY_NATURE_LABELS[this.draft.body.nature] ?? this.draft.body.nature,
+        BODY_NATURE_LABELS[this.draft.body.nature] ?? "Nature à préciser",
       sizeOptions: [
         { key: "small", label: "Petit" },
         { key: "medium", label: "Moyen" },
@@ -614,7 +623,7 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
             unitPrice: unitPrice.toLocaleString("fr-FR"),
             subtotal: (quantity * unitPrice).toLocaleString("fr-FR"),
             decreaseDisabled: quantity <= 1,
-            increaseDisabled: unitPrice > remainingCredits,
+            increaseDisabled: quantity >= 999 || unitPrice > remainingCredits,
           };
         },
       ),
@@ -657,6 +666,19 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
             : field instanceof HTMLInputElement && field.type === "number"
               ? Number(field.value)
               : field.value;
+        if (
+          path === "path.secondaryScheme" &&
+          this.draft.path.secondarySpecializations.length >
+            secondarySpecializationCount(
+              value as CharacterCreationDraft["path"]["secondaryScheme"],
+            )
+        ) {
+          field.value = this.draft.path.secondaryScheme;
+          ui.notifications.warn(
+            "Retirez les Spécialisations secondaires en trop avant de changer de schéma.",
+          );
+          return;
+        }
         setDraftValue(this.draft, path, value);
         if (path === "body.ancestryProfileId")
           setDraftValue(this.draft, "resources.energyProfileId", value);
@@ -689,8 +711,28 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
           );
         }
         const values = checked.map((entry) => entry.value);
+        if (Number.isFinite(maximum) && maximum >= 0)
+          for (const peer of root.querySelectorAll<HTMLInputElement>(
+            "[data-draft-array]",
+          )) {
+            if (
+              peer.dataset.draftArray === path &&
+              !peer.checked &&
+              values.length >= maximum
+            )
+              peer.disabled = true;
+          }
         setDraftValue(this.draft, path, values);
         if (path.startsWith("skills.") && path !== "skills.favorites") {
+          Object.assign(
+            this.draft.skills,
+            reconcileSkills(
+              this.draft.skills.profileChoices,
+              pathSkillKeys(this.draft).required,
+              this.draft.skills.pathChoices,
+              this.draft.skills.freeChoices,
+            ),
+          );
           const qualified = new Set(qualifiedSkillKeys(this.draft));
           this.draft.skills.favorites = this.draft.skills.favorites.filter(
             (key) => qualified.has(key),
@@ -783,6 +825,9 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
         if (!journal)
           throw new Error("Entrée encyclopédique d’Ascendance introuvable.");
         await journal.sheet?.render(true);
+        if (typeof journal.sheet?.bringToFront === "function")
+          journal.sheet.bringToFront();
+        else journal.sheet?.bringToTop?.();
         return;
       }
       if (action === "open-selection") {
@@ -961,6 +1006,28 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
 
   private narrowed: Record<string, string> = {};
   private async pick(kind: string, button?: HTMLButtonElement): Promise<void> {
+    // Un sélecteur non modal peut survivre au changement de son contexte.
+    const context = () =>
+      JSON.stringify([
+        this.draft.body.ancestry?.relisId,
+        this.draft.profile.profile?.relisId,
+        this.draft.profile.origin?.relisId,
+        this.draft.resources.purchasedPackageIds,
+        this.draft.path,
+        this.draft.talents,
+        this.draft.profile.advantages,
+        this.draft.profile.drawbacks,
+        this.draft.assignments,
+        this.draft.resources.purchasedEquipment,
+        this.draft.completedActorUuid,
+      ]);
+    const opened = context();
+    const ensureCurrent = () => {
+      if (!this.element?.isConnected || opened !== context())
+        throw Error(
+          "Le brouillon a changé. Rouvrez ce choix pour consulter les possibilités actuelles.",
+        );
+    };
     if (kind === "grantedEquipment") {
       const id = button?.dataset.grantSourceId ?? "",
         g = activeGrants(this.draft).find((x) => x.id === id);
@@ -974,6 +1041,7 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
         predicate: (e) => allowed.has(e.relisId),
       });
       if (entry) {
+        ensureCurrent();
         this.narrowed[id] = entry.relisId;
         await this.render(true);
       }
@@ -1034,7 +1102,10 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
         packId: "relis.progression-specializations",
         path: "path.primarySpecialization",
         predicate: (entry) =>
-          Boolean(path && entry.catalog.pathName === path.name),
+          Boolean(path && entry.catalog.pathName === path.name) &&
+          !this.draft.path.secondarySpecializations.some(
+            (s) => s.relisId === entry.relisId,
+          ),
       },
       secondarySpecialization: {
         title: "Ajouter une Spécialisation secondaire",
@@ -1153,12 +1224,19 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
       pickerOptions.budget = remainingPhysicalCredits(this.draft);
       pickerOptions.owned = equipmentPlan(this.draft).all.map((l) => l.relisId);
       pickerOptions.selectedRelisIds = [];
+      pickerOptions.quantities = new Map(
+        this.draft.resources.purchasedEquipment.map((x) => [
+          x.relisId,
+          purchaseQuantity(x),
+        ]),
+      );
     }
     if (configuration.packIds) pickerOptions.packIds = configuration.packIds;
     else if (configuration.packId) pickerOptions.packId = configuration.packId;
     else throw new Error("Aucun catalogue n’est configuré pour ce choix.");
     const choice = await openCatalogPicker(pickerOptions);
     if (!choice) return;
+    ensureCurrent();
     if (kind === "purchasedEquipment") {
       const qty = Number(choice.catalog.creationPurchaseQuantity ?? 1);
       if (
@@ -1182,6 +1260,23 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
         1,
       ).price;
     }
+    const automaticDrawbacks: CatalogSelection[] = [];
+    if (kind === "ancestry") {
+      for (const automatic of choice.catalog.automaticDrawbacks ?? []) {
+        const [drawback] = await loadCatalogSelections(
+          "relis.creation-drawbacks",
+          (entry) => entry.relisId === automatic.relisId,
+        );
+        if (!drawback)
+          throw new Error(
+            `Le Handicap automatique ${String(automatic.label ?? "de cette Ascendance")} est introuvable.`,
+          );
+        drawback.catalog.selectedValue = Number(automatic.selectedValue);
+        drawback.catalog.creationAutomatic = true;
+        automaticDrawbacks.push(drawback);
+      }
+      ensureCurrent();
+    }
     setDraftValue(
       this.draft,
       configuration.path,
@@ -1198,20 +1293,10 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
       this.draft.profile.drawbacks = this.draft.profile.drawbacks.filter(
         (entry) => entry.catalog.creationAutomatic !== true,
       );
-      for (const automatic of choice.catalog.automaticDrawbacks ?? []) {
-        const [drawback] = await loadCatalogSelections(
-          "relis.creation-drawbacks",
-          (entry) => entry.relisId === automatic.relisId,
-        );
-        if (!drawback)
-          throw new Error(
-            `Le Handicap automatique ${String(automatic.label ?? automatic.relisId)} est introuvable.`,
-          );
-        drawback.catalog.selectedValue = Number(automatic.selectedValue);
-        drawback.catalog.creationAutomatic = true;
-        this.draft.profile.drawbacks.push(drawback);
-      }
+      this.draft.profile.drawbacks.push(...automaticDrawbacks);
     }
+    if (kind === "primarySpecialization")
+      this.draft.talents.primaryTalent = null;
     if (kind === "profile") {
       this.draft.profile.profileAttributeChoices = [];
       this.draft.profile.profilePenalty = "";
@@ -1232,9 +1317,21 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
     await this.saveAndRender();
   }
 
-  private async save(): Promise<void> {
+  private pendingSave: Promise<void> = Promise.resolve();
+  private save(): Promise<void> {
+    const next = this.pendingSave.then(() => this.persist());
+    this.pendingSave = next.catch(() => {});
+    return next;
+  }
+  private async persist(): Promise<void> {
     if (!needsImprovised(this.draft)) await withdrawTool(this.draft);
+    const knownSkills = new Set(qualifiedSkillKeys(this.draft));
+    this.draft.skills.favorites = this.draft.skills.favorites.filter((key) =>
+      knownSkills.has(key),
+    );
     const active = activeGrants(this.draft);
+    for (const id of Object.keys(this.narrowed))
+      if (!active.some((g) => g.id === id)) delete this.narrowed[id];
     this.draft.resources.equipmentPending = active.some((g) => !g.chosen);
     for (const [id, value] of Object.entries(
       this.draft.resources.grantChoices ?? {},
@@ -1242,7 +1339,8 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
       if (!active.some((g) => g.id === id && g.options.includes(value))) {
         delete this.draft.resources.grantChoices![id];
         ui.notifications.warn(
-          "Dotation à revoir après changement de source · " + id,
+          "Dotation à revoir après changement de source · " +
+            (grants.find((g) => g.id === id)?.label ?? "ancienne sélection"),
         );
       }
     const drafts = await readDrafts();

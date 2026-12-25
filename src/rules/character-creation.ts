@@ -971,7 +971,7 @@ export function deriveCharacterCreation(
         diagnostics.push({
           level: "error",
           step: "profile",
-          message: `${selection.name} requiert ${String(required.label ?? required.relisId)}.`,
+          message: `${selection.name} requiert ${String(required.label ?? "un prérequis manquant")}.`,
         });
     for (const incompatible of constraints.incompatible ?? [])
       if (selectedIds.has(String(incompatible.relisId ?? "")))
@@ -979,8 +979,8 @@ export function deriveCharacterCreation(
           level: incompatible.sameSubjectOnly ? "warning" : "error",
           step: "profile",
           message: incompatible.sameSubjectOnly
-            ? `${selection.name} ne peut viser le même sujet que ${String(incompatible.label ?? incompatible.relisId)} ; vérifiez que les éléments concernés sont distincts.`
-            : `${selection.name} est incompatible avec ${String(incompatible.label ?? incompatible.relisId)}.`,
+            ? `${selection.name} ne peut viser le même sujet que ${String(incompatible.label ?? "un autre choix")} ; vérifiez que les éléments concernés sont distincts.`
+            : `${selection.name} est incompatible avec ${String(incompatible.label ?? "un autre choix")}.`,
         });
     for (const choice of selection.catalog.creationChoices ?? []) {
       const key = `${selection.relisId}:${String(choice.id ?? "choice")}`;
@@ -1008,7 +1008,7 @@ export function deriveCharacterCreation(
       diagnostics.push({
         level: "error",
         step: "profile",
-        message: `${draft.body.ancestry?.name} reçoit automatiquement ${String(automatic.label ?? automatic.relisId)}.`,
+        message: `${draft.body.ancestry?.name} reçoit automatiquement ${String(automatic.label ?? "un Handicap automatique")}.`,
       });
 
   const validMedia = (path: string) =>
@@ -1095,7 +1095,7 @@ export function deriveCharacterCreation(
       diagnostics.push({
         level: "error",
         step: "resources",
-        message: `Le paquet ${packageEntry?.label ?? id} n’est pas compatible avec la limite d’équipement niveau 1.`,
+        message: `Le paquet ${packageEntry?.label ?? "non reconnu"} n’est pas compatible avec la limite d’équipement niveau 1.`,
       });
   }
 

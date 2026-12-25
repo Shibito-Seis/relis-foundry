@@ -1,9 +1,14 @@
 import {
-  visibleFacets,
-  facetLabel,
-  searchTerms,
-  levels,
-} from "../rules/catalog-navigation";
+  catalogView,
+  paintSelection,
+  selectedIndex,
+  normalizeCatalogSearch,
+  orders,
+  preventSearchSubmit,
+  purchaseAllowed,
+  type PickerRow,
+} from "../rules/picker-state";
+import { facetLabel, searchTerms, levels } from "../rules/catalog-navigation";
 import { toolAuthorized, needsImprovised } from "./creation-approval";
 import { equipmentPlan as planInstallation } from "../rules/equipment";
 import { assertAmmunitionLoad } from "../rules/personal-material";
@@ -11,7 +16,6 @@ import type { InventoryItemLike } from "../rules/inventory";
 import {
   initialLevel,
   stock,
-  matchFacets,
   materialById,
   type Line,
 } from "../rules/creation-loadout";
@@ -261,7 +265,7 @@ export async function loadCatalogSelections(
   predicate?: (selection: CatalogSelection) => boolean,
 ): Promise<CatalogSelection[]> {
   const pack = game.packs?.get(packId);
-  if (!pack) throw new Error(`Compendium introuvable : ${packId}.`);
+  if (!pack) throw new Error("Le compendium demandé est introuvable.");
   if (pack.visible === false) throw Error("Catalogue non accessible.");
   const index = await pack.getIndex({
     fields: [
@@ -290,7 +294,9 @@ export async function loadCatalogSelections(
       level:
         document.system?.level === null || document.system?.level === undefined
           ? null
-          : Number(document.system.level),
+          : Number.isFinite(Number(document.system.level))
+            ? Number(document.system.level)
+            : null,
       requirementRefs: JSON.parse(
         JSON.stringify(document.system?.requirementRefs ?? []),
       ),
@@ -354,13 +360,6 @@ export async function openCatalogSelectionDocument(
   await renderCatalogDocumentSheet(document);
 }
 
-function normalizeCatalogSearch(value: unknown): string {
-  return String(value ?? "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/gu, "")
-    .toLocaleLowerCase("fr");
-}
-
 function plainText(value: unknown): string {
   const container = document.createElement("div");
   container.innerHTML = String(value ?? "");
@@ -407,6 +406,7 @@ export async function openCatalogPicker(options: {
   selectedRelisIds?: string[];
   budget?: number;
   owned?: string[];
+  quantities?: Map<string, number>;
   predicate?: (selection: CatalogSelection) => boolean;
 }): Promise<CatalogSelection | null> {
   const packIds = options.packIds ?? (options.packId ? [options.packId] : []);
@@ -431,11 +431,18 @@ export async function openCatalogPicker(options: {
   browser.append(status);
   const list = document.createElement("div");
   list.className = "relis-catalog-browser__list";
+  list.tabIndex = 0;
+  list.setAttribute("aria-label", "Résultats du catalogue");
   const selectedIds = new Set(options.selectedRelisIds ?? []);
+  const models: PickerRow[] = [];
   for (const [index, entry] of entries.entries()) {
     const row = document.createElement("article");
     row.className = "relis-catalog-browser__entry";
-    if (entry.catalog.facets && initialLevel(entry.level))
+    if (
+      MATERIAL_ITEM_TYPES.has(entry.type) &&
+      entry.catalog.facets &&
+      initialLevel(entry.level)
+    )
       entry.catalog.facets.Niveau = [String(entry.level)];
     row.dataset.search = normalizeCatalogSearch(
       `${entry.name} ${catalogMetadata(entry)} ${plainText(entry.description ?? "")} ${searchTerms(entry.catalog.facets ?? {})}`,
@@ -445,6 +452,16 @@ export async function openCatalogPicker(options: {
     input.name = "selection";
     input.value = String(index);
     input.disabled = selectedIds.has(entry.relisId);
+    const material = materialById.get(entry.relisId);
+    models.push({
+      name: entry.name,
+      search: row.dataset.search!,
+      disabled: input.disabled,
+      facets: material ? (entry.catalog.facets ?? {}) : {},
+      level: entry.level ?? null,
+      price: material?.price ?? null,
+      mass: material?.g ?? null,
+    });
     input.setAttribute("aria-label", `Sélectionner ${entry.name}`);
     const image = document.createElement("img");
     image.src = entry.img;
@@ -455,9 +472,7 @@ export async function openCatalogPicker(options: {
     const small = document.createElement("small");
     small.textContent = [
       catalogMetadata(entry),
-      materialById.get(entry.relisId)?.g != null
-        ? materialById.get(entry.relisId)!.g + " g"
-        : "",
+
       selectedIds.has(entry.relisId) ? "Déjà sélectionné" : "",
     ]
       .filter(Boolean)
@@ -482,10 +497,7 @@ export async function openCatalogPicker(options: {
   }
   const shopping = options.budget !== undefined;
   const facets: Record<string, Set<string>> = {};
-  for (const e of entries) {
-    const f = e.catalog.facets ?? {};
-    if (initialLevel(e.level) && MATERIAL_ITEM_TYPES.has(e.type))
-      f.Niveau = [String(e.level)];
+  for (const { facets: f } of models) {
     for (const [key, values] of Object.entries(f))
       for (const val of values as string[])
         (facets[key] ??= new Set()).add(val);
@@ -497,9 +509,16 @@ export async function openCatalogPicker(options: {
   reset.textContent = "Réinitialiser";
   const order = document.createElement("select");
   order.setAttribute("aria-label", "Trier par");
-  for (const label of ["Nom", "Niveau", "Prix", "Masse"])
-    order.add(new Option(label, label));
-  toolbar.append(reset, order);
+  for (const [key, label] of Object.entries(orders(models)))
+    order.add(new Option(label, key));
+  const clear = document.createElement("button");
+  clear.type = "button";
+  clear.dataset.clearSelection = "true";
+  clear.textContent = "Désélectionner";
+  clear.disabled = true;
+  reset.dataset.reset = "true";
+  toolbar.append(reset, clear);
+  if (order.options.length > 1) toolbar.append(order);
   const filters = document.createElement("aside");
   filters.className = "relis-material-facets";
   for (const [name, vals] of Object.entries(facets).sort(
@@ -578,51 +597,110 @@ export async function openCatalogPicker(options: {
     const box = renderedBrowser.querySelector<HTMLElement>("aside");
     const quantity =
       renderedBrowser.querySelector<HTMLInputElement>('[name="quantity"]');
-    const sorter = renderedBrowser.querySelector<HTMLSelectElement>("select")!;
+    const sorter = renderedBrowser.querySelector<HTMLSelectElement>("select");
     const preview = renderedBrowser.querySelector<HTMLElement>(
       ".relis-browser-preview",
     )!;
     const rows = Array.from(
       renderedList.querySelectorAll<HTMLElement>("article"),
     );
+    const confirmButton = element.querySelector<HTMLButtonElement>(
+      '.form-footer button[data-action="ok"],button[data-action="ok"],.form-footer button[type="submit"]',
+    );
+    const clearSelection = renderedBrowser.querySelector<HTMLButtonElement>(
+      "[data-clear-selection]",
+    )!;
     function refresh() {
-      const i = renderedList?.querySelector<HTMLInputElement>(
-        'input[name="selection"]:checked',
-      )?.value;
-      const e = i === undefined ? null : entries[Number(i)];
+      const radio = renderedList?.querySelector<HTMLInputElement>(
+        'input[name="selection"]:checked:not(:disabled)',
+      );
+      const selected = selectedIndex(models, radio?.value);
+      paintSelection(rows, selected);
+      const e = selected === null ? null : entries[selected];
+      clearSelection.disabled = !e;
+      let valid = !!e;
       preview.textContent = "";
-      if (!e) return;
-      if (shopping)
-        try {
-          const kit = purchaseBundle(e.relisId, Number(quantity?.value));
-          preview.textContent =
-            kit.summary +
-            " · +" +
-            kit.grams +
-            " g · " +
-            kit.price +
-            " cr · solde " +
-            ((options.budget ?? 0) - kit.price) +
-            " cr" +
-            (options.owned?.includes(e.relisId)
-              ? " · Déjà dans votre inventaire"
-              : "");
-        } catch {
-          preview.textContent = "Quantité invalide.";
-        }
-      else preview.textContent = e.name;
+      if (e) {
+        const hidden = radio?.closest("article")?.hidden;
+        const prefix = hidden ? "Sélection hors filtre · " : "";
+        if (shopping) {
+          const n = Number(quantity?.value);
+          try {
+            if (!Number.isSafeInteger(n) || n < 1 || n > 999) throw Error();
+            const kit = purchaseBundle(e.relisId, n);
+            const owned = options.quantities?.get(e.relisId) ?? 0;
+            valid = purchaseAllowed(n, kit.price, options.budget!, owned);
+            preview.textContent =
+              prefix +
+              kit.summary +
+              " · +" +
+              kit.grams +
+              " g · " +
+              kit.price +
+              " cr · solde " +
+              (options.budget! - kit.price) +
+              " cr" +
+              (options.owned?.includes(e.relisId)
+                ? " · Déjà dans votre inventaire"
+                : "") +
+              (!valid
+                ? owned + n > 999
+                  ? " · Limite de 999 unités"
+                  : " · Solde insuffisant"
+                : "");
+          } catch {
+            preview.textContent = "Quantité invalide.";
+            valid = false;
+          }
+        } else preview.textContent = prefix + e.name;
+      }
+      if (confirmButton) confirmButton.disabled = !valid;
+      return valid;
     }
-    const filter = () => {
-      const query = normalizeCatalogSearch(renderedSearch.value.trim());
+    clearSelection.onclick = () => {
+      for (const input of renderedList.querySelectorAll<HTMLInputElement>(
+        'input[name="selection"]',
+      ))
+        input.checked = false;
+      refresh();
+    };
+    renderedSearch.addEventListener("keydown", preventSearchSubmit, true);
+    renderedBrowser.closest("form")?.addEventListener(
+      "submit",
+      (event) => {
+        if (
+          (event.submitter as HTMLElement | null)?.dataset.action === "cancel"
+        )
+          return;
+        if (!refresh()) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      },
+      true,
+    );
+    const filter = (sort = false) => {
+      const query = renderedSearch.value;
       const criteria: Record<string, string[]> = {};
       for (const option of renderedBrowser.querySelectorAll<HTMLInputElement>(
         "[data-facet]:checked",
       ))
         (criteria[option.dataset.facet!] ??= []).push(option.value);
-      const allowed = visibleFacets(
-        entries.map((e) => e.catalog.facets ?? {}),
-        criteria,
+      const checked = renderedList.querySelector<HTMLInputElement>(
+        'input[name="selection"]:checked',
       );
+      const view = catalogView(
+        models,
+        query,
+        criteria,
+        sorter?.value ?? "name",
+        checked ? Number(checked.value) : null,
+      );
+      const { allowed } = view;
+      if (sort) {
+        for (const i of view.indices) renderedList.append(rows[i]!);
+        paintSelection(rows, view.selected);
+      }
       for (const details of renderedBrowser.querySelectorAll<HTMLDetailsElement>(
         "details[data-group]",
       )) {
@@ -633,56 +711,29 @@ export async function openCatalogPicker(options: {
         )) {
           const hide = !allowed[group]?.has(el.value);
           el.closest("label")!.hidden = hide;
-          if (hide && el.checked) {
-            el.checked = false;
-            criteria[group] = criteria[group]!.filter((v) => v !== el.value);
-          }
+          if (hide) el.checked = false;
         }
       }
-      let visible = 0;
       rows.forEach((row, i) => {
-        const match =
-          (!query || (row.dataset.search ?? "").includes(query)) &&
-          matchFacets(entries[i]?.catalog.facets ?? {}, criteria);
-        row.hidden = !match;
-        if (match) visible++;
+        row.hidden = !view.visible[i];
       });
-      renderedStatus.textContent = visible + " / " + rows.length + " résultats";
+      renderedList.scrollTop = 0;
+      renderedStatus.textContent = view.count
+        ? view.count + " / " + rows.length + " résultats"
+        : "Aucun résultat pour cette recherche ou ces filtres.";
       refresh();
     };
-    sorter.onchange = () => {
-      const value = (i: number) => {
-        const entry = entries[i]!,
-          item = materialById.get(entry.relisId);
-        return (
-          (sorter.value === "Niveau"
-            ? entry.level
-            : sorter.value === "Prix"
-              ? item?.price
-              : item?.g) ?? Infinity
-        );
-      };
-      for (const i of rows
-        .map((_, i) => i)
-        .sort(
-          (i, j) =>
-            (sorter.value === "Nom" ? 0 : value(i) - value(j)) ||
-            entries[i]!.name.localeCompare(entries[j]!.name, "fr"),
+    if (sorter) sorter.onchange = () => filter(true);
+    renderedBrowser.querySelector<HTMLButtonElement>("[data-reset]")!.onclick =
+      () => {
+        renderedSearch.value = "";
+        for (const el of renderedBrowser.querySelectorAll<HTMLInputElement>(
+          "[data-facet]",
         ))
-        renderedList.append(rows[i]!);
-    };
-    renderedBrowser.querySelector<HTMLButtonElement>(
-      ".relis-browser-tools button:not([data-fold])",
-    )!.onclick = () => {
-      renderedSearch.value = "";
-      for (const el of renderedBrowser.querySelectorAll<HTMLInputElement>(
-        "[data-facet]",
-      ))
-        el.checked = false;
-      sorter.selectedIndex = 0;
-      sorter.dispatchEvent(new Event("change"));
-      filter();
-    };
+          el.checked = false;
+        if (sorter) sorter.selectedIndex = 0;
+        filter(true);
+      };
     box?.addEventListener("change", (event) => {
       const group = (event.target as HTMLInputElement).dataset.facet;
       const depth = levels.indexOf(group ?? "");
@@ -713,7 +764,7 @@ export async function openCatalogPicker(options: {
           refresh();
         }
       });
-    renderedSearch.addEventListener("input", filter);
+    renderedSearch.addEventListener("input", () => filter());
     for (const button of renderedList.querySelectorAll<HTMLButtonElement>(
       "[data-catalog-select-index]",
     ))
@@ -725,9 +776,6 @@ export async function openCatalogPicker(options: {
         if (!radio || radio.disabled) return;
         radio.checked = true;
         refresh();
-        for (const candidate of renderedList.querySelectorAll("article"))
-          candidate.classList.remove("is-selected");
-        radio.closest("article")?.classList.add("is-selected");
       });
     for (const button of renderedList.querySelectorAll<HTMLButtonElement>(
       "[data-catalog-read-index]",
@@ -752,13 +800,20 @@ export async function openCatalogPicker(options: {
     rejectClose: false,
     render: attachBrowserListeners,
   })) as Record<string, any> | null;
-  if (!result || result.selection === undefined || result.selection === "")
-    return null;
-  const selection = entries[Number(result.selection)] ?? null;
+  if (!result) return null;
+  const index = selectedIndex(models, result.selection);
+  if (index === null) return null;
+  const selection = entries[index] ?? null;
   if (selection && options.predicate && !options.predicate(selection))
     throw Error("Sélection non autorisée.");
   if (selection && shopping) {
     const count = Number(result.quantity ?? 1);
+    if (
+      !Number.isSafeInteger(count) ||
+      count <= 0 ||
+      count + (options.quantities?.get(selection.relisId) ?? 0) > 999
+    )
+      throw Error("Quantité invalide.");
     const kit = purchaseBundle(selection.relisId, count);
     if (kit.price > (options.budget ?? 0)) throw Error("Solde insuffisant.");
     selection.catalog.creationPurchaseQuantity = count;
@@ -1004,7 +1059,10 @@ async function selectedItemSources(
   for (const line of lines) {
     const selection = catalog.get(line.relisId);
     if (!selection)
-      throw Error("Source de matériel manquante · " + line.relisId);
+      throw Error(
+        "Source de matériel manquante · " +
+          (materialById.get(line.relisId)?.name ?? "objet inconnu"),
+      );
     if (!cache.has(line.relisId))
       cache.set(line.relisId, await embeddedSource(selection));
     const data = structuredClone(cache.get(line.relisId)!);
@@ -1417,7 +1475,7 @@ async function performCharacterFinalization(
             : observed?.uuid !== value.uuid ||
               observed?.relisId !== value.relisId
         )
-          throw Error("Échec du raccordement · " + path);
+          throw Error("Le raccordement des objets du personnage a échoué.");
       }
     for (const [path, expected] of Object.entries(references)) {
       const read = getPath(saved, path);
@@ -1432,7 +1490,7 @@ async function performCharacterFinalization(
             ]),
         );
       if (ids(read) !== ids(expected))
-        throw Error("Référence non persistée · " + path);
+        throw Error("Une référence du personnage n’a pas été enregistrée.");
     }
     await saved.update({
       "flags.relis.characterCreation.status": "complete",
