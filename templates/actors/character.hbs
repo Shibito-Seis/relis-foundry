@@ -230,9 +230,13 @@
                         class="relis-link"
                         data-action="open-item"
                         data-item-id="{{id}}"
-                      ><img src="{{img}}" alt="" />{{name}}</button>{{#if
-                        selected
-                      }}<span class="relis-state-chip">Référence active</span>{{else}}<span
+                      ><img
+                          loading="lazy"
+                          src="{{img}}"
+                          alt=""
+                        />{{name}}</button>{{#if selected}}<span
+                          class="relis-state-chip"
+                        >Référence active</span>{{else}}<span
                           class="relis-state-chip relis-state-chip--warning"
                         >Historique non rattaché</span>{{/if}}{{#if
                         @root.editable
@@ -497,9 +501,13 @@
                         class="relis-link"
                         data-action="open-item"
                         data-item-id="{{id}}"
-                      ><img src="{{img}}" alt="" />{{name}}</button>{{#if
-                        selected
-                      }}<span class="relis-state-chip">Référence active</span>{{else}}<span
+                      ><img
+                          loading="lazy"
+                          src="{{img}}"
+                          alt=""
+                        />{{name}}</button>{{#if selected}}<span
+                          class="relis-state-chip"
+                        >Référence active</span>{{else}}<span
                           class="relis-state-chip relis-state-chip--warning"
                         >Historique non rattaché</span>{{/if}}{{#if
                         @root.editable
@@ -888,9 +896,13 @@
                         class="relis-link"
                         data-action="open-item"
                         data-item-id="{{id}}"
-                      ><img src="{{img}}" alt="" />{{name}}</button>{{#if
-                        selected
-                      }}<span class="relis-state-chip">Référence active</span>{{else}}<span
+                      ><img
+                          loading="lazy"
+                          src="{{img}}"
+                          alt=""
+                        />{{name}}</button>{{#if selected}}<span
+                          class="relis-state-chip"
+                        >Référence active</span>{{else}}<span
                           class="relis-state-chip relis-state-chip--warning"
                         >Historique non rattaché</span>{{/if}}{{#if
                         @root.editable
@@ -932,9 +944,13 @@
                         class="relis-link"
                         data-action="open-item"
                         data-item-id="{{id}}"
-                      ><img src="{{img}}" alt="" />{{name}}</button>{{#if
-                        selected
-                      }}<span class="relis-state-chip">Référence active</span>{{else}}<span
+                      ><img
+                          loading="lazy"
+                          src="{{img}}"
+                          alt=""
+                        />{{name}}</button>{{#if selected}}<span
+                          class="relis-state-chip"
+                        >Référence active</span>{{else}}<span
                           class="relis-state-chip relis-state-chip--warning"
                         >Historique non rattaché</span>{{/if}}{{#if
                         @root.editable
@@ -1364,7 +1380,7 @@
                     style="--relis-inventory-depth: {{indent}}px"
                   >
                     <div class="relis-inventory-main">
-                      <img src="{{img}}" alt="" />
+                      <img loading="lazy" src="{{img}}" alt="" />
                       <div class="relis-inventory-identity">
                         <button
                           type="button"

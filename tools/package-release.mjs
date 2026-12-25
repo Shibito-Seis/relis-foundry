@@ -12,6 +12,7 @@ const archive = path.join(buildRoot, `relis-v${manifest.version}.zip`);
 const entries = [
   "system.json",
   "scripts",
+  "assets/icons",
   "styles",
   "templates",
   "lang",

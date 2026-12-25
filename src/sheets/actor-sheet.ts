@@ -1,3 +1,4 @@
+import { illustration } from "../rules/illustration";
 import {
   equipmentActions,
   equipmentOverview,
@@ -715,7 +716,7 @@ export class RelisActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         type: row.item.type,
         typeLabel: game.i18n.localize(`TYPES.Item.${row.item.type}`),
         rowClasses,
-        img: item?.img ?? "icons/svg/item-bag.svg",
+        img: illustration(item ?? row.item),
         depth: visual.depth,
         level: visual.depth + 1,
         indent: visual.depth * 18,

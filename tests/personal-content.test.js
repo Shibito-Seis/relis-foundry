@@ -165,7 +165,7 @@ describe("pipeline de données personnelles 10-K1-P / 10-K2-P", () => {
     expect(generated.system.meta).toMatchObject({
       relisId: "TST-ITEM-001",
       schemaVersion: "7",
-      contentVersion: "1.4.2",
+      contentVersion: "1.4.3",
       status: "active",
     });
     expect(generated.system.meta.sourceRef.relisId).toBe("");

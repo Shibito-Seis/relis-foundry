@@ -1,3 +1,4 @@
+import { illustration } from "../rules/illustration";
 import { classificationContext } from "../ui/equipment-profile";
 import { legacySlot, slotProfileErrors } from "../rules/equipment-slots";
 import {
@@ -1047,6 +1048,7 @@ export class RelisItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     return {
       ...context,
       item: this.item,
+      illustration: illustration(this.item),
       itemTypeLabel: game.i18n.localize(`TYPES.Item.${this.item.type}`),
       system,
       packageVersion: PACKAGE_VERSION,

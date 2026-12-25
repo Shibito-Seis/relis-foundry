@@ -5,6 +5,21 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { compilePack, extractPack } from "@foundryvtt/foundryvtt-cli";
 
+const graphicsUrl = new globalThis.URL(
+  "../src/data/illustrations.json",
+  import.meta.url,
+);
+const graphicIndex = fs.existsSync(graphicsUrl)
+  ? JSON.parse(fs.readFileSync(graphicsUrl, "utf8"))
+  : { images: {}, defaults: {} };
+function graphicPath(entry) {
+  const file =
+    graphicIndex.images[entry.relisId] ?? graphicIndex.defaults[entry.type];
+  return (
+    entry.img ??
+    (file ? "systems/relis/assets/icons/" + file : "icons/svg/item-bag.svg")
+  );
+}
 export const PERSONAL_SOURCE_FORMAT = "relis.personal-content";
 export const PERSONAL_SOURCE_FORMAT_VERSION = 1;
 
@@ -925,7 +940,7 @@ export function createFoundryItem(entry, manifest, packageVersion, pack) {
     _id: foundryId,
     name: entry.name,
     type: entry.type,
-    img: entry.img ?? "icons/svg/item-bag.svg",
+    img: graphicPath(entry),
     system,
     effects: clone(entry.effects ?? []),
     folder: entry.folder ? folderId(pack.id, entry.folder) : null,
@@ -966,7 +981,11 @@ export function createAncestryJournal(entry, manifest, packageVersion) {
         type: "text",
         text: {
           format: 1,
-          content: entry.system.description,
+          content:
+            '<img class="relis-journal-medallion" width="112" height="112" loading="lazy" alt="" src="' +
+            graphicPath(entry) +
+            '">' +
+            entry.system.description,
           markdown: "",
         },
         title: { show: true, level: 1 },
