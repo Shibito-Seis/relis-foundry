@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.9.5 — Sélecteurs de création
+
+- Rétablir la recherche et le défilement indépendant des résultats. Adapter le tri au contenu, conserver les choix hors filtre et synchroniser boutons, cases, surbrillance et aperçu.
+- Refuser les choix périmés des fenêtres non modales, contrôler les achats cumulés et réconcilier les compétences dépendantes.
+- Reprendre la recette en B sur The Forge après publication. 10-D3 ouvert, contenu 1.4.2 et schéma Item 7 sans migration.
+
 ## 0.9.4 — Dotations de création et inventaire
 
 - Les 52 Profils, 12 Voies et 84 Spécialisations dans chacun des deux rôles ouvrent leurs propres choix. Les lots gratuits et les achats conservent leurs provenances.

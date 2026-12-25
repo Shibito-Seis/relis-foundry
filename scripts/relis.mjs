@@ -1,6 +1,6 @@
 // src/config.ts
 var SYSTEM_ID = "relis";
-var PACKAGE_VERSION = "0.9.4";
+var PACKAGE_VERSION = "0.9.5";
 var RULES_VERSION = "1.0.0";
 var CONTENT_VERSION = "1.4.2";
 var ACTOR_TYPES = [
@@ -3930,66 +3930,6 @@ function ensureRelisId(document) {
 }
 function registerIdentityHooks() {
 	for (const documentName of DOCUMENT_NAMES) Hooks.on(`preCreate${documentName}`, ensureRelisId);
-}
-// src/services/creation-approval.ts
-var requested = "improvisedRequest", granted = "improvisedGrants";
-var users = () => Array.from(game.users ?? []);
-function needsImprovised(d) {
-	return d.resources.grantChoices?.choix === "194";
-}
-function matches(r, d) {
-	return r?.tool === "MAT-D3-194" && r.player === game.user?.id && r.draft === d.id && r.owner === d.frame.ownerId && r.id === d.resources.toolRequest && !!r.id;
-}
-function toolAuthorized(d) {
-	if (!needsImprovised(d)) return true;
-	return [...users(), game.user].some((u) => u?.isGM && u.getFlag?.("relis", granted)?.some((r) => matches(r, d)));
-}
-function pendingTools() {
-	if (!game.user?.isGM) return [];
-	return users().flatMap((u) => {
-		const r = u.getFlag?.(SYSTEM_ID, requested);
-		if (!r?.id || r.player !== u.id || r.tool !== "MAT-D3-194" || users().some((g) => g.isGM && g.getFlag?.("relis", granted)?.some((v) => v.id === r.id && v.player === r.player))) return [];
-		return [{
-			id: r.id,
-			player: u.id,
-			name: u.name,
-			draft: r.draft
-		}];
-	});
-}
-async function authorize(r) {
-	if (!game.user?.isGM) throw Error("Seul le MJ peut valider cet outil.");
-	const prior = game.user.getFlag("relis", granted) ?? [];
-	await game.user.setFlag(SYSTEM_ID, granted, [...prior.filter((v) => v.player !== r.player || v.draft !== r.draft), {
-		id: r.id,
-		player: r.player,
-		draft: r.draft,
-		owner: r.owner,
-		tool: "MAT-D3-194"
-	}]);
-}
-async function approveTool(player, id) {
-	const r = users().find((u) => u.id === player)?.getFlag?.(SYSTEM_ID, requested);
-	if (!r || !pendingTools().some((v) => v.player === player && v.id === id)) throw Error("Demande périmée.");
-	await authorize(r);
-}
-async function requestTool(d) {
-	if (!needsImprovised(d)) throw Error("Choisissez le levier de bris dans le socle commun.");
-	const r = {
-		id: crypto.randomUUID(),
-		player: game.user.id,
-		draft: d.id,
-		owner: d.frame.ownerId,
-		tool: "MAT-D3-194"
-	};
-	d.resources.toolRequest = r.id;
-	if (game.user.isGM) await authorize(r);
-	else await game.user.setFlag(SYSTEM_ID, requested, r);
-}
-async function withdrawTool(d) {
-	if (!d.resources.toolRequest) return;
-	if (game.user?.getFlag?.("relis", requested)?.id === d.resources.toolRequest) await game.user.unsetFlag(SYSTEM_ID, requested);
-	delete d.resources.toolRequest;
 }
 var material_index_default = {
 	"1": {
@@ -14724,6 +14664,7 @@ function bundle(spec, origin, sets = 2) {
 		summary: [...Array.from(names, ([name, q]) => q + " × " + name), ...rights].join(" · ")
 	};
 }
+var grants = creation_grants_default;
 function activeGrants(d) {
 	const ids = /* @__PURE__ */ new Set([
 		"base",
@@ -14762,6 +14703,178 @@ function permittedPurchase(id) {
 }
 function matchFacets(facets, criteria) {
 	return Object.entries(criteria).every(([k, values]) => !values.length || values.some((v) => facets[k]?.includes(v)));
+}
+// src/rules/catalog-navigation.ts
+var levels = [
+	"Catégorie",
+	"Famille",
+	"Sous-famille"
+];
+function visibleFacets(rows, criteria) {
+	let subset = rows;
+	const visible = {};
+	function collect(key, values) {
+		const set = visible[key] ??= /* @__PURE__ */ new Set();
+		for (const v of values) set.add(v);
+	}
+	for (const level of levels) {
+		for (const f of subset) collect(level, f[level] ?? []);
+		const selected = criteria[level]?.filter((v) => visible[level]?.has(v));
+		if (selected?.length) subset = subset.filter((f) => selected.some((v) => f[level]?.includes(v)));
+	}
+	for (const f of subset) for (const [k, v] of Object.entries(f)) if (!levels.includes(k)) collect(k, v);
+	return visible;
+}
+var groups = {
+	Famille: "Family",
+	"Sous-famille": "Subtype",
+	Accès: "Access",
+	Fonction: "Function",
+	Port: "Wear",
+	Emplacement: "Wear",
+	Technologie: "Tech",
+	"Technologie de batterie": "Tech",
+	Compatibilité: "Interface",
+	Alimentation: "Feed",
+	"Format électrique": "Format",
+	"Classe de puissance": "Power",
+	Usage: "Use",
+	Mains: "Hands",
+	Compétence: "Skill",
+	Dégâts: "Damage",
+	Source: "Source",
+	Signature: "Signature",
+	Protection: "Protection",
+	Cadence: "Rate"
+};
+function facetLabel(group, value) {
+	const key = "RELIS.Catalog." + groups[group] + "." + value;
+	if (groups[group] && /^[a-z][a-zA-Z]*$/.test(value) && game.i18n?.has?.(key)) return game.i18n.localize(key);
+	return value.charAt(0).toLocaleUpperCase("fr") + value.slice(1);
+}
+function searchTerms(facets) {
+	return Object.entries(facets).flatMap(([group, values]) => values.map((v) => facetLabel(group, v))).join(" ");
+}
+// src/rules/picker-state.ts
+var normalizeCatalogSearch = (v) => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/gu, "").trim().toLocaleLowerCase("fr");
+function orders(rows) {
+	const options = { name: "Nom" };
+	for (const [key, label] of [
+		["level", "Niveau"],
+		["price", "Prix"],
+		["mass", "Masse"]
+	]) if (new Set(rows.map((r) => r[key]).filter(Number.isFinite)).size > 1) options[key] = label;
+	return options;
+}
+function catalogView(rows, query, requested, order, selection) {
+	const allowed = visibleFacets(rows.map((r) => r.facets), requested);
+	const criteria = Object.fromEntries(Object.entries(requested).map(([k, v]) => [k, v.filter((x) => allowed[k]?.has(x))]));
+	const needle = normalizeCatalogSearch(query);
+	const visible = rows.map((r) => r.search.includes(needle) && matchFacets(r.facets, criteria));
+	const value = (r) => {
+		const n = order === "level" ? r.level : order === "price" ? r.price : order === "mass" ? r.mass : 0;
+		return Number.isFinite(n) ? Number(n) : 1e400;
+	};
+	return {
+		allowed,
+		visible,
+		indices: rows.map((_, i) => i).sort((a, b) => value(rows[a]) - value(rows[b]) || rows[a].name.localeCompare(rows[b].name, "fr")),
+		selected: selectedIndex(rows, selection),
+		count: visible.filter(Boolean).length
+	};
+}
+function purchaseAllowed(quantity, total, budget, owned = 0) {
+	return Number.isSafeInteger(quantity) && quantity > 0 && quantity + owned <= 999 && Number.isFinite(total) && total >= 0 && total <= budget;
+}
+function preventSearchSubmit(event) {
+	if (event.key === "Enter" && !event.isComposing) {
+		event.preventDefault();
+		event.stopPropagation();
+	}
+}
+function reconcileSkills(profile, required, path, free) {
+	const taken = /* @__PURE__ */ new Set([...profile, ...required]);
+	const choices = path.filter((k) => !taken.has(k));
+	for (const k of choices) taken.add(k);
+	return {
+		pathChoices: choices,
+		freeChoices: free.filter((k) => !taken.has(k))
+	};
+}
+function selectedIndex(rows, raw) {
+	if (typeof raw !== "string" && typeof raw !== "number") return null;
+	if (!/^(0|[1-9]\d*)$/u.test(String(raw))) return null;
+	const i = Number(raw);
+	return rows[i] && !rows[i].disabled ? i : null;
+}
+function paintSelection(rows, selected) {
+	rows.forEach((row, i) => {
+		const active = selected === i;
+		row.classList.toggle("is-selected", active);
+		const radio = row.querySelector("input[name=\"selection\"]");
+		if (radio && radio.checked !== active) radio.checked = active;
+		row.querySelector("[data-catalog-select-index]")?.setAttribute("aria-pressed", String(active));
+	});
+}
+// src/services/creation-approval.ts
+var requested = "improvisedRequest", granted = "improvisedGrants";
+var users = () => Array.from(game.users ?? []);
+function needsImprovised(d) {
+	return d.resources.grantChoices?.choix === "194";
+}
+function matches(r, d) {
+	return r?.tool === "MAT-D3-194" && r.player === game.user?.id && r.draft === d.id && r.owner === d.frame.ownerId && r.id === d.resources.toolRequest && !!r.id;
+}
+function toolAuthorized(d) {
+	if (!needsImprovised(d)) return true;
+	return [...users(), game.user].some((u) => u?.isGM && u.getFlag?.("relis", granted)?.some((r) => matches(r, d)));
+}
+function pendingTools() {
+	if (!game.user?.isGM) return [];
+	return users().flatMap((u) => {
+		const r = u.getFlag?.(SYSTEM_ID, requested);
+		if (!r?.id || r.player !== u.id || r.tool !== "MAT-D3-194" || users().some((g) => g.isGM && g.getFlag?.("relis", granted)?.some((v) => v.id === r.id && v.player === r.player))) return [];
+		return [{
+			id: r.id,
+			player: u.id,
+			name: u.name,
+			draft: r.draft
+		}];
+	});
+}
+async function authorize(r) {
+	if (!game.user?.isGM) throw Error("Seul le MJ peut valider cet outil.");
+	const prior = game.user.getFlag("relis", granted) ?? [];
+	await game.user.setFlag(SYSTEM_ID, granted, [...prior.filter((v) => v.player !== r.player || v.draft !== r.draft), {
+		id: r.id,
+		player: r.player,
+		draft: r.draft,
+		owner: r.owner,
+		tool: "MAT-D3-194"
+	}]);
+}
+async function approveTool(player, id) {
+	const r = users().find((u) => u.id === player)?.getFlag?.(SYSTEM_ID, requested);
+	if (!r || !pendingTools().some((v) => v.player === player && v.id === id)) throw Error("Demande périmée.");
+	await authorize(r);
+}
+async function requestTool(d) {
+	if (!needsImprovised(d)) throw Error("Choisissez le levier de bris dans le socle commun.");
+	const r = {
+		id: crypto.randomUUID(),
+		player: game.user.id,
+		draft: d.id,
+		owner: d.frame.ownerId,
+		tool: "MAT-D3-194"
+	};
+	d.resources.toolRequest = r.id;
+	if (game.user.isGM) await authorize(r);
+	else await game.user.setFlag(SYSTEM_ID, requested, r);
+}
+async function withdrawTool(d) {
+	if (!d.resources.toolRequest) return;
+	if (game.user?.getFlag?.("relis", requested)?.id === d.resources.toolRequest) await game.user.unsetFlag(SYSTEM_ID, requested);
+	delete d.resources.toolRequest;
 }
 var STARTING_EQUIPMENT_PACKAGES = [
 	[
@@ -16724,12 +16837,12 @@ function deriveCharacterCreation(draft) {
 		for (const required of constraints.requires ?? []) if (!selectedIds.has(String(required.relisId ?? ""))) diagnostics.push({
 			level: "error",
 			step: "profile",
-			message: `${selection.name} requiert ${String(required.label ?? required.relisId)}.`
+			message: `${selection.name} requiert ${String(required.label ?? "un prérequis manquant")}.`
 		});
 		for (const incompatible of constraints.incompatible ?? []) if (selectedIds.has(String(incompatible.relisId ?? ""))) diagnostics.push({
 			level: incompatible.sameSubjectOnly ? "warning" : "error",
 			step: "profile",
-			message: incompatible.sameSubjectOnly ? `${selection.name} ne peut viser le même sujet que ${String(incompatible.label ?? incompatible.relisId)} ; vérifiez que les éléments concernés sont distincts.` : `${selection.name} est incompatible avec ${String(incompatible.label ?? incompatible.relisId)}.`
+			message: incompatible.sameSubjectOnly ? `${selection.name} ne peut viser le même sujet que ${String(incompatible.label ?? "un autre choix")} ; vérifiez que les éléments concernés sont distincts.` : `${selection.name} est incompatible avec ${String(incompatible.label ?? "un autre choix")}.`
 		});
 		for (const choice of selection.catalog.creationChoices ?? []) {
 			const key = `${selection.relisId}:${String(choice.id ?? "choice")}`;
@@ -16747,7 +16860,7 @@ function deriveCharacterCreation(draft) {
 	for (const automatic of draft.body.ancestry?.catalog.automaticDrawbacks ?? []) if (!selectedIds.has(String(automatic.relisId ?? ""))) diagnostics.push({
 		level: "error",
 		step: "profile",
-		message: `${draft.body.ancestry?.name} reçoit automatiquement ${String(automatic.label ?? automatic.relisId)}.`
+		message: `${draft.body.ancestry?.name} reçoit automatiquement ${String(automatic.label ?? "un Handicap automatique")}.`
 	});
 	const validMedia = (path) => !path || /\.(?:avif|bmp|gif|jpe?g|png|svg|webp)$/iu.test(path);
 	if (!validMedia(draft.appearance.actorImage)) diagnostics.push({
@@ -16832,7 +16945,7 @@ function deriveCharacterCreation(draft) {
 		if (!packageEntry?.levelOneAvailable) diagnostics.push({
 			level: "error",
 			step: "resources",
-			message: `Le paquet ${packageEntry?.label ?? id} n’est pas compatible avec la limite d’équipement niveau 1.`
+			message: `Le paquet ${packageEntry?.label ?? "non reconnu"} n’est pas compatible avec la limite d’équipement niveau 1.`
 		});
 	}
 	return {
@@ -17056,57 +17169,6 @@ function startingPackageRows(draft) {
 		affordable: selected.has(entry.id) || entry.cost <= remaining
 	}));
 }
-// src/rules/catalog-navigation.ts
-var levels = [
-	"Catégorie",
-	"Famille",
-	"Sous-famille"
-];
-function visibleFacets(rows, criteria) {
-	let subset = rows;
-	const visible = {};
-	function collect(key, values) {
-		const set = visible[key] ??= /* @__PURE__ */ new Set();
-		for (const v of values) set.add(v);
-	}
-	for (const level of levels) {
-		for (const f of subset) collect(level, f[level] ?? []);
-		const selected = criteria[level]?.filter((v) => visible[level]?.has(v));
-		if (selected?.length) subset = subset.filter((f) => selected.some((v) => f[level]?.includes(v)));
-	}
-	for (const f of subset) for (const [k, v] of Object.entries(f)) if (!levels.includes(k)) collect(k, v);
-	return visible;
-}
-var groups = {
-	Famille: "Family",
-	"Sous-famille": "Subtype",
-	Accès: "Access",
-	Fonction: "Function",
-	Port: "Wear",
-	Emplacement: "Wear",
-	Technologie: "Tech",
-	"Technologie de batterie": "Tech",
-	Compatibilité: "Interface",
-	Alimentation: "Feed",
-	"Format électrique": "Format",
-	"Classe de puissance": "Power",
-	Usage: "Use",
-	Mains: "Hands",
-	Compétence: "Skill",
-	Dégâts: "Damage",
-	Source: "Source",
-	Signature: "Signature",
-	Protection: "Protection",
-	Cadence: "Rate"
-};
-function facetLabel(group, value) {
-	const key = "RELIS.Catalog." + groups[group] + "." + value;
-	if (groups[group] && /^[a-z][a-zA-Z]*$/.test(value) && game.i18n?.has?.(key)) return game.i18n.localize(key);
-	return value.charAt(0).toLocaleUpperCase("fr") + value.slice(1);
-}
-function searchTerms(facets) {
-	return Object.entries(facets).flatMap(([group, values]) => values.map((v) => facetLabel(group, v))).join(" ");
-}
 // src/services/character-build.ts
 var MATERIAL_PACK_IDS = [
 	"relis.material-weapons",
@@ -17267,7 +17329,7 @@ function buildSlotRows(actor) {
 }
 async function loadCatalogSelections(packId, predicate) {
 	const pack = game.packs?.get(packId);
-	if (!pack) throw new Error(`Compendium introuvable : ${packId}.`);
+	if (!pack) throw new Error("Le compendium demandé est introuvable.");
 	if (pack.visible === false) throw Error("Catalogue non accessible.");
 	const index = await pack.getIndex({ fields: [
 		"flags.relis.canonicalId",
@@ -17287,7 +17349,7 @@ async function loadCatalogSelections(packId, predicate) {
 		type: document.type,
 		img: document.img || "icons/svg/item-bag.svg",
 		catalog: JSON.parse(JSON.stringify(document.system?.catalog ?? {})),
-		level: document.system?.level === null || document.system?.level === void 0 ? null : Number(document.system.level),
+		level: document.system?.level === null || document.system?.level === void 0 ? null : Number.isFinite(Number(document.system.level)) ? Number(document.system.level) : null,
 		requirementRefs: JSON.parse(JSON.stringify(document.system?.requirementRefs ?? [])),
 		description: String(document.system?.description ?? ""),
 		referencePrice: JSON.parse(JSON.stringify(document.system?.referencePrice ?? {}))
@@ -17317,9 +17379,6 @@ async function openCatalogSelectionDocument(selection) {
 	const document = await fromUuid(selection.uuid);
 	if (!document) throw new Error(`Source de catalogue introuvable : ${selection.name}.`);
 	await renderCatalogDocumentSheet(document);
-}
-function normalizeCatalogSearch(value) {
-	return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/gu, "").toLocaleLowerCase("fr");
 }
 function plainText$1(value) {
 	const container = document.createElement("div");
@@ -17363,17 +17422,30 @@ async function openCatalogPicker(options) {
 	browser.append(status);
 	const list = document.createElement("div");
 	list.className = "relis-catalog-browser__list";
+	list.tabIndex = 0;
+	list.setAttribute("aria-label", "Résultats du catalogue");
 	const selectedIds = new Set(options.selectedRelisIds ?? []);
+	const models = [];
 	for (const [index, entry] of entries.entries()) {
 		const row = document.createElement("article");
 		row.className = "relis-catalog-browser__entry";
-		if (entry.catalog.facets && initialLevel(entry.level)) entry.catalog.facets.Niveau = [String(entry.level)];
+		if (MATERIAL_ITEM_TYPES.has(entry.type) && entry.catalog.facets && initialLevel(entry.level)) entry.catalog.facets.Niveau = [String(entry.level)];
 		row.dataset.search = normalizeCatalogSearch(`${entry.name} ${catalogMetadata(entry)} ${plainText$1(entry.description ?? "")} ${searchTerms(entry.catalog.facets ?? {})}`);
 		const input = document.createElement("input");
 		input.type = "radio";
 		input.name = "selection";
 		input.value = String(index);
 		input.disabled = selectedIds.has(entry.relisId);
+		const material = materialById.get(entry.relisId);
+		models.push({
+			name: entry.name,
+			search: row.dataset.search,
+			disabled: input.disabled,
+			facets: material ? entry.catalog.facets ?? {} : {},
+			level: entry.level ?? null,
+			price: material?.price ?? null,
+			mass: material?.g ?? null
+		});
 		input.setAttribute("aria-label", `Sélectionner ${entry.name}`);
 		const image = document.createElement("img");
 		image.src = entry.img;
@@ -17382,11 +17454,7 @@ async function openCatalogPicker(options) {
 		const strong = document.createElement("strong");
 		strong.textContent = entry.name;
 		const small = document.createElement("small");
-		small.textContent = [
-			catalogMetadata(entry),
-			materialById.get(entry.relisId)?.g != null ? materialById.get(entry.relisId).g + " g" : "",
-			selectedIds.has(entry.relisId) ? "Déjà sélectionné" : ""
-		].filter(Boolean).join(" · ");
+		small.textContent = [catalogMetadata(entry), selectedIds.has(entry.relisId) ? "Déjà sélectionné" : ""].filter(Boolean).join(" · ");
 		text.append(strong, small);
 		const actions = document.createElement("span");
 		actions.className = "relis-catalog-browser__actions";
@@ -17405,11 +17473,7 @@ async function openCatalogPicker(options) {
 	}
 	const shopping = options.budget !== void 0;
 	const facets = {};
-	for (const e of entries) {
-		const f = e.catalog.facets ?? {};
-		if (initialLevel(e.level) && MATERIAL_ITEM_TYPES.has(e.type)) f.Niveau = [String(e.level)];
-		for (const [key, values] of Object.entries(f)) for (const val of values) (facets[key] ??= /* @__PURE__ */ new Set()).add(val);
-	}
+	for (const { facets: f } of models) for (const [key, values] of Object.entries(f)) for (const val of values) (facets[key] ??= /* @__PURE__ */ new Set()).add(val);
 	const toolbar = document.createElement("div");
 	toolbar.className = "relis-browser-tools";
 	const reset = document.createElement("button");
@@ -17417,13 +17481,15 @@ async function openCatalogPicker(options) {
 	reset.textContent = "Réinitialiser";
 	const order = document.createElement("select");
 	order.setAttribute("aria-label", "Trier par");
-	for (const label of [
-		"Nom",
-		"Niveau",
-		"Prix",
-		"Masse"
-	]) order.add(new Option(label, label));
-	toolbar.append(reset, order);
+	for (const [key, label] of Object.entries(orders(models))) order.add(new Option(label, key));
+	const clear = document.createElement("button");
+	clear.type = "button";
+	clear.dataset.clearSelection = "true";
+	clear.textContent = "Désélectionner";
+	clear.disabled = true;
+	reset.dataset.reset = "true";
+	toolbar.append(reset, clear);
+	if (order.options.length > 1) toolbar.append(order);
 	const filters = document.createElement("aside");
 	filters.className = "relis-material-facets";
 	for (const [name, vals] of Object.entries(facets).sort(([a], [b]) => (levels.includes(a) ? levels.indexOf(a) : 3) - (levels.includes(b) ? levels.indexOf(b) : 3))) {
@@ -17474,7 +17540,8 @@ async function openCatalogPicker(options) {
 	root.append(browser);
 	status.textContent = `${entries.length} résultat${entries.length > 1 ? "s" : ""}.`;
 	const attachBrowserListeners = (_event, dialog) => {
-		const renderedBrowser = dialog.element.querySelector(".relis-catalog-browser");
+		const element = dialog.element;
+		const renderedBrowser = element.querySelector(".relis-catalog-browser");
 		const renderedSearch = renderedBrowser?.querySelector("input[type=\"search\"]");
 		const renderedStatus = renderedBrowser?.querySelector(".relis-catalog-browser__status");
 		const renderedList = renderedBrowser?.querySelector(".relis-catalog-browser__list");
@@ -17486,58 +17553,80 @@ async function openCatalogPicker(options) {
 		const sorter = renderedBrowser.querySelector("select");
 		const preview = renderedBrowser.querySelector(".relis-browser-preview");
 		const rows = Array.from(renderedList.querySelectorAll("article"));
+		const confirmButton = element.querySelector(".form-footer button[data-action=\"ok\"],button[data-action=\"ok\"],.form-footer button[type=\"submit\"]");
+		const clearSelection = renderedBrowser.querySelector("[data-clear-selection]");
 		function refresh() {
-			const i = renderedList?.querySelector("input[name=\"selection\"]:checked")?.value;
-			const e = i === void 0 ? null : entries[Number(i)];
+			const radio = renderedList?.querySelector("input[name=\"selection\"]:checked:not(:disabled)");
+			const selected = selectedIndex(models, radio?.value);
+			paintSelection(rows, selected);
+			const e = selected === null ? null : entries[selected];
+			clearSelection.disabled = !e;
+			let valid = !!e;
 			preview.textContent = "";
-			if (!e) return;
-			if (shopping) try {
-				const kit = purchaseBundle(e.relisId, Number(quantity?.value));
-				preview.textContent = kit.summary + " · +" + kit.grams + " g · " + kit.price + " cr · solde " + ((options.budget ?? 0) - kit.price) + " cr" + (options.owned?.includes(e.relisId) ? " · Déjà dans votre inventaire" : "");
-			} catch {
-				preview.textContent = "Quantité invalide.";
+			if (e) {
+				const prefix = radio?.closest("article")?.hidden ? "Sélection hors filtre · " : "";
+				if (shopping) {
+					const n = Number(quantity?.value);
+					try {
+						if (!Number.isSafeInteger(n) || n < 1 || n > 999) throw Error();
+						const kit = purchaseBundle(e.relisId, n);
+						const owned = options.quantities?.get(e.relisId) ?? 0;
+						valid = purchaseAllowed(n, kit.price, options.budget, owned);
+						preview.textContent = prefix + kit.summary + " · +" + kit.grams + " g · " + kit.price + " cr · solde " + (options.budget - kit.price) + " cr" + (options.owned?.includes(e.relisId) ? " · Déjà dans votre inventaire" : "") + (!valid ? owned + n > 999 ? " · Limite de 999 unités" : " · Solde insuffisant" : "");
+					} catch {
+						preview.textContent = "Quantité invalide.";
+						valid = false;
+					}
+				} else preview.textContent = prefix + e.name;
 			}
-			else preview.textContent = e.name;
+			if (confirmButton) confirmButton.disabled = !valid;
+			return valid;
 		}
-		const filter = () => {
-			const query = normalizeCatalogSearch(renderedSearch.value.trim());
+		clearSelection.onclick = () => {
+			for (const input of renderedList.querySelectorAll("input[name=\"selection\"]")) input.checked = false;
+			refresh();
+		};
+		renderedSearch.addEventListener("keydown", preventSearchSubmit, true);
+		renderedBrowser.closest("form")?.addEventListener("submit", (event) => {
+			if (event.submitter?.dataset.action === "cancel") return;
+			if (!refresh()) {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+			}
+		}, true);
+		const filter = (sort = false) => {
+			const query = renderedSearch.value;
 			const criteria = {};
 			for (const option of renderedBrowser.querySelectorAll("[data-facet]:checked")) (criteria[option.dataset.facet] ??= []).push(option.value);
-			const allowed = visibleFacets(entries.map((e) => e.catalog.facets ?? {}), criteria);
+			const checked = renderedList.querySelector("input[name=\"selection\"]:checked");
+			const view = catalogView(models, query, criteria, sorter?.value ?? "name", checked ? Number(checked.value) : null);
+			const { allowed } = view;
+			if (sort) {
+				for (const i of view.indices) renderedList.append(rows[i]);
+				paintSelection(rows, view.selected);
+			}
 			for (const details of renderedBrowser.querySelectorAll("details[data-group]")) {
 				const group = details.dataset.group;
 				details.hidden = !allowed[group]?.size;
 				for (const el of details.querySelectorAll("input[data-facet]")) {
 					const hide = !allowed[group]?.has(el.value);
 					el.closest("label").hidden = hide;
-					if (hide && el.checked) {
-						el.checked = false;
-						criteria[group] = criteria[group].filter((v) => v !== el.value);
-					}
+					if (hide) el.checked = false;
 				}
 			}
-			let visible = 0;
 			rows.forEach((row, i) => {
-				const match = (!query || (row.dataset.search ?? "").includes(query)) && matchFacets(entries[i]?.catalog.facets ?? {}, criteria);
-				row.hidden = !match;
-				if (match) visible++;
+				row.hidden = !view.visible[i];
 			});
-			renderedStatus.textContent = visible + " / " + rows.length + " résultats";
+			renderedList.scrollTop = 0;
+			renderedStatus.textContent = view.count ? view.count + " / " + rows.length + " résultats" : "Aucun résultat pour cette recherche ou ces filtres.";
 			refresh();
 		};
-		sorter.onchange = () => {
-			const value = (i) => {
-				const entry = entries[i], item = materialById.get(entry.relisId);
-				return (sorter.value === "Niveau" ? entry.level : sorter.value === "Prix" ? item?.price : item?.g) ?? 1e400;
-			};
-			for (const i of rows.map((_, i) => i).sort((i, j) => (sorter.value === "Nom" ? 0 : value(i) - value(j)) || entries[i].name.localeCompare(entries[j].name, "fr"))) renderedList.append(rows[i]);
-		};
-		renderedBrowser.querySelector(".relis-browser-tools button:not([data-fold])").onclick = () => {
+		if (sorter) sorter.onchange = () => filter(true);
+		renderedBrowser.querySelector("[data-reset]").onclick = () => {
 			renderedSearch.value = "";
 			for (const el of renderedBrowser.querySelectorAll("[data-facet]")) el.checked = false;
-			sorter.selectedIndex = 0;
-			sorter.dispatchEvent(new Event("change"));
-			filter();
+			if (sorter) sorter.selectedIndex = 0;
+			filter(true);
 		};
 		box?.addEventListener("change", (event) => {
 			const group = event.target.dataset.facet;
@@ -17560,15 +17649,13 @@ async function openCatalogPicker(options) {
 				refresh();
 			}
 		});
-		renderedSearch.addEventListener("input", filter);
+		renderedSearch.addEventListener("input", () => filter());
 		for (const button of renderedList.querySelectorAll("[data-catalog-select-index]")) button.addEventListener("click", () => {
 			const index = Number(button.dataset.catalogSelectIndex);
 			const radio = renderedList.querySelector(`input[name="selection"][value="${index}"]`);
 			if (!radio || radio.disabled) return;
 			radio.checked = true;
 			refresh();
-			for (const candidate of renderedList.querySelectorAll("article")) candidate.classList.remove("is-selected");
-			radio.closest("article")?.classList.add("is-selected");
 		});
 		for (const button of renderedList.querySelectorAll("[data-catalog-read-index]")) button.addEventListener("click", () => {
 			const entry = entries[Number(button.dataset.catalogReadIndex)];
@@ -17594,11 +17681,14 @@ async function openCatalogPicker(options) {
 		rejectClose: false,
 		render: attachBrowserListeners
 	});
-	if (!result || result.selection === void 0 || result.selection === "") return null;
-	const selection = entries[Number(result.selection)] ?? null;
+	if (!result) return null;
+	const index = selectedIndex(models, result.selection);
+	if (index === null) return null;
+	const selection = entries[index] ?? null;
 	if (selection && options.predicate && !options.predicate(selection)) throw Error("Sélection non autorisée.");
 	if (selection && shopping) {
 		const count = Number(result.quantity ?? 1);
+		if (!Number.isSafeInteger(count) || count <= 0 || count + (options.quantities?.get(selection.relisId) ?? 0) > 999) throw Error("Quantité invalide.");
 		if (purchaseBundle(selection.relisId, count).price > (options.budget ?? 0)) throw Error("Solde insuffisant.");
 		selection.catalog.creationPurchaseQuantity = count;
 	}
@@ -17753,7 +17843,7 @@ async function selectedItemSources(draft, plan) {
 	const piles = /* @__PURE__ */ new Map();
 	for (const line of lines) {
 		const selection = catalog.get(line.relisId);
-		if (!selection) throw Error("Source de matériel manquante · " + line.relisId);
+		if (!selection) throw Error("Source de matériel manquante · " + (materialById.get(line.relisId)?.name ?? "objet inconnu"));
 		if (!cache.has(line.relisId)) cache.set(line.relisId, await embeddedSource(selection));
 		const data = structuredClone(cache.get(line.relisId));
 		const system = data.system, row = stock[line.key];
@@ -18012,7 +18102,7 @@ async function performCharacterFinalization(draft) {
 		for (const u of updates) for (const [path, value] of Object.entries(u)) {
 			if (path === "_id") continue;
 			const observed = getPath(saved.items.get(u._id), path);
-			if (typeof value !== "object" || value === null ? observed !== value : observed?.uuid !== value.uuid || observed?.relisId !== value.relisId) throw Error("Échec du raccordement · " + path);
+			if (typeof value !== "object" || value === null ? observed !== value : observed?.uuid !== value.uuid || observed?.relisId !== value.relisId) throw Error("Le raccordement des objets du personnage a échoué.");
 		}
 		for (const [path, expected] of Object.entries(references)) {
 			const read = getPath(saved, path);
@@ -18021,7 +18111,7 @@ async function performCharacterFinalization(draft) {
 				(x?.ref ?? x)?.relisId,
 				x?.sourceRef?.uuid
 			]));
-			if (ids(read) !== ids(expected)) throw Error("Référence non persistée · " + path);
+			if (ids(read) !== ids(expected)) throw Error("Une référence du personnage n’a pas été enregistrée.");
 		}
 		await saved.update({
 			"flags.relis.characterCreation.status": "complete",
@@ -18178,7 +18268,7 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 		const freeSelected = new Set(this.draft.skills.freeChoices);
 		const qualifiedSkills = qualifiedSkillKeys(this.draft);
 		const favoriteSkills = new Set(this.draft.skills.favorites);
-		const skillLabel = (key) => SKILL_DEFINITIONS[key]?.[0] ?? key;
+		const skillLabel = (key) => SKILL_DEFINITIONS[key]?.[0] ?? "Compétence non reconnue";
 		const profileSkillRows = profileSkills.map((key) => ({
 			key,
 			label: skillLabel(key),
@@ -18227,6 +18317,7 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 		if (!toolApproved) projection.errors.push("Accord explicite du MJ requis pour cet outil improvisé.");
 		const equipmentGrantSources = projection.grants.map((g) => ({
 			...g,
+			hiddenChoice: this.narrowed[g.id] && g.chosen && !g.chosen.lines.some((l) => l.relisId === this.narrowed[g.id]) ? g.chosen.summary : "",
 			hasItems: g.opts.some((x) => x.lines.length),
 			opts: g.opts.filter((x) => !this.narrowed[g.id] || x.lines.some((l) => l.relisId === this.narrowed[g.id]))
 		}));
@@ -18262,7 +18353,7 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 				id: user.id,
 				name: user.name
 			})),
-			bodyNatureLabel: BODY_NATURE_LABELS$1[this.draft.body.nature] ?? this.draft.body.nature,
+			bodyNatureLabel: BODY_NATURE_LABELS$1[this.draft.body.nature] ?? "Nature à préciser",
 			sizeOptions: [
 				{
 					key: "small",
@@ -18406,7 +18497,7 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 					unitPrice: unitPrice.toLocaleString("fr-FR"),
 					subtotal: (quantity * unitPrice).toLocaleString("fr-FR"),
 					decreaseDisabled: quantity <= 1,
-					increaseDisabled: unitPrice > remainingCredits
+					increaseDisabled: quantity >= 999 || unitPrice > remainingCredits
 				};
 			}),
 			startingPackageRows: startingPackageRows(this.draft).map((entry) => ({
@@ -18429,6 +18520,11 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 			const path = field.dataset.draftPath;
 			if (!path) return;
 			const value = field instanceof HTMLInputElement && field.type === "checkbox" ? field.checked : field instanceof HTMLInputElement && field.type === "number" ? Number(field.value) : field.value;
+			if (path === "path.secondaryScheme" && this.draft.path.secondarySpecializations.length > secondarySpecializationCount(value)) {
+				field.value = this.draft.path.secondaryScheme;
+				ui.notifications.warn("Retirez les Spécialisations secondaires en trop avant de changer de schéma.");
+				return;
+			}
 			setDraftValue(this.draft, path, value);
 			if (path === "body.ancestryProfileId") setDraftValue(this.draft, "resources.energyProfileId", value);
 			if (path === "resources.energyProfileId") setDraftValue(this.draft, "body.ancestryProfileId", value);
@@ -18445,8 +18541,12 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 				ui.notifications.warn(`Ce choix est limité à ${maximum} sélection${maximum > 1 ? "s" : ""}.`);
 			}
 			const values = checked.map((entry) => entry.value);
+			if (Number.isFinite(maximum) && maximum >= 0) {
+				for (const peer of root.querySelectorAll("[data-draft-array]")) if (peer.dataset.draftArray === path && !peer.checked && values.length >= maximum) peer.disabled = true;
+			}
 			setDraftValue(this.draft, path, values);
 			if (path.startsWith("skills.") && path !== "skills.favorites") {
+				Object.assign(this.draft.skills, reconcileSkills(this.draft.skills.profileChoices, pathSkillKeys(this.draft).required, this.draft.skills.pathChoices, this.draft.skills.freeChoices));
 				const qualified = new Set(qualifiedSkillKeys(this.draft));
 				this.draft.skills.favorites = this.draft.skills.favorites.filter((key) => qualified.has(key));
 			}
@@ -18522,6 +18622,8 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 				const journal = (await pack.getDocuments()).find((entry) => entry.flags?.relis?.ancestryRelisId === relisId);
 				if (!journal) throw new Error("Entrée encyclopédique d’Ascendance introuvable.");
 				await journal.sheet?.render(true);
+				if (typeof journal.sheet?.bringToFront === "function") journal.sheet.bringToFront();
+				else journal.sheet?.bringToTop?.();
 				return;
 			}
 			if (action === "open-selection") {
@@ -18641,6 +18743,23 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 	}
 	narrowed = {};
 	async pick(kind, button) {
+		const context = () => JSON.stringify([
+			this.draft.body.ancestry?.relisId,
+			this.draft.profile.profile?.relisId,
+			this.draft.profile.origin?.relisId,
+			this.draft.resources.purchasedPackageIds,
+			this.draft.path,
+			this.draft.talents,
+			this.draft.profile.advantages,
+			this.draft.profile.drawbacks,
+			this.draft.assignments,
+			this.draft.resources.purchasedEquipment,
+			this.draft.completedActorUuid
+		]);
+		const opened = context();
+		const ensureCurrent = () => {
+			if (!this.element?.isConnected || opened !== context()) throw Error("Le brouillon a changé. Rouvrez ce choix pour consulter les possibilités actuelles.");
+		};
 		if (kind === "grantedEquipment") {
 			const id = button?.dataset.grantSourceId ?? "", g = activeGrants(this.draft).find((x) => x.id === id);
 			if (!g) return;
@@ -18651,6 +18770,7 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 				predicate: (e) => allowed.has(e.relisId)
 			});
 			if (entry) {
+				ensureCurrent();
 				this.narrowed[id] = entry.relisId;
 				await this.render(true);
 			}
@@ -18699,7 +18819,7 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 				title: "Choisir la Spécialisation Principale",
 				packId: "relis.progression-specializations",
 				path: "path.primarySpecialization",
-				predicate: (entry) => Boolean(path && entry.catalog.pathName === path.name)
+				predicate: (entry) => Boolean(path && entry.catalog.pathName === path.name) && !this.draft.path.secondarySpecializations.some((s) => s.relisId === entry.relisId)
 			},
 			secondarySpecialization: {
 				title: "Ajouter une Spécialisation secondaire",
@@ -18781,12 +18901,14 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 			pickerOptions.budget = remainingPhysicalCredits(this.draft);
 			pickerOptions.owned = equipmentPlan(this.draft).all.map((l) => l.relisId);
 			pickerOptions.selectedRelisIds = [];
+			pickerOptions.quantities = new Map(this.draft.resources.purchasedEquipment.map((x) => [x.relisId, purchaseQuantity(x)]));
 		}
 		if (configuration.packIds) pickerOptions.packIds = configuration.packIds;
 		else if (configuration.packId) pickerOptions.packId = configuration.packId;
 		else throw new Error("Aucun catalogue n’est configuré pour ce choix.");
 		const choice = await openCatalogPicker(pickerOptions);
 		if (!choice) return;
+		ensureCurrent();
 		if (kind === "purchasedEquipment") {
 			const qty = Number(choice.catalog.creationPurchaseQuantity ?? 1);
 			if (purchaseBundle(choice.relisId, qty).price > remainingPhysicalCredits(this.draft)) throw Error("Solde insuffisant.");
@@ -18799,6 +18921,17 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 			}
 			choice.catalog.creationPurchaseUnitPrice = purchaseBundle(choice.relisId, 1).price;
 		}
+		const automaticDrawbacks = [];
+		if (kind === "ancestry") {
+			for (const automatic of choice.catalog.automaticDrawbacks ?? []) {
+				const [drawback] = await loadCatalogSelections("relis.creation-drawbacks", (entry) => entry.relisId === automatic.relisId);
+				if (!drawback) throw new Error(`Le Handicap automatique ${String(automatic.label ?? "de cette Ascendance")} est introuvable.`);
+				drawback.catalog.selectedValue = Number(automatic.selectedValue);
+				drawback.catalog.creationAutomatic = true;
+				automaticDrawbacks.push(drawback);
+			}
+			ensureCurrent();
+		}
 		setDraftValue(this.draft, configuration.path, configuration.multiple ? [...Array.from(current ?? []), choice] : choice);
 		if (kind === "ancestry") {
 			this.draft.body.nature = String(choice.catalog.bodyNature ?? "biological");
@@ -18807,14 +18940,9 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 			this.draft.resources.energyProfileId = "";
 			this.draft.talents.ancestryTalent = null;
 			this.draft.profile.drawbacks = this.draft.profile.drawbacks.filter((entry) => entry.catalog.creationAutomatic !== true);
-			for (const automatic of choice.catalog.automaticDrawbacks ?? []) {
-				const [drawback] = await loadCatalogSelections("relis.creation-drawbacks", (entry) => entry.relisId === automatic.relisId);
-				if (!drawback) throw new Error(`Le Handicap automatique ${String(automatic.label ?? automatic.relisId)} est introuvable.`);
-				drawback.catalog.selectedValue = Number(automatic.selectedValue);
-				drawback.catalog.creationAutomatic = true;
-				this.draft.profile.drawbacks.push(drawback);
-			}
+			this.draft.profile.drawbacks.push(...automaticDrawbacks);
 		}
+		if (kind === "primarySpecialization") this.draft.talents.primaryTalent = null;
 		if (kind === "profile") {
 			this.draft.profile.profileAttributeChoices = [];
 			this.draft.profile.profilePenalty = "";
@@ -18834,13 +18962,22 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 		}
 		await this.saveAndRender();
 	}
-	async save() {
+	pendingSave = Promise.resolve();
+	save() {
+		const next = this.pendingSave.then(() => this.persist());
+		this.pendingSave = next.catch(() => {});
+		return next;
+	}
+	async persist() {
 		if (!needsImprovised(this.draft)) await withdrawTool(this.draft);
+		const knownSkills = new Set(qualifiedSkillKeys(this.draft));
+		this.draft.skills.favorites = this.draft.skills.favorites.filter((key) => knownSkills.has(key));
 		const active = activeGrants(this.draft);
+		for (const id of Object.keys(this.narrowed)) if (!active.some((g) => g.id === id)) delete this.narrowed[id];
 		this.draft.resources.equipmentPending = active.some((g) => !g.chosen);
 		for (const [id, value] of Object.entries(this.draft.resources.grantChoices ?? {})) if (!active.some((g) => g.id === id && g.options.includes(value))) {
 			delete this.draft.resources.grantChoices[id];
-			ui.notifications.warn("Dotation à revoir après changement de source · " + id);
+			ui.notifications.warn("Dotation à revoir après changement de source · " + (grants.find((g) => g.id === id)?.label ?? "ancienne sélection"));
 		}
 		const drafts = await readDrafts();
 		drafts[this.draft.id] = clone(this.draft);
@@ -21376,6 +21513,8 @@ var RelisActorSheet = class extends HandlebarsApplicationMixin$1(ActorSheetV2) {
 		});
 		if (!choice) return;
 		try {
+			const selectedNow = buildSlotRows(this.actor).find((slot) => slot.key === slotKey)?.items.filter((item) => item.selected).map((item) => item.relisId) ?? [];
+			if (!this.actor.isOwner && !game.user?.isGM || JSON.stringify(selectedNow) !== JSON.stringify(selectedRelisIds) || slotKey === "primarySpecialization" && String(this.actor.system.build?.pathRef?.labelSnapshot ?? "") !== pathName) throw Error("La fiche a changé. Rouvrez le sélecteur pour actualiser les choix.");
 			await assignBuildSelection(this.actor, slotKey, choice);
 			ui.notifications.info(`${choice.name} est rattaché à la fiche.`);
 			await this.render({ force: true });

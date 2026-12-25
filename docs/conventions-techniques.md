@@ -30,6 +30,10 @@ Organiser les compendiums par catégories et sous-catégories pertinentes avec r
 - Distinguer les dotations gratuites de Profil, Voie et Spécialisations selon leurs règles du budget personnel supplémentaire de 5 000 crédits. Autoriser paquetages prédéfinis et objets individuels admissibles, seuls ou combinés. Conserver le solde et empêcher tout double décompte. Laisser en attente une attribution ambiguë.
 - Modifier ces règles uniquement sur décision explicite ou référence canonique plus récente.
 
+## Sélecteurs 0.9.5
+
+Garder les indices de catalogue indépendants de l’ordre des lignes. Après le rendu de DialogV2, lier les commandes aux éléments réellement rendus. Préserver le contexte pendant la lecture. Recontrôler les restrictions au retour des sélecteurs non modaux.
+
 ## Création et matériel 0.9.4
 
 Les corrections par identifiant et les ajouts résident dans content/personal/material-rules.json. Comparer les sources avec tools/import-k2-bible.mjs en passant --bible, le chemin du référentiel, --dry-run et --audit-material. Une simulation ne supprime aucun pack. Le contrôle k2-content compare les fiches à material-index.json. Toute modification du catalogue exige de maintenir les trois représentations alignées.
