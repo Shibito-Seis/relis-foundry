@@ -62,7 +62,18 @@ const inventoryServiceSource = fs.readFileSync(
 const personalContent = validatePersonalContent(root);
 
 assert.equal(manifest.id, "relis");
-assert.equal(manifest.title, "RE:LIS — RE: Lost in Space");
+assert.equal(manifest.title, "RE:LiS - Origin's");
+assert.equal(french.RELIS.Name, manifest.title);
+const headings = fs
+  .readFileSync(path.join(root, "CHANGELOG.md"), "utf8")
+  .split(/\r?\n/u)
+  .filter((line) => line.startsWith("## "));
+assert.equal(
+  headings.filter((line) => line.trim().split(/\s+/u)[1] === manifest.version)
+    .length,
+  1,
+  "CHANGELOG.md doit contenir exactement une entrée pour " + manifest.version,
+);
 assert.equal(manifest.version, packageJson.version);
 assert.equal(manifest.compatibility.minimum, "14");
 assert.equal(manifest.compatibility.maximum, "14");
@@ -73,7 +84,7 @@ assert.equal(
 );
 assert.equal(
   french.RELIS?.Ready,
-  "RE:LIS {version} est chargé.",
+  manifest.title + " {version} est chargé.",
   "Le message de chargement doit accepter la version courante",
 );
 assert.match(

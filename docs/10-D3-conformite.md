@@ -1,8 +1,8 @@
-# 10-D3 — Matrice de conformité v0.9.5
+# 10-D3 — Matrice de conformité v0.9.6
 
 Base exacte : Bible v172, audit personnel 0.8.4 validé et catalogues canoniques 10-K2-P. 10-D3 reste en recette jusqu’à validation explicite de l’utilisateur.
 
-| Exigence canonique                       | Implémentation v0.9.5                                                                                                                                                 | Contrôle automatisé                                        | Recette |
+| Exigence canonique                       | Implémentation v0.9.6                                                                                                                                                 | Contrôle automatisé                                        | Recette |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------- |
 | Douze étapes dans l’ordre validé         | Voie en 5, Attributs en 6, Compétences en 7 ; navigation latérale à icônes et pied fixe                                                                               | `character-creation.test.ts`                               | B1      |
 | Brouillon reprenable sans Actor partiel  | Flag utilisateur versionné, sauvegarde automatique/manuelle ; `Actor.create` uniquement à la confirmation                                                             | tests du modèle et inspection de source                    | B2–B3   |
@@ -26,7 +26,7 @@ Base exacte : Bible v172, audit personnel 0.8.4 validé et catalogues canoniques
 | Permissions                              | boutons d’écriture rendus avec `data-owner-control`, services revérifiant propriétaire/MJ                                                                             | test de gabarit                                            | C4      |
 | Journaux d’Ascendance                    | 26 `JournalEntry` dérivées des descriptions des Ascendances sélectionnables                                                                                           | `ancestry-journals.test.js`, compilation LevelDB           | D1      |
 | DialogV2 0.4.1                           | racine `div` nue ; classe portée par l’enfant du navigateur                                                                                                           | test de source et non-régressions existantes               | D3      |
-| Schéma et migrations                     | paquet 0.9.5, contenu 1.4.2, schéma Item 7, aucune migration                                                                                                          | manifeste, tests, validation du paquet                     | A/D     |
+| Schéma et migrations                     | paquet 0.9.6, contenu 1.4.3, schéma Item 7, aucune migration                                                                                                          | manifeste, tests, validation du paquet                     | A/D     |
 
 ## Frontières conservées
 
@@ -47,7 +47,7 @@ Base exacte : Bible v172, audit personnel 0.8.4 validé et catalogues canoniques
 | E6        | Provenance, occurrence, UUID local, relecture et reprise      | verifyOccurrences, essai de panne sur monde jetable requis     | E6      |
 | Portage   | Masse des occurrences, seuils du corps si disponibles         | carriedMass et projection                                      | F       |
 
-## Consolidation 0.9.4
+## Consolidation 0.9.5
 
 | Domaine      | Contrôle automatisé dans consolidation.test.js                                                       | Recette |
 | ------------ | ---------------------------------------------------------------------------------------------------- | ------- |
@@ -68,8 +68,14 @@ Deux approvisionnements historiques hors création restent à arbitrer. Le laser
 | Compétences, choix multiples et sources | picker-state, character-creation, creation-loadout | C et D6, quotas et persistance          |
 | Budget et finalisation                  | picker-state, consolidation, creation-transaction  | E et F, annulation et acteurs existants |
 
-Les tests locaux ne mesurent ni la disposition des fenêtres, ni le focus ou la sérialisation des formulaires par Foundry. La recette 0.9.5 reprend en B.
+Les tests locaux ne mesurent ni la disposition des fenêtres, ni le focus ou la sérialisation des formulaires par Foundry. La recette 0.9.6 reprend en E4 avec les illustrations puis en E6.
 
 ## État
 
-Le code et les documents sont construits et contrôlés localement. Cela ne vaut pas validation fonctionnelle : 10-D3 demeure ouvert jusqu’au retour explicite sur `RE-LIS_Recette10_D3_v0.9.5.md`.
+Le code et les documents sont construits et contrôlés localement. Cela ne vaut pas validation fonctionnelle : 10-D3 demeure ouvert jusqu’au retour explicite sur `RE-LIS_Recette10_D3_v0.9.6.md`.
+
+### Achats libres et recette 0.9.6
+
+Les dotations restent complètes et gratuites, les huit paquetages complets et remisés. Le catalogue libre ne fournit que la quantité demandée ou le contenu commercial du conditionnement. Les compléments commencent à zéro. Le moteur d’équipement et les règles de munitions déterminent la compatibilité. Le catalogue de création filtre séparément l’admissibilité. Aucune relation ne se déduit d’un nom ou d’une simple absence de restriction. L’Ancrage de parade (138) sans hôte documenté ne devient donc pas un accessoire universel.
+
+Une commande valide ajoute ensemble les lignes facturées et éditables séparément. Aucune installation, liaison ou charge automatique. Une dépendance manquante avertit sans bloquer. Tester l’annulation, les cumuls, le budget, la masse, les quantités déjà acquises et la reprise d’un ancien panier. Couverture par optional-purchases.test.js, creation-loadout.test.ts et illustrations.test.js, puis contrôle graphique et fonctionnel en MJ. Reprise ciblée E4 et images, directement E6 puis F. D3 et ses sous-tests restent reportés. 10-D3 ouvert.

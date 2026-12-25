@@ -1,8 +1,8 @@
 // src/config.ts
 var SYSTEM_ID = "relis";
-var PACKAGE_VERSION = "0.9.5";
+var PACKAGE_VERSION = "0.9.6";
 var RULES_VERSION = "1.0.0";
-var CONTENT_VERSION = "1.4.2";
+var CONTENT_VERSION = "1.4.3";
 var ACTOR_TYPES = [
 	"character",
 	"npc",
@@ -1244,7 +1244,7 @@ function normalizeItemSystem(value, physical, idFactory = createRelisId) {
 			...meta,
 			schemaVersion: "7",
 			rulesVersion: text(meta.rulesVersion, "1.0.0") || "1.0.0",
-			contentVersion: text(meta.contentVersion, "1.4.2") || "1.4.2",
+			contentVersion: text(meta.contentVersion, "1.4.3") || "1.4.3",
 			relisId: text(meta.relisId) || createWorldItemId(idFactory),
 			sourceRef: normalizeReference(meta.sourceRef),
 			sourceVersion: text(meta.sourceVersion),
@@ -3930,6 +3930,1350 @@ function ensureRelisId(document) {
 }
 function registerIdentityHooks() {
 	for (const documentName of DOCUMENT_NAMES) Hooks.on(`preCreate${documentName}`, ensureRelisId);
+}
+// src/rules/inventory.ts
+var LOAD_KEYS = [
+	"mass",
+	"volume",
+	"bulk"
+];
+function finite$1(value) {
+	if (value === null || value === void 0 || value === "") return null;
+	const number = Number(value);
+	return Number.isFinite(number) ? number : null;
+}
+function stableValue(value) {
+	if (Array.isArray(value)) return value.map(stableValue);
+	if (!value || typeof value !== "object") return value;
+	return Object.fromEntries(Object.entries(value).sort(([first], [second]) => first.localeCompare(second)).map(([key, child]) => [key, stableValue(child)]));
+}
+function clone$1(value) {
+	return JSON.parse(JSON.stringify(value));
+}
+function referenceIdentity(reference) {
+	if (!reference || typeof reference !== "object") return "";
+	const value = reference;
+	const relisId = String(value.relisId ?? "").trim();
+	if (relisId) return `relis:${relisId}`;
+	const uuid = String(value.uuid ?? "").trim();
+	if (uuid) return `uuid:${uuid}`;
+	return "";
+}
+function itemIdentityKeys(item) {
+	const relisId = String(item.system.meta?.relisId ?? "").trim();
+	return [
+		relisId ? `relis:${relisId}` : "",
+		item.uuid ? `uuid:${item.uuid}` : "",
+		`id:${item.id}`
+	].filter(Boolean);
+}
+function itemIndex(items) {
+	const index = /* @__PURE__ */ new Map();
+	for (const item of items) for (const identity of itemIdentityKeys(item)) index.set(identity, item);
+	return index;
+}
+function referencedItem(reference, index) {
+	const identity = referenceIdentity(reference);
+	if (!identity) return null;
+	const exact = index.get(identity);
+	if (exact) return exact;
+	if (identity.startsWith("uuid:")) {
+		const id = identity.slice(5).split(".").at(-1);
+		return id ? index.get(`id:${id}`) ?? null : null;
+	}
+	return null;
+}
+function ownLoad(item) {
+	const physical = item.system.physical ?? {};
+	const quantity = Math.max(0, finite$1(physical.quantity) ?? 0);
+	const total = (value) => {
+		const each = finite$1(value);
+		return each === null ? null : Number((Math.max(0, each) * quantity).toPrecision(12));
+	};
+	const ownMass = total(physicalUnitMass(physical));
+	const ammunitionMass = internalAmmunitionMass(item);
+	return {
+		mass: ownMass === null || ammunitionMass === null ? null : Number((ownMass + ammunitionMass).toPrecision(12)),
+		volume: total(physical.volumeEach),
+		bulk: total(physical.bulkEach),
+		units: String(physical.unit ?? "count") === "count" ? quantity : quantity > 0 ? 1 : 0
+	};
+}
+/** Internal magazines and separate chambers are snapshots, not duplicate Items. */
+function internalAmmunitionMass(item) {
+	const profile = item.type === "weapon" ? item.system.weaponProfile : ["armor", "equipment"].includes(item.type) ? item.system.supplyProfile : null;
+	if (!profile) return 0;
+	const segments = [...Array.from(profile.loadSequence ?? []), ...Array.from(profile.chamberLoad ?? [])];
+	let total = 0;
+	for (const segment of segments) {
+		const quantity = Number(segment.quantity);
+		const massEach = finite$1(segment.massEach);
+		if (!Number.isSafeInteger(quantity) || quantity <= 0 || massEach === null) return null;
+		total += quantity * massEach;
+	}
+	return Number(total.toPrecision(12));
+}
+function addLoads(loads) {
+	const sumKnown = (key) => {
+		if (loads.some((load) => load[key] === null)) return null;
+		return Number(loads.reduce((sum, load) => sum + Number(load[key]), 0).toPrecision(12));
+	};
+	return {
+		mass: sumKnown("mass"),
+		volume: sumKnown("volume"),
+		bulk: sumKnown("bulk"),
+		units: Number(loads.reduce((sum, load) => sum + load.units, 0).toPrecision(12))
+	};
+}
+function parentMap(items) {
+	const index = itemIndex(items);
+	const parents = /* @__PURE__ */ new Map();
+	const orphans = /* @__PURE__ */ new Set();
+	const diagnostics = [];
+	for (const item of items) {
+		const reference = item.system.physical?.containerRef;
+		if (!referenceIdentity(reference)) {
+			parents.set(item.id, null);
+			continue;
+		}
+		const parent = referencedItem(reference, index);
+		if (!parent || parent.type !== "container") {
+			parents.set(item.id, null);
+			orphans.add(item.id);
+			diagnostics.push({
+				level: "error",
+				itemId: item.id,
+				message: `${item.name} référence un conteneur absent ou invalide.`
+			});
+			continue;
+		}
+		parents.set(item.id, parent.id);
+	}
+	return {
+		parents,
+		orphans,
+		diagnostics
+	};
+}
+function childrenMap(items, parents) {
+	const children = /* @__PURE__ */ new Map();
+	for (const item of items) {
+		const parentId = parents.get(item.id) ?? null;
+		const siblings = children.get(parentId) ?? [];
+		siblings.push(item);
+		children.set(parentId, siblings);
+	}
+	for (const siblings of children.values()) siblings.sort((first, second) => first.name.localeCompare(second.name, "fr", { sensitivity: "base" }));
+	return children;
+}
+function cyclicIds(items, parents) {
+	const result = /* @__PURE__ */ new Set();
+	for (const item of items) {
+		const path = [];
+		const positions = /* @__PURE__ */ new Map();
+		let current = item.id;
+		while (current) {
+			const prior = positions.get(current);
+			if (prior !== void 0) {
+				for (const member of path.slice(prior)) result.add(member);
+				break;
+			}
+			positions.set(current, path.length);
+			path.push(current);
+			current = parents.get(current) ?? null;
+		}
+	}
+	return result;
+}
+function subtreeLoadFor(itemId, byId, children, cache, path = /* @__PURE__ */ new Set()) {
+	const cached = cache.get(itemId);
+	if (cached) return cached;
+	const item = byId.get(itemId);
+	if (!item || path.has(itemId)) return {
+		mass: null,
+		volume: null,
+		bulk: null,
+		units: 0
+	};
+	const nextPath = new Set(path).add(itemId);
+	const load = addLoads([ownLoad(item), ...(children.get(itemId) ?? []).map((child) => subtreeLoadFor(child.id, byId, children, cache, nextPath))]);
+	cache.set(itemId, load);
+	return load;
+}
+function containerUsageFor(itemId, byId, children, cache) {
+	return addLoads((children.get(itemId) ?? []).map((child) => subtreeLoadFor(child.id, byId, children, cache)));
+}
+function capacityDiagnostics(items, children) {
+	const byId = new Map(items.map((item) => [item.id, item]));
+	const cache = /* @__PURE__ */ new Map();
+	const diagnostics = [];
+	for (const container of items.filter((item) => item.type === "container")) {
+		const capacity = container.system.capacity ?? {};
+		const usage = containerUsageFor(container.id, byId, children, cache);
+		for (const key of [...LOAD_KEYS, "units"]) {
+			const maximum = finite$1(capacity[key]);
+			if (maximum === null) continue;
+			const used = usage[key];
+			if (used === null) diagnostics.push({
+				level: "error",
+				itemId: container.id,
+				message: `${container.name} : capacité ${key} invérifiable, une valeur unitaire manque.`
+			});
+			else if (used > maximum) diagnostics.push({
+				level: "error",
+				itemId: container.id,
+				message: `${container.name} dépasse sa capacité ${key} (${used}/${maximum}).`
+			});
+		}
+	}
+	return diagnostics;
+}
+function presentInventory(incoming) {
+	const items = incoming.filter((item) => isPhysicalItemType(item.type));
+	const { parents, orphans, diagnostics } = parentMap(items);
+	const cycles = cyclicIds(items, parents);
+	for (const itemId of cycles) {
+		const item = items.find((candidate) => candidate.id === itemId);
+		diagnostics.push({
+			level: "error",
+			itemId,
+			message: `${item?.name ?? "Item"} appartient à une boucle de conteneurs.`
+		});
+	}
+	for (const container of items.filter((item) => item.type === "container")) {
+		if (Number(container.system.physical?.quantity ?? 1) === 1) continue;
+		diagnostics.push({
+			level: "error",
+			itemId: container.id,
+			message: `${container.name} est un conteneur unique : sa quantité doit être égale à 1.`
+		});
+	}
+	const safeParents = new Map(parents);
+	for (const itemId of cycles) safeParents.set(itemId, null);
+	const children = childrenMap(items, safeParents);
+	diagnostics.push(...capacityDiagnostics(items, children));
+	const byId = new Map(items.map((item) => [item.id, item]));
+	const loadCache = /* @__PURE__ */ new Map();
+	const rows = [];
+	const visited = /* @__PURE__ */ new Set();
+	const append = (item, depth) => {
+		if (visited.has(item.id)) return;
+		visited.add(item.id);
+		const ownChildren = children.get(item.id) ?? [];
+		rows.push({
+			item,
+			depth,
+			parentId: safeParents.get(item.id) ?? null,
+			orphaned: orphans.has(item.id),
+			cyclic: cycles.has(item.id),
+			childCount: ownChildren.length,
+			subtreeLoad: subtreeLoadFor(item.id, byId, children, loadCache),
+			containerUsage: item.type === "container" ? containerUsageFor(item.id, byId, children, loadCache) : null
+		});
+		for (const child of ownChildren) append(child, depth + 1);
+	};
+	for (const root of children.get(null) ?? []) append(root, 0);
+	for (const item of items) append(item, 0);
+	return {
+		rows,
+		diagnostics,
+		totalLoad: addLoads(items.map(ownLoad))
+	};
+}
+function descendantIds(items, itemId) {
+	const { parents } = parentMap(items);
+	const children = childrenMap(items, parents);
+	const result = [];
+	const visited = /* @__PURE__ */ new Set([itemId]);
+	const visit = (parentId) => {
+		for (const child of children.get(parentId) ?? []) {
+			if (visited.has(child.id)) continue;
+			visited.add(child.id);
+			result.push(child.id);
+			visit(child.id);
+		}
+	};
+	visit(itemId);
+	return result;
+}
+function withMovedParent(items, itemId, targetContainerId) {
+	const target = targetContainerId ? items.find((item) => item.id === targetContainerId) : null;
+	return items.map((item) => {
+		if (item.id !== itemId) return item;
+		const copy = {
+			...item,
+			system: clone$1(item.system)
+		};
+		copy.system.physical.containerRef = target ? {
+			relisId: String(target.system.meta?.relisId ?? ""),
+			uuid: target.uuid ?? "",
+			documentName: "Item",
+			type: "container",
+			state: "resolved",
+			labelSnapshot: target.name,
+			missingPolicy: "diagnose"
+		} : {};
+		return copy;
+	});
+}
+function validateInventoryMove(incoming, itemId, targetContainerId) {
+	const items = incoming.filter((item) => isPhysicalItemType(item.type));
+	const item = items.find((candidate) => candidate.id === itemId);
+	if (!item) return {
+		valid: false,
+		errors: ["Item physique introuvable."]
+	};
+	if (targetContainerId) {
+		const target = items.find((candidate) => candidate.id === targetContainerId);
+		if (!target || target.type !== "container") return {
+			valid: false,
+			errors: ["Conteneur de destination invalide."]
+		};
+		if (target.id === item.id) return {
+			valid: false,
+			errors: ["Un conteneur ne peut pas se contenir lui-même."]
+		};
+		if (descendantIds(items, item.id).includes(target.id)) return {
+			valid: false,
+			errors: ["Déplacement refusé : il créerait une boucle de conteneurs."]
+		};
+	}
+	const moved = withMovedParent(items, itemId, targetContainerId);
+	const existingErrors = new Set(presentInventory(items).diagnostics.filter((diagnostic) => diagnostic.level === "error").map((diagnostic) => diagnostic.message));
+	const errors = presentInventory(moved).diagnostics.filter((diagnostic) => diagnostic.level === "error" && !existingErrors.has(diagnostic.message)).map((diagnostic) => diagnostic.message);
+	return {
+		valid: errors.length === 0,
+		errors
+	};
+}
+function stackPayload(item) {
+	const system = clone$1(item.system ?? {});
+	delete system.derived;
+	if (system.meta) {
+		delete system.meta.relisId;
+		delete system.meta.revision;
+	}
+	if (system.provenance) {
+		delete system.provenance.localRevision;
+		delete system.provenance.manualOverrides;
+		delete system.provenance.upgradeState;
+	}
+	if (system.physical) {
+		delete system.physical.quantity;
+		system.physical.containerRef = referenceIdentity(system.physical.containerRef);
+		system.physical.custodianRef = referenceIdentity(system.physical.custodianRef);
+	}
+	return {
+		name: item.name,
+		type: item.type,
+		system: stableValue(system)
+	};
+}
+function canMergeStacks(first, second) {
+	if (first.id === second.id) return false;
+	if ([first, second].some((item) => [
+		"readied",
+		"equipped",
+		"installed"
+	].includes(item.system.physical?.equipState))) return false;
+	if (!isPhysicalItemType(first.type) || !isPhysicalItemType(second.type)) return false;
+	if (first.type === "container" || second.type === "container") return false;
+	if (String(first.system.physical?.serialNumber ?? "").trim() || String(second.system.physical?.serialNumber ?? "").trim()) return false;
+	return JSON.stringify(stackPayload(first)) === JSON.stringify(stackPayload(second));
+}
+function validateStackSplit(item, requested) {
+	if (!isPhysicalItemType(item.type)) return ["L’Item n’est pas physique."];
+	if ([
+		"readied",
+		"equipped",
+		"installed"
+	].includes(item.system.physical?.equipState)) return ["Ranger ou détacher l’objet avant de scinder."];
+	if (item.type === "container") return ["Un conteneur et son contenu ne peuvent pas être fractionnés."];
+	if (String(item.system.physical?.serialNumber ?? "").trim()) return ["Un objet sérialisé ne peut pas être fractionné."];
+	const quantity = Number(item.system.physical?.quantity ?? 0);
+	if (!Number.isFinite(requested) || requested <= 0) return ["La quantité à scinder doit être strictement positive."];
+	if (requested >= quantity) return ["La quantité à scinder doit être inférieure à la pile source."];
+	if (String(item.system.physical?.unit ?? "count") === "count" && !Number.isInteger(requested)) return ["Une pile comptée se scinde en unités entières."];
+	return [];
+}
+function inventoryContainerTargets(items, itemId) {
+	const forbidden = /* @__PURE__ */ new Set([itemId, ...descendantIds(items, itemId)]);
+	return items.filter((item) => item.type === "container" && !forbidden.has(item.id));
+}
+// src/rules/personal-material.ts
+var finite = (value) => {
+	if (value === null || value === void 0 || value === "") return null;
+	const number = Number(value);
+	return Number.isFinite(number) ? number : null;
+};
+function referenceMatches$1(reference, item) {
+	const identity = referenceIdentity(reference);
+	if (!identity) return false;
+	if (identity === `relis:${String(item.system.meta?.relisId ?? "")}`) return true;
+	if (item.uuid && identity === `uuid:${item.uuid}`) return true;
+	return identity.startsWith("uuid:") && identity.split(".").at(-1) === item.id;
+}
+function boundedPair(current, maximum, label) {
+	const now = finite(current);
+	const max = finite(maximum);
+	if (now === null && max === null) return [];
+	if (now === null || max === null) return [{
+		level: "warning",
+		message: `${label} incomplet : valeur actuelle et maximum sont requis ensemble.`
+	}];
+	return now > max ? [{
+		level: "error",
+		message: `${label} invalide : ${now} dépasse le maximum ${max}.`
+	}] : [];
+}
+function materialDiagnostics(item) {
+	const errors = [];
+	const weapon = item.system.weaponProfile ?? {};
+	const supply = item.system.supplyProfile ?? {};
+	const protection = item.system.protectionProfile ?? {};
+	const energy = item.system.energyProfile ?? {};
+	const durability = item.system.physical?.durability ?? {};
+	if (item.type === "weapon") {
+		const family = String(weapon.familyId ?? "");
+		if (!family || !Object.hasOwn(WEAPON_FAMILIES, family)) errors.push({
+			level: "warning",
+			message: "Famille d’arme canonique non renseignée."
+		});
+		const accuracy = finite(weapon.accuracy);
+		if (accuracy !== null && !ACCURACY_VALUES.includes(accuracy)) errors.push({
+			level: "error",
+			message: "La Précision d’arme doit être comprise entre -4 et +4."
+		});
+		if (family && weapon.feedKind && !allowedFeedKinds(family, String(weapon.technoBladeVariant ?? "")).includes(String(weapon.feedKind))) errors.push({
+			level: "error",
+			message: "Le mode d’alimentation ne correspond pas à la famille ou à la variante de cette arme."
+		});
+		const allowedAmmunition = allowedAmmunitionFamilies(family, String(weapon.technoBladeVariant ?? ""));
+		const invalidAmmunition = Array.from(weapon.ammunitionFamilyIds ?? [], String).filter((entry) => !allowedAmmunition.includes(entry));
+		if (family && invalidAmmunition.length) errors.push({
+			level: "error",
+			message: `Familles de munitions incompatibles avec cette arme : ${invalidAmmunition.join(", ")}.`
+		});
+		if (family === "energyLongGun" && weapon.feedKind !== "energy") errors.push({
+			level: "error",
+			message: "Une arme longue énergétique exige une batterie ou cellule ; les cartouches physiques sont exclues."
+		});
+		if (family === "martialTechnoBlade") {
+			const variant = String(weapon.technoBladeVariant ?? "");
+			const expected = requiredTechnoBladeFeed(variant);
+			if (!variant && (weapon.feedKind === "pranaCrystal" || weapon.activationCostCe != null)) errors.push({
+				level: "warning",
+				message: "Choisir l’une des trois variantes de techno-lame."
+			});
+			else if (expected && weapon.feedKind !== expected) errors.push({
+				level: "error",
+				message: expected === "pranaCrystal" ? "La techno-lame à cristal exige un cristal de Prana, jamais une batterie de CE." : "Cette variante de techno-lame exige une batterie ou cellule de CE."
+			});
+		}
+		if (finite(weapon.handsRequired) !== null && (!Number.isSafeInteger(Number(weapon.handsRequired)) || Number(weapon.handsRequired) > 2)) errors.push({
+			level: "error",
+			message: "Le nombre de mains requis doit être un entier de 0 à 2."
+		});
+		const physicalFeed = physicalFeedKind(String(weapon.feedKind ?? ""), String(weapon.hybridPhysicalFeedKind ?? ""));
+		if (weapon.feedKind === "hybrid" && !physicalFeed) errors.push({
+			level: "error",
+			message: "Choisir le côté physique de l’alimentation hybride."
+		});
+		if ([
+			"chamber",
+			"internal",
+			"detachable"
+		].includes(physicalFeed)) {
+			if (!String(weapon.chamberId ?? "").trim()) errors.push({
+				level: "error",
+				message: "Identifiant de chambre requis pour cette alimentation."
+			});
+			if (!String(weapon.pressureClass ?? "").trim()) errors.push({
+				level: "error",
+				message: "Classe de pression ou d’énergie requise."
+			});
+		}
+		if (physicalFeed === "internal" && !(finite(weapon.internalCapacity) ?? 0)) errors.push({
+			level: "error",
+			message: "Capacité positive requise pour le magasin interne."
+		});
+		if (physicalFeed === "detachable" && !String(weapon.feedInterface ?? "").trim()) errors.push({
+			level: "error",
+			message: "Interface de chargeur requise pour une alimentation détachable."
+		});
+		const loaded = Array.from(weapon.loadSequence ?? []).reduce((sum, segment) => sum + Math.max(0, Number(segment.quantity)), 0);
+		if (finite(weapon.internalCapacity) !== null && loaded > Number(weapon.internalCapacity)) errors.push({
+			level: "error",
+			message: `Séquence interne surchargée : ${loaded}/${weapon.internalCapacity}.`
+		});
+		const chamber = Array.from(weapon.chamberLoad ?? []);
+		if (physicalFeed !== "chamber" && !weapon.chamberSeparate && chamber.length || chamber.length > 1 || chamber.some((segment) => Number(segment.quantity) !== 1)) errors.push({
+			level: "error",
+			message: "Chambre séparée invalide : au plus une munition, uniquement si la source prévoit ce suivi."
+		});
+		if (["energy", "hybrid"].includes(weapon.feedKind)) {
+			for (const [value, label] of [
+				[energy.formatId ?? energy.format, "format de batterie"],
+				[energy.powerClassId ?? energy.powerClass, "classe de puissance"],
+				[energy.interfaceId, "interface de batterie"]
+			]) if (!String(value ?? "").trim()) errors.push({
+				level: "error",
+				message: `Arme énergétique incomplète : ${label} requis.`
+			});
+			if (!(finite(weapon.batterySlotCount) ?? 0)) errors.push({
+				level: "error",
+				message: "Nombre de logements de batterie positif requis."
+			});
+		}
+		const modes = [.../* @__PURE__ */ new Set([...item.system.catalog?.authorizedModes?.length ? [] : ["single"], ...Array.from(weapon.modeIds ?? [], String)])];
+		const validateConsumption = (profile, label) => {
+			for (const mode of modes) {
+				const value = finite(profile?.[mode]);
+				if (value === null) {
+					if (item.system.catalog?.authorizedModes?.includes(mode)) errors.push({
+						level: "error",
+						message: "Consommation du mode autorisé manquante."
+					});
+					continue;
+				}
+				if (!Number.isSafeInteger(value) || value < 1) errors.push({
+					level: "error",
+					message: `${label} invalide pour le mode ${mode} : entier positif requis.`
+				});
+			}
+			if (modes.includes("single") && finite(profile?.single) === null) errors.push({
+				level: "warning",
+				message: `${label} du tir simple non renseignée.`
+			});
+		};
+		if ([
+			"chamber",
+			"internal",
+			"detachable"
+		].includes(physicalFeed)) validateConsumption(weapon.ammunitionConsumption ?? {}, "Consommation de munitions");
+		const energyBlade = family === "martialTechnoBlade" && ["vibratoryMaterial", "retractableConductor"].includes(String(weapon.technoBladeVariant ?? ""));
+		if (["energy", "hybrid"].includes(weapon.feedKind) && !energyBlade) validateConsumption(weapon.energyConsumption ?? {}, "Consommation de CE");
+		if (energyBlade && !(finite(weapon.activationCostCe) ?? 0)) errors.push({
+			level: "warning",
+			message: "Coût d’activation de la techno-lame en CE non renseigné."
+		});
+	}
+	if (["armor", "equipment"].includes(item.type) && supply.feedKind) {
+		if ([
+			"internal",
+			"detachable",
+			"hybrid"
+		].includes(supply.feedKind)) {
+			if (!String(supply.chamberId ?? "").trim()) errors.push({
+				level: "error",
+				message: "Identifiant de chambre requis pour cette alimentation."
+			});
+			if (!String(supply.pressureClass ?? "").trim()) errors.push({
+				level: "error",
+				message: "Classe de pression ou d’énergie requise."
+			});
+			if (!(finite(supply.capacity) ?? 0)) errors.push({
+				level: "error",
+				message: "Capacité positive requise pour cette alimentation."
+			});
+		}
+		if (["detachable", "hybrid"].includes(supply.feedKind) && !String(supply.feedInterface ?? "").trim()) errors.push({
+			level: "error",
+			message: "Interface de chargeur requise pour une alimentation détachable."
+		});
+		const loaded = Array.from(supply.loadSequence ?? []).reduce((sum, segment) => sum + Math.max(0, Number(segment.quantity)), 0);
+		if (finite(supply.capacity) !== null && loaded > Number(supply.capacity)) errors.push({
+			level: "error",
+			message: `Séquence interne surchargée : ${loaded}/${supply.capacity}.`
+		});
+		const chamber = Array.from(supply.chamberLoad ?? []);
+		if (!supply.chamberSeparate && chamber.length || chamber.length > 1 || chamber.some((segment) => Number(segment.quantity) !== 1)) errors.push({
+			level: "error",
+			message: "Chambre séparée invalide : au plus une munition, uniquement si la source prévoit ce suivi."
+		});
+	}
+	if (item.type === "ammunition" && item.system.catalog?.kind !== "ammunition-variant" && !item.system.catalog?.cartridge?.compatible) {
+		const ammo = item.system.ammunitionProfile ?? {};
+		if (!String(ammo.chamberId ?? "").trim()) errors.push({
+			level: "warning",
+			message: "Munition inutilisable tant que son identifiant de chambre manque."
+		});
+		if (!String(ammo.pressureClass ?? "").trim()) errors.push({
+			level: "warning",
+			message: "Classe de pression ou d’énergie non renseignée."
+		});
+	}
+	if (item.type === "container" && item.system.containerKind === "magazine") {
+		const magazine = item.system.magazineProfile ?? {};
+		for (const [key, label] of [
+			["chamberId", "chambre"],
+			["pressureClass", "classe de pression ou d’énergie"],
+			["interfaceId", "interface"]
+		]) if (!String(magazine[key] ?? "").trim()) errors.push({
+			level: "error",
+			message: `Chargeur incomplet : ${label} requise.`
+		});
+		if (!(finite(magazine.capacity) ?? 0)) errors.push({
+			level: "error",
+			message: "Chargeur incomplet : capacité positive requise."
+		});
+	}
+	errors.push(...boundedPair(durability.structureCurrent, durability.structureMaximum, "Structure"), ...boundedPair(protection.barrierCurrent, protection.barrierMaximum, "Réserve de Barrière"), ...item.type === "weapon" || energy.kind === "pranaCrystal" ? [] : boundedPair(energy.current, energy.maximum, "Charge énergétique"), ...boundedPair(energy.heatCurrent, energy.heatMaximum, "Chaleur énergétique"), ...boundedPair(durability.heatCurrent, durability.heatMaximum, "Chaleur matérielle"));
+	if (finite(durability.breakingThreshold) !== null && finite(durability.structureMaximum) !== null && Number(durability.breakingThreshold) > Number(durability.structureMaximum)) errors.push({
+		level: "error",
+		message: "Le Seuil de brisure dépasse les PV structurels maximaux."
+	});
+	if (finite(durability.reliability) !== null && (!Number.isSafeInteger(Number(durability.reliability)) || Number(durability.reliability) > 5)) errors.push({
+		level: "error",
+		message: "La Fiabilité doit être un entier de 0 à 5."
+	});
+	if (energy.kind && energy.kind !== "pranaCrystal" && item.type !== "weapon" && !String(energy.format ?? "").trim() && energy.kind !== "generator") errors.push({
+		level: "warning",
+		message: "Format énergétique non renseigné : raccordement impossible."
+	});
+	if (item.type === "resource" && item.system.currencyProfile?.physicalCash) {
+		const currency = item.system.currencyProfile;
+		if (!String(currency.currencyId ?? "").trim()) errors.push({
+			level: "error",
+			message: "La monnaie physique exige un identifiant de devise."
+		});
+		if (!(finite(currency.denomination) ?? 0)) errors.push({
+			level: "error",
+			message: "La valeur faciale doit être strictement positive."
+		});
+	}
+	if (item.type === "consumable") {
+		const consumable = item.system.consumableProfile ?? {};
+		if (finite(consumable.usesPerUnit) !== null && (!Number.isSafeInteger(Number(consumable.usesPerUnit)) || Number(consumable.usesPerUnit) < 1)) errors.push({
+			level: "error",
+			message: "Les usages par unité doivent être un entier positif."
+		});
+		errors.push(...boundedPair(consumable.bufferCurrent, consumable.bufferMaximum, "Tampon énergétique"));
+		if ([
+			"grenade",
+			"mine",
+			"charge"
+		].includes(consumable.kind) && !String(consumable.activation ?? "").trim()) errors.push({
+			level: "warning",
+			message: "Le mode d’amorçage ou d’activation n’est pas renseigné."
+		});
+	}
+	return errors;
+}
+function ammunitionCompatibility(ammunition, target) {
+	if (ammunition.type !== "ammunition") return ["L’Item choisi n’est pas une munition."];
+	const ammo = ammunition.system.ammunitionProfile ?? {};
+	const targetProfile = target.type === "container" && target.system.containerKind === "magazine" ? target.system.magazineProfile ?? {} : target.system.weaponProfile ?? target.system.supplyProfile ?? {};
+	const allowedFamilies = Array.from(targetProfile.ammunitionFamilyIds ?? [], String);
+	const ammunitionFamily = String(ammo.familyId ?? ammo.family ?? "");
+	if (allowedFamilies.length && (!ammunitionFamily || !allowedFamilies.includes(ammunitionFamily))) return [`Famille de munition incompatible : ${ammunitionFamily || "non renseignée"}.`];
+	if (!targetProfile.chamberId) return ["La cible ne possède aucun identifiant de chambre exploitable."];
+	const errors = [];
+	if (!ammo.chamberId || ammo.chamberId !== targetProfile.chamberId) errors.push(`Chambre incompatible : ${ammo.chamberId || "non renseignée"} / ${targetProfile.chamberId}.`);
+	if (!ammo.pressureClass || !targetProfile.pressureClass || ammo.pressureClass !== targetProfile.pressureClass) errors.push(`Classe de pression ou d’énergie incompatible : ${ammo.pressureClass || "non renseignée"} / ${targetProfile.pressureClass || "non renseignée"}.`);
+	return errors;
+}
+function magazineCompatibility(magazine, weapon) {
+	if (magazine.type !== "container" || magazine.system.containerKind !== "magazine") return ["L’Item choisi n’est pas un chargeur détachable."];
+	if (![
+		"weapon",
+		"armor",
+		"equipment"
+	].includes(weapon.type)) return ["L’hôte choisi ne reçoit pas ce type de chargeur."];
+	const magazineProfile = magazine.system.magazineProfile ?? {};
+	const weaponProfile = weapon.system.weaponProfile ?? weapon.system.supplyProfile ?? {};
+	const errors = [];
+	if (physicalFeedKind(String(weaponProfile.feedKind ?? ""), String(weaponProfile.hybridPhysicalFeedKind ?? "")) !== "detachable") errors.push("L’hôte n’accepte aucun chargeur détachable.");
+	for (const [magazineKey, weaponKey, label] of [
+		[
+			"chamberId",
+			"chamberId",
+			"chambre"
+		],
+		[
+			"pressureClass",
+			"pressureClass",
+			"classe de pression ou d’énergie"
+		],
+		[
+			"interfaceId",
+			"feedInterface",
+			"interface"
+		]
+	]) {
+		const first = String(magazineProfile[magazineKey] ?? "");
+		const second = String(weaponProfile[weaponKey] ?? "");
+		if (!first || !second || first !== second) errors.push(`${label} incompatible : ${first || "non renseignée"} / ${second || "non renseignée"}.`);
+	}
+	return errors;
+}
+function energyCompatibility(source, target) {
+	const from = source.system.energyProfile ?? {};
+	const to = target.system.energyProfile ?? {};
+	const errors = [];
+	if (source.id === target.id) errors.push("Une réserve ne peut pas se recharger elle-même.");
+	if (target.type === "weapon") errors.push("Une arme reçoit une batterie Item ; elle ne stocke aucun CE transféré.");
+	if (to.kind === "pranaCrystal") errors.push("Un cristal de Prana n’est pas une réserve de CE.");
+	if (![
+		"battery",
+		"generator",
+		"internal"
+	].includes(from.kind)) errors.push("La source ne possède aucune réserve énergétique transférable.");
+	if (!to.kind) errors.push("La cible ne possède aucun profil énergétique.");
+	if (!from.format || !to.format || from.format !== to.format) errors.push(`Format incompatible : ${from.format || "non renseigné"} / ${to.format || "non renseigné"}.`);
+	if (to.powerClass && (!from.outputClass || from.outputClass !== to.powerClass)) errors.push(`Classe de puissance incompatible : ${from.outputClass || "sortie non renseignée"} / ${to.powerClass}.`);
+	if (!(finite(from.current) ?? 0)) errors.push("La source est vide.");
+	if (finite(to.maximum) === null || finite(to.current) === null) errors.push("La réserve cible est incomplète.");
+	else if (Number(to.current) >= Number(to.maximum)) errors.push("La réserve cible est déjà pleine.");
+	return errors;
+}
+/** Vérifie une source installée ; cette opération ne transfère aucun CE. */
+function powerSourceCompatibility(source, weapon, items = []) {
+	const native = weapon.system.catalog?.nativeCell;
+	const device = !!native && ["equipment", "armor"].includes(weapon.type);
+	if (weapon.type !== "weapon" && !device) return ["Aucun logement d’alimentation compatible."];
+	const feed = String(weapon.system.weaponProfile?.feedKind ?? "");
+	const sourceEnergy = source.system.energyProfile ?? {};
+	if (sourceEnergy.kind === "pranaCrystal") {
+		const errors = [];
+		if (feed !== "pranaCrystal") errors.push("Cette arme ne reçoit aucun cristal de Prana.");
+		if (String(weapon.system.weaponProfile?.technoBladeVariant ?? "") !== "pranaCrystal") errors.push("Seule une techno-lame à cristal reçoit cette source.");
+		if (items.some((candidate) => candidate.id !== source.id && candidate.system.energyProfile?.kind === "pranaCrystal" && installedOn(candidate, weapon))) errors.push("Le logement de cristal est déjà occupé.");
+		return errors;
+	}
+	const errors = [];
+	if (sourceEnergy.kind !== "battery") errors.push("La source choisie n’est pas une batterie Item.");
+	if (!device && !["energy", "hybrid"].includes(feed)) errors.push("Cette arme ne reçoit aucune batterie.");
+	const targetEnergy = weapon.system.energyProfile ?? {};
+	for (const [sourceValue, targetValue, label] of [[
+		sourceEnergy.formatId ?? sourceEnergy.format,
+		targetEnergy.formatId ?? targetEnergy.format,
+		"format"
+	], [
+		sourceEnergy.interfaceId,
+		targetEnergy.interfaceId,
+		"interface"
+	]]) if (!sourceValue || !targetValue || sourceValue !== targetValue) errors.push(`${label} incompatible avec le logement.`);
+	const requiredClass = String(targetEnergy.powerClassId ?? targetEnergy.powerClass ?? "");
+	const outputClass = String(sourceEnergy.outputClass ?? "");
+	if (!requiredClass || !outputClass || requiredClass !== outputClass) errors.push(`Classe de puissance incompatible : ${outputClass || "sortie non renseignée"} / ${requiredClass || "besoin non renseigné"}.`);
+	const targetTechnology = String(targetEnergy.technologyId ?? targetEnergy.technology ?? "");
+	const sourceTechnology = String(sourceEnergy.technologyId ?? sourceEnergy.technology ?? "");
+	if (targetTechnology && (!sourceTechnology || sourceTechnology !== targetTechnology)) errors.push(`Technologie incompatible : ${sourceTechnology || "non renseignée"} / ${targetTechnology}.`);
+	const capacity = Number(device ? native.slots : weapon.system.weaponProfile?.batterySlotCount ?? 0);
+	if (native?.capacity != null && sourceEnergy.maximum !== native.capacity) errors.push("Capacité nominale incompatible avec le logement.");
+	const occupied = items.filter((candidate) => candidate.id !== source.id && candidate.system.energyProfile?.kind === "battery" && installedOn(candidate, weapon)).length;
+	if (!Number.isSafeInteger(capacity) || capacity < 1) errors.push("Nombre de logements de batterie invalide.");
+	else if (occupied >= capacity) errors.push("Tous les logements de batterie sont occupés.");
+	return errors;
+}
+function isCarriedByBody(item, items, bodyId) {
+	const visited = /* @__PURE__ */ new Set();
+	let current = item;
+	while (current) {
+		if (visited.has(current.id)) return false;
+		visited.add(current.id);
+		const physical = current.system.physical ?? {};
+		if (physical.equipState === "ground") return false;
+		if (bodyId && physical.bodyId && physical.bodyId !== bodyId) return false;
+		const reference = physical.equipState === "installed" && referenceIdentity(physical.hostRef) ? physical.hostRef : physical.containerRef;
+		if (!referenceIdentity(reference)) return true;
+		const parent = items.find((candidate) => referenceMatches$1(reference, candidate));
+		if (!parent) return false;
+		current = parent;
+	}
+	return true;
+}
+function cashSummary(items, bodyId = "") {
+	const groups = /* @__PURE__ */ new Map();
+	for (const item of items) {
+		const currency = item.system.currencyProfile ?? {};
+		if (item.type !== "resource" || currency.physicalCash !== true) continue;
+		if (!isCarriedByBody(item, items, bodyId)) continue;
+		if (["destroyed", "broken"].includes(item.system.physical?.condition)) continue;
+		const id = String(currency.currencyId ?? "").trim();
+		if (!id) continue;
+		const amount = Math.max(0, Number(item.system.physical?.quantity ?? 0)) * Math.max(0, Number(currency.denomination ?? 0));
+		const current = groups.get(id) ?? {
+			id,
+			label: String(currency.currencyLabel ?? id).trim() || id,
+			amount: 0,
+			itemIds: []
+		};
+		current.amount = Number((current.amount + amount).toPrecision(12));
+		current.itemIds.push(item.id);
+		groups.set(id, current);
+	}
+	return Array.from(groups.values()).sort((first, second) => first.label.localeCompare(second.label, "fr", { sensitivity: "base" }));
+}
+/** Reorders presentation rows only. Physical truth remains containerRef/hostRef. */
+function nestInstalledRows(incoming, items) {
+	const byId = new Map(items.map((item) => [item.id, item]));
+	const inputRows = new Map(incoming.map((row) => [row.id, row]));
+	const parent = /* @__PURE__ */ new Map();
+	for (const row of incoming) {
+		const item = byId.get(row.id);
+		const host = item && item.system.physical?.equipState === "installed" ? items.find((candidate) => referenceMatches$1(item.system.physical?.hostRef, candidate)) : null;
+		parent.set(row.id, host?.id ?? row.parentId ?? null);
+	}
+	const children = /* @__PURE__ */ new Map();
+	for (const row of incoming) {
+		const parentId = parent.get(row.id) ?? null;
+		const list = children.get(parentId) ?? [];
+		list.push(row.id);
+		children.set(parentId, list);
+	}
+	for (const list of children.values()) list.sort((firstId, secondId) => {
+		const first = byId.get(firstId);
+		const second = byId.get(secondId);
+		return Number(first.system.ammunitionProfile?.loadOrder ?? 0) - Number(second.system.ammunitionProfile?.loadOrder ?? 0) || first.name.localeCompare(second.name, "fr");
+	});
+	const output = [];
+	const visited = /* @__PURE__ */ new Set();
+	const append = (id, depth) => {
+		if (visited.has(id)) return;
+		visited.add(id);
+		const row = inputRows.get(id);
+		if (!row) return;
+		output.push({
+			...row,
+			depth,
+			parentId: parent.get(id) ?? null
+		});
+		for (const child of children.get(id) ?? []) append(child, depth + 1);
+	};
+	for (const id of children.get(null) ?? []) append(id, 0);
+	for (const row of incoming) append(row.id, 0);
+	return output;
+}
+function materialStatus(item, items) {
+	const status = [];
+	const durability = item.system.physical?.durability ?? {};
+	const weapon = item.system.weaponProfile ?? {};
+	const supply = item.system.supplyProfile ?? {};
+	const feed = item.type === "weapon" ? weapon : supply;
+	const physicalFeed = item.type === "weapon" ? physicalFeedKind(String(weapon.feedKind ?? ""), String(weapon.hybridPhysicalFeedKind ?? "")) : supply.feedKind === "hybrid" ? "internal" : String(supply.feedKind ?? "");
+	if ([
+		"weapon",
+		"armor",
+		"equipment"
+	].includes(item.type) && physicalFeed === "internal") {
+		const loaded = Array.from(feed.loadSequence ?? []).reduce((sum, segment) => sum + Number(segment.quantity ?? 0), 0);
+		status.push(`Magasin interne : ${loaded}/${item.type === "weapon" ? weapon.internalCapacity ?? "?" : feed.capacity ?? "?"}`);
+	}
+	if ([
+		"weapon",
+		"armor",
+		"equipment"
+	].includes(item.type) && (physicalFeed === "chamber" || feed.chamberSeparate)) {
+		const chamber = Array.from(feed.chamberLoad ?? []);
+		status.push(chamber.length ? `Chambre : ${chamber[0]?.ammunitionRef?.labelSnapshot || "munition chargée"}` : "Chambre vide");
+	}
+	if ([
+		"weapon",
+		"armor",
+		"equipment"
+	].includes(item.type) && physicalFeed === "detachable") {
+		const magazine = items.find((candidate) => candidate.type === "container" && candidate.system.containerKind === "magazine" && installedOn(candidate, item));
+		status.push(magazine ? `Chargeur : ${magazine.name}` : "Chargeur vide");
+	}
+	const energy = item.system.energyProfile ?? {};
+	if (item.type === "weapon" && ["energy", "hybrid"].includes(weapon.feedKind)) {
+		const batteries = items.filter((candidate) => candidate.system.energyProfile?.kind === "battery" && installedOn(candidate, item));
+		status.push(batteries.length ? `Batterie : ${batteries.map((battery) => `${battery.name} (${battery.system.energyProfile?.current ?? "?"}/${battery.system.energyProfile?.maximum ?? "?"} CE)`).join(", ")}` : "Aucune batterie installée");
+	} else if (item.type === "weapon" && weapon.feedKind === "pranaCrystal") {
+		const crystal = items.find((candidate) => candidate.system.energyProfile?.kind === "pranaCrystal" && installedOn(candidate, item));
+		status.push(crystal ? `Cristal de Prana : ${crystal.name} · ${crystal.system.attunement?.state === "attuned" ? crystal.system.attunement?.colorId || "accordé" : "incolore, non accordé"}` : "Aucun cristal de Prana installé");
+	} else if (energy.kind === "pranaCrystal") status.push(`Cristal de Prana : ${item.system.attunement?.state === "attuned" ? item.system.attunement?.colorId || "accordé" : "incolore, non accordé"}`);
+	else if (energy.kind && item.type !== "weapon") status.push(`Énergie : ${energy.current ?? "?"}/${energy.maximum ?? "?"} CE`);
+	const charges = item.system.physical?.charges ?? {};
+	if (charges.current !== null && charges.current !== void 0) status.push(`Usages : ${charges.current}/${charges.maximum ?? "?"}`);
+	if (finite(durability.structureCurrent) !== null || finite(durability.structureMaximum) !== null) status.push(`Structure : ${durability.structureCurrent ?? "?"}/${durability.structureMaximum ?? "?"} PV`);
+	if (finite(durability.reliability) !== null) status.push(`Fiabilité : ${durability.reliability}/5`);
+	if (item.type === "container" && item.system.containerKind === "magazine") {
+		const loaded = items.filter((candidate) => candidate.type === "ammunition" && referenceMatches$1(candidate.system.physical?.containerRef, item)).reduce((sum, candidate) => sum + Number(candidate.system.physical?.quantity ?? 0), 0);
+		status.push(`Munitions : ${loaded}/${item.system.magazineProfile?.capacity ?? "?"}`);
+	}
+	return status;
+}
+function hostPortSummary(items, host) {
+	const profile = host.system.physical?.equipmentProfile ?? {};
+	const usage = technicalUsage(items, host);
+	return Object.entries(profile.providedSlots ?? {}).filter(([, value]) => Number(value) > 0).map(([key, value]) => {
+		const installed = items.filter((item) => installedOn(item, host) && Number(item.system.physical?.equipmentProfile?.requiredSlots?.[key] ?? 0) > 0);
+		return {
+			key,
+			label: TECHNICAL_SLOTS[key] ?? key,
+			capacity: Number(value),
+			used: Number(usage[key] ?? 0),
+			free: Math.max(0, Number(value) - Number(usage[key] ?? 0)),
+			installed
+		};
+	});
+}
+function loadSequenceQuantity(sequence) {
+	return sequence.reduce((sum, segment) => sum + Math.max(0, Number(segment.quantity ?? 0)), 0);
+}
+function assertAmmunitionLoad(ammunition, target, requested, items, location = "magazine") {
+	if (!Number.isSafeInteger(requested) || requested <= 0 || requested > Number(ammunition.system.physical?.quantity) || target.system.physical?.quantity !== 1) throw Error("Quantité de chargement invalide.");
+	const errors = ammunitionCompatibility(ammunition, target);
+	if (errors.length) throw Error(errors.join(" "));
+	if ([
+		"weapon",
+		"armor",
+		"equipment"
+	].includes(target.type)) {
+		const profileKey = target.type === "weapon" ? "weaponProfile" : "supplyProfile";
+		const profile = target.system[profileKey] ?? {};
+		const physicalFeed = target.type === "weapon" ? physicalFeedKind(String(profile.feedKind ?? ""), String(profile.hybridPhysicalFeedKind ?? "")) : profile.feedKind === "hybrid" ? "internal" : String(profile.feedKind ?? "");
+		if (!["chamber", "internal"].includes(physicalFeed)) throw new Error("Cet objet ne possède ni chambre ni magasin interne.");
+		const sequenceKey = location === "chamber" ? "chamberLoad" : "loadSequence";
+		const sequence = JSON.parse(JSON.stringify(Array.from(profile[sequenceKey] ?? [])));
+		if (location === "chamber") {
+			if (physicalFeed !== "chamber" && !profile.chamberSeparate) throw new Error("Cet objet ne suit pas une chambre séparée.");
+			if (requested !== 1 || sequence.length) throw new Error("La chambre accepte exactement une munition et doit être vide.");
+		} else {
+			if (physicalFeed !== "internal") throw new Error("Cette alimentation ne possède aucun magasin interne.");
+			const capacity = Number(target.type === "weapon" ? profile.internalCapacity ?? 0 : profile.capacity ?? 0);
+			if (!Number.isSafeInteger(capacity) || capacity <= 0) throw new Error("Capacité interne invalide.");
+			if (loadSequenceQuantity(sequence) + requested > capacity) throw new Error(`Chargement refusé : ${loadSequenceQuantity(sequence)} déjà chargé(s), ${capacity} place(s).`);
+		}
+		return {
+			sequence,
+			profileKey,
+			sequenceKey
+		};
+	}
+	if (target.type !== "container" || target.system.containerKind !== "magazine") throw Error("Cible de chargement invalide.");
+	if (ammunition.system.physical?.containerRef?.uuid || ammunition.system.physical?.containerRef?.relisId) throw new Error("Sortir d’abord la pile de munitions de son conteneur avant de charger ce chargeur.");
+	const loaded = magazineContents(items, target).reduce((sum, item) => sum + Number(item.system.physical?.quantity ?? 0), 0);
+	const capacity = Number(target.system.magazineProfile?.capacity ?? 0);
+	if (!Number.isSafeInteger(capacity) || capacity <= 0) throw new Error("Capacité du chargeur invalide.");
+	if (loaded + requested > capacity) throw new Error(`Chargeur plein : ${loaded} munition(s), ${capacity} place(s).`);
+	return null;
+}
+function magazineContents(snapshots, target) {
+	return snapshots.filter((item) => item.type === "ammunition" && (item.system.physical?.containerRef?.uuid && item.system.physical.containerRef.uuid === target.uuid || item.system.physical?.containerRef?.relisId && item.system.physical.containerRef.relisId === target.system.meta?.relisId));
+}
+// src/rules/equipment.ts
+var EQUIPMENT_LABELS = {
+	stored: "Rangé",
+	carried: "Rangé",
+	readied: "Préparé — mains à préciser",
+	"held-one": "Tenu à une main",
+	"held-two": "Tenu à deux mains",
+	equipped: "Équipé",
+	installed: "Installé",
+	ground: "Au sol"
+};
+function equipmentLinked(items, itemId) {
+	const item = items.find((entry) => entry.id === itemId);
+	if (!item) return false;
+	return Boolean(referenceIdentity(item.system.physical?.hostRef)) || items.some((entry) => entry.system.physical?.hostRef?.uuid === item.uuid && Boolean(item.uuid));
+}
+function unitMass(item) {
+	return physicalUnitMass(item.system.physical ?? {});
+}
+function equipmentState(item) {
+	const physical = item.system.physical ?? {};
+	if (physical.equipState === "carried") return "stored";
+	return physical.equipState === "readied" ? physical.hands === 2 ? "held-two" : physical.hands === 1 ? "held-one" : "readied" : physical.equipState ?? "stored";
+}
+function equipmentStates(item) {
+	const profile = item.system.physical?.equipmentProfile ?? {};
+	const family = profile.family || (item.type === "weapon" ? "manipulable" : profile.wearForm === "none" ? "manipulable" : profile.wearForm || [
+		"armor",
+		"equipment",
+		"container"
+	].includes(item.type) ? "wearable" : "resource");
+	const states = family === "manipulable" ? [
+		"stored",
+		"held-one",
+		"held-two",
+		"ground"
+	] : family === "wearable" ? [
+		"stored",
+		"equipped",
+		"ground"
+	] : ["stored", "ground"];
+	if (item.type === "weapon" && bodySlots(profile).includes("shield") && !states.includes("equipped")) states.push("equipped");
+	if (profile.installable === true || item.type === "container" && item.system.containerKind === "magazine" || ["battery", "pranaCrystal"].includes(item.system.energyProfile?.kind)) states.push("installed");
+	if (!states.includes("stored")) states.unshift("stored");
+	return states;
+}
+function ancestors(items, itemId) {
+	const rows = presentInventory(items).rows;
+	const result = [];
+	const seen = /* @__PURE__ */ new Set([itemId]);
+	let row = rows.find((entry) => entry.item.id === itemId);
+	while (row?.parentId && !seen.has(row.parentId)) {
+		seen.add(row.parentId);
+		row = rows.find((entry) => entry.item.id === row.parentId);
+		if (row) result.push(row.item);
+	}
+	return result;
+}
+function equipmentChain(items, itemId) {
+	const rows = presentInventory(items).rows;
+	const chain = [];
+	const seen = /* @__PURE__ */ new Set();
+	let invalid = false;
+	let current = items.find((item) => item.id === itemId);
+	while (current) {
+		if (seen.has(current.id)) {
+			invalid = true;
+			break;
+		}
+		seen.add(current.id);
+		chain.push(current);
+		const row = rows.find((entry) => entry.item.id === current.id);
+		if (row?.orphaned || row?.cyclic) invalid = true;
+		const host = current.system.physical?.hostRef;
+		if (referenceIdentity(host)) {
+			if (row?.parentId) invalid = true;
+			current = items.find((entry) => host.uuid && entry.uuid === host.uuid || host.relisId && entry.system.meta?.relisId === host.relisId);
+			if (!current) invalid = true;
+		} else current = row?.parentId ? items.find((entry) => entry.id === row.parentId) : void 0;
+	}
+	return {
+		chain,
+		invalid
+	};
+}
+function equipmentBodyId(items, item) {
+	const { chain, invalid } = equipmentChain(items, item.id);
+	if (invalid) return "";
+	return String(chain.find((entry) => entry.system.physical?.bodyId)?.system.physical.bodyId ?? "");
+}
+function equipmentPlan$1(items, body, request) {
+	const errors = [];
+	const warnings = [];
+	const item = items.find((entry) => entry.id === request.itemId);
+	if (!item) return {
+		errors: ["Item absent."],
+		warnings,
+		patch: {},
+		duration: "Non renseignée"
+	};
+	const physical = item.system.physical ?? {};
+	const profile = physical.equipmentProfile ?? {};
+	const state = request.state === "carried" ? "stored" : request.state;
+	if (!body.id) errors.push("Corps actif introuvable.");
+	const lineage = equipmentChain(items, item.id);
+	const chain = lineage.chain;
+	if (lineage.invalid) errors.push("Chaîne de conteneurs ou d’installation invalide.");
+	const rows = presentInventory(items).rows;
+	if (!equipmentStates(item).includes(state)) errors.push("État incompatible avec cet objet.");
+	if (rows.some((row) => chain.some((entry) => entry.id === row.item.id) && (row.cyclic || row.orphaned))) errors.push("Localisation invalide : corriger les diagnostics.");
+	if (chain.some((entry) => entry.system.physical?.accessibility === "unavailable" || ["restricted", "sealed"].includes(entry.system.accessRule) && entry.id !== item.id || (entry.flags?.relis?.inventoryTransfer?.state ?? "complete") !== "complete")) errors.push("Objet ou contenant indisponible.");
+	if (chain.some((entry) => entry.system.physical?.bodyId && entry.system.physical.bodyId !== body.id)) errors.push("Objet associé à un autre corps : aucun déplacement automatique.");
+	if (chain.slice(1).some((entry) => entry.system.physical?.equipState === "ground") && state !== "ground") errors.push("Reprendre d’abord le conteneur au sol ou l’hôte posé au sol.");
+	if (!(Number(physical.quantity) > 0) || !Number.isFinite(Number(physical.quantity))) errors.push("Quantité invalide.");
+	if (physical.unit === "count" && !Number.isInteger(Number(physical.quantity))) errors.push("Quantité comptée non entière.");
+	const active = [
+		"held-one",
+		"held-two",
+		"equipped",
+		"installed"
+	].includes(state);
+	if (active && (Number(physical.quantity) !== 1 || physical.unit !== "count")) errors.push("Scinder une unité avant de la tenir, équiper ou installer.");
+	if (active && ["broken", "destroyed"].includes(physical.condition)) errors.push("Objet brisé ou détruit.");
+	if (active && profile.sizes?.length && !profile.sizes.includes(body.size)) errors.push("Taille incompatible avec le corps actif.");
+	if (active && profile.natures?.length && !profile.natures.includes(body.nature)) errors.push("Nature corporelle incompatible.");
+	const shield = bodySlots(profile).includes("shield");
+	if (state === "equipped" && shield && profile.shieldHands == null) errors.push("Renseigner dans la fiche du bouclier les mains nécessaires selon sa source, ou choisir une prise en main explicite.");
+	const hands = state === "held-two" ? 2 : state === "held-one" ? 1 : state === "equipped" && shield ? Number(profile.shieldHands ?? 0) : 0;
+	const weaponProfile = item.system.weaponProfile ?? {};
+	if (state === "installed" && item.system.catalog?.mountRule && !hostIsCompatible()) errors.push("Le pavois exige deux ancrages renforcés sur une exo-armure compatible.");
+	function hostIsCompatible() {
+		const support = items.find((t) => t.id === request.hostId);
+		return support?.system.protectionProfile?.kind === "exo" && support.system.physical?.equipmentProfile?.interfaceIds?.includes("exoReinforced");
+	}
+	const handsMode = String(weaponProfile.handsMode ?? "");
+	const weaponHands = handsMode === "natural" ? 0 : handsMode === "two" || handsMode === "mountedOrTwo" ? 2 : handsMode === "one" || handsMode === "versatile" ? 1 : Number(weaponProfile.handsRequired);
+	const handsFlexible = handsMode === "versatile" || weaponProfile.handsFlexible === true;
+	if (item.type === "weapon" && state.startsWith("held-") && (handsMode || weaponProfile.handsRequired != null) && (weaponHands === 2 && hands !== 2 || weaponHands === 1 && hands !== 1 && !handsFlexible)) errors.push(`Prise incompatible : ce profil exige ${weaponHands} main${weaponHands > 1 ? "s" : ""}${handsFlexible ? " au minimum" : ""}.`);
+	const others = items.filter((entry) => entry.id !== item.id && (entry.system.physical?.bodyId || body.id) === body.id);
+	if (state === "equipped") {
+		const worn = others.filter((t) => equipmentState(t) === "equipped");
+		if (item.system.catalog?.personalField && worn.some((t) => t.system.catalog?.personalField)) errors.push("Un seul champ personnel actif.");
+		const plates = worn.filter((t) => occupiesBodySlot(t, "arms")), screens = worn.filter((t) => t.system.catalog?.forearm && occupiesBodySlot(t, "bracelet"));
+		if (item.system.catalog?.forearm && bodySlots(profile).includes("bracelet") && plates.length || bodySlots(profile).includes("arms") && screens.length) errors.push("Avant-bras déjà protégé. Libérez le bras avant de fixer un écran ou une plaque.");
+	}
+	const usedHands = others.reduce((sum, entry) => sum + (equipmentState(entry) === "held-two" ? 2 : equipmentState(entry) === "held-one" ? 1 : equipmentState(entry) === "equipped" ? Number(entry.system.physical?.hands ?? 0) : 0), 0);
+	if (hands && others.some((entry) => equipmentState(entry) === "readied")) errors.push("Préciser d’abord les mains des objets anciennement préparés.");
+	if (hands && (body.carrying?.hands == null || !Number.isInteger(Number(body.carrying.hands)) || Number(body.carrying.hands) < 0)) errors.push("Nombre de mains utilisables non renseigné pour ce corps.");
+	else if (hands && usedHands + hands > Number(body.carrying?.hands)) errors.push("Mains utilisables insuffisantes.");
+	if (active) errors.push(...slotProfileErrors(profile, item.type));
+	if (state === "equipped" || state.startsWith("held-") && bodySlots(profile).includes("shield")) {
+		if (others.some((entry) => equipmentState(entry) === "equipped" && legacySlot(entry.system.physical?.equipmentProfile ?? {}))) errors.push("Reconfigurer les anciens emplacements des autres objets équipés avant d’équiper une nouvelle pièce.");
+		if (legacySlot(profile)) errors.push("Ancien emplacement corporel à reconfigurer dans la fiche Item.");
+		for (const key of bodySlots(profile)) {
+			const conflicts = others.filter((entry) => occupiesBodySlot(entry, key));
+			const capacity = bodySlotCapacity(key, body.carrying);
+			const used = conflicts.reduce((sum, entry) => sum + slotCost(entry.system.physical?.equipmentProfile ?? {}, key), 0);
+			if (used + slotCost(profile, key) > capacity) errors.push(`${BODY_SLOTS[key] ?? key} : emplacement occupé, ${used}/${capacity} place(s), par ${conflicts.map((entry) => entry.name).join(", ") || "aucun objet (capacité nulle)"}.`);
+		}
+		if (legacySlot(profile) && others.some((entry) => equipmentState(entry) === "equipped" && legacySlot(entry.system.physical?.equipmentProfile ?? {}) === legacySlot(profile))) errors.push("Ancien emplacement d’équipement déjà occupé.");
+	}
+	const host = items.find((entry) => entry.id === request.hostId);
+	if (state === "installed") {
+		if (!host || host.id === item.id) errors.push("Hôte d’installation invalide.");
+		else {
+			if (Number(host.system.physical?.quantity) !== 1 || host.system.physical?.unit !== "count") errors.push("L’hôte doit être un exemplaire unique compté.");
+			const hostLineage = equipmentChain(items, host.id);
+			if (hostLineage.invalid || hostLineage.chain.some((entry) => entry.id === item.id)) errors.push("Cycle ou chaîne d’installation invalide.");
+			const hostChain = hostLineage.chain;
+			if (hostChain.some((entry) => ancestors(items, entry.id).length > 0)) errors.push("Sortir l’hôte de son conteneur avant l’installation.");
+			if (hostChain.some((entry) => entry.system.physical?.equipState === "ground" || entry.system.physical?.bodyId && entry.system.physical.bodyId !== body.id || entry.system.physical?.accessibility === "unavailable" || entry.id !== host.id && ["restricted", "sealed"].includes(entry.system.accessRule))) errors.push("Hôte hors de portée du corps actif.");
+			if (host.system.physical?.accessibility === "unavailable" || (host.flags?.relis?.inventoryTransfer?.state ?? "complete") !== "complete") errors.push("Hôte indisponible.");
+			if (host.system.physical?.bodyId && host.system.physical.bodyId !== body.id) errors.push("Hôte sur un autre corps.");
+			if (profile.hostTypes?.length && !profile.hostTypes.includes(host.type)) errors.push("Type d’hôte incompatible.");
+			const hostProfile = host.system.physical?.equipmentProfile ?? {};
+			for (const [requirements, hostValue, label] of [
+				[
+					profile.compatibleFamilies,
+					host.system.weaponProfile?.family || host.system.protectionProfile?.kind || hostProfile.functionalCategory,
+					"famille fonctionnelle"
+				],
+				[
+					profile.compatibleSizes,
+					hostProfile.technicalSize,
+					"gabarit"
+				],
+				[
+					profile.compatibleTechnologies,
+					hostProfile.technology,
+					"technologie"
+				]
+			]) if (Array.isArray(requirements) && requirements.length > 0 && (!hostValue || !requirements.includes(hostValue))) errors.push(`Compatibilité de ${label} absente : ${hostValue || "profil d’hôte non renseigné"}.`);
+			if (Array.isArray(profile.compatibleInterfaces) && profile.compatibleInterfaces.length) {
+				const hostInterfaces = Array.from(hostProfile.interfaceIds ?? [], String);
+				if (!profile.compatibleInterfaces.some((value) => hostInterfaces.includes(value))) errors.push("Aucune interface technique compatible avec cet hôte.");
+			}
+			if (item.type === "container" && item.system.containerKind === "magazine") {
+				errors.push(...magazineCompatibility(item, host));
+				if (items.some((other) => other.id !== item.id && other.type === "container" && other.system.containerKind === "magazine" && installedOn(other, host))) errors.push("Un chargeur est déjà installé. Retirez-le avant de le remplacer.");
+			}
+			if (["battery", "pranaCrystal"].includes(item.system.energyProfile?.kind)) errors.push(...powerSourceCompatibility(item, host, items));
+			errors.push(...installationSlotErrors(items, item, host));
+		}
+	}
+	if (active && !profile.sizes?.length && !profile.natures?.length) warnings.push("Aucune restriction corporelle déclarée : compatibilité à vérifier selon la source.");
+	if (equipmentState(item) === "installed" && state === "stored") warnings.push("L’objet sera détaché de son hôte et rangé dans l’inventaire principal.");
+	if (active && !profile.duration) warnings.push("Temps et aide nécessaires à arbitrer selon la règle ou le MJ.");
+	const patch = {
+		"system.physical.equipState": state.startsWith("held-") ? "readied" : state,
+		"system.physical.hands": hands,
+		"system.physical.bodyId": state === "ground" || state === "installed" ? "" : body.id,
+		"system.physical.hostRef": state === "installed" && host ? {
+			...initialReference(),
+			uuid: host.uuid,
+			relisId: host.system.meta?.relisId ?? "",
+			type: host.type,
+			documentName: "Item",
+			state: "resolved",
+			labelSnapshot: host.name
+		} : initialReference()
+	};
+	if (state !== "stored") {
+		patch["system.physical.containerRef"] = initialReference();
+		patch["system.physical.locationKey"] = state === "ground" ? "ground" : "body";
+	}
+	if (state === "stored" && !referenceIdentity(physical.containerRef)) patch["system.physical.locationKey"] = "actor-cargo";
+	if (state !== "stored" && ancestors(items, item.id).length) warnings.push("L’objet sera sorti de son conteneur ; aucun autre objet ne sera déplacé.");
+	return {
+		errors,
+		warnings,
+		patch,
+		duration: String(profile.duration || "Non renseignée")
+	};
+}
+function carriedMass(items, body) {
+	let mass = 0;
+	let missing = 0;
+	for (const item of items) {
+		const { chain, invalid } = equipmentChain(items, item.id);
+		if (chain.some((entry) => entry.system.physical?.equipState === "ground" || entry.system.physical?.bodyId && entry.system.physical.bodyId !== body.id)) continue;
+		if (invalid) {
+			missing++;
+			continue;
+		}
+		const p = item.system.physical ?? {};
+		const quantity = Number(p.quantity);
+		const each = unitMass(item);
+		const ammunitionMass = internalAmmunitionMass(item);
+		if (each == null || ammunitionMass == null || !Number.isFinite(Number(each)) || Number(each) < 0 || !Number.isFinite(quantity) || quantity < 0) missing++;
+		else mass += Number(each) * quantity + ammunitionMass;
+	}
+	mass = Math.round(mass * 1e6) / 1e6;
+	const loaded = Number(body.carrying?.loaded);
+	const overloaded = Number(body.carrying?.overloaded);
+	const defined = Number.isFinite(loaded) && loaded > 0 && Number.isFinite(overloaded) && overloaded > loaded;
+	return {
+		mass,
+		missing,
+		defined,
+		loaded,
+		overloaded,
+		status: !defined ? "Seuils non renseignés" : mass >= overloaded ? "Surchargé" : mass >= loaded ? "Chargé" : missing ? "Charge incomplète" : "Charge normale",
+		meterValue: defined ? Math.min(mass, overloaded) : 0,
+		percent: defined ? Math.min(100, mass / overloaded * 100) : 0,
+		marker: defined ? loaded / overloaded * 100 : 0
+	};
+}
+function projectEquipment(items, body, requests, assisted = false) {
+	const projected = JSON.parse(JSON.stringify(items));
+	const rows = [];
+	const duplicate = /* @__PURE__ */ new Set();
+	const ordered = [...requests].sort((a, b) => Number([
+		"equipped",
+		"held-one",
+		"held-two",
+		"installed"
+	].includes(a.state)) - Number([
+		"equipped",
+		"held-one",
+		"held-two",
+		"installed"
+	].includes(b.state)));
+	for (const request of ordered) {
+		const plan = equipmentPlan$1(projected, body, request);
+		if (duplicate.has(request.itemId)) plan.errors.push("Item répété dans l’ensemble.");
+		duplicate.add(request.itemId);
+		rows.push({
+			request,
+			name: items.find((item) => item.id === request.itemId)?.name ?? "Item absent",
+			...plan
+		});
+		if (!plan.errors.length) {
+			const item = projected.find((entry) => entry.id === request.itemId);
+			for (const [path, value] of Object.entries(plan.patch)) item.system.physical[path.slice(16)] = value;
+		}
+	}
+	const failed = rows.some((row) => row.errors.length);
+	return {
+		rows,
+		updates: failed && !assisted ? [] : rows.filter((row) => !row.errors.length).map((row) => ({
+			_id: row.request.itemId,
+			...row.patch
+		})),
+		mass: carriedMass(failed && !assisted ? items : projected, body),
+		failed
+	};
+}
+function equipmentFailureMessage(preview) {
+	const reasons = preview.rows.filter((row) => row.errors.length).map((row) => `${row.name} : ${row.errors.join(" ")}`);
+	return reasons.length ? `Équipement refusé — ${reasons.join(" · ")}` : "Aucun changement d’équipement applicable.";
+}
+var illustrations_default = {
+	hashes: {
+		"ancestries/ancestry-beastkin-bear.webp": "bcc28720b08cdfd8d9673dd996ba2cca3826340fe88d2a8dc14c19b7180401e0",
+		"ancestries/ancestry-beastkin-cat.webp": "270263931613645680df4c54ec2619e521d4925d617abeefc364b9b42387bb89",
+		"ancestries/ancestry-beastkin-dog.webp": "83a6bcd9534be96993a4f314ae11ae12876bfd02cf9aace0824e6c4f3a202626",
+		"ancestries/ancestry-beastkin-feline.webp": "0540b6c5a0e5755b97d4fa8d3693fa183835c0ebc2be49a3c4350ab2ac21281a",
+		"ancestries/ancestry-beastkin-fox.webp": "ccbf271438785b62987b632140d53f2f20e592d9b729819b88247b0e7e145b81",
+		"ancestries/ancestry-beastkin-lizard.webp": "2cfba753cf495c3154a9af7ced6449eec83c33d5dcb1e5d39f4cdf719e1fad79",
+		"ancestries/ancestry-beastkin-mouse.webp": "7f108fb824393749169d4f114c21d4ed4c64a629641a0313dd1541c26262c0f1",
+		"ancestries/ancestry-beastkin-wolf.webp": "b4b74a1f6ddf5fe5fa043efaae6ab11d1fd53e747bdbd9b762d4f63f6a022610",
+		"ancestries/ancestry-dwarf.webp": "1beefce302c571fc30a52496c1680dae2fcc324d643f2bcc77c8873958cb3907",
+		"ancestries/ancestry-elf.webp": "7a42ea5f5e2d34410c04dd7d3737c2e352be04ec0e9b302b15628731869e5e69",
+		"ancestries/ancestry-elman.webp": "e9ff8dc4686bdf03edea1784598165e86a1853fd9866437765a650489e90feef",
+		"ancestries/ancestry-esman.webp": "81125a3675312ece0e28635af93c1635bc3f09f462e7a6c7147622bb9f474851",
+		"ancestries/ancestry-gnome.webp": "fb9f9f4fedf8f815bcf2c80ce7d839726db4edb1137cfc0241a42253f72bdeb7",
+		"ancestries/ancestry-half-beastkin-cat.webp": "2d07571c7a6f561d50f956a50928388ba5d6256051ed6ec83139660a4824cbd4",
+		"ancestries/ancestry-half-beastkin-dog.webp": "66cedab130bdb2c3b8583f76303c6fe9b8019fe0a9f973640820131114ae4cd2",
+		"ancestries/ancestry-half-beastkin-feline.webp": "612961b2308bea9602c7a056e8f058ed9b17ea4de0886ad7aa8297774ba6e622",
+		"ancestries/ancestry-half-beastkin-fox.webp": "5403cc7a7f425e421084b95e8c53a8d1ade93a6d72bc8be2b12d7dbbb427abc9",
+		"ancestries/ancestry-human.webp": "a81cba9b89a3e40a253cdcf880bf462bdab8a36eeb839b47247ea87e3552a1b1",
+		"defaults/relis-action.svg": "945b24b35ae66bb1a5ec1d3b2705b2fc85eafb372e0e4c812d5dd8a0ddf79a2c",
+		"defaults/relis-advantage.svg": "4992a91d5748d912b293c2aa513298e5a55431057fd1756b4a1479b86b254506",
+		"defaults/relis-ammunition.svg": "f2fff633dd8666d237e7da607847bbbe4074cf541ce030a2173e250032cf40c2",
+		"defaults/relis-ancestry.svg": "497359da9aff1d10146f21a9a9ca40b51db6315b54ef545df08d33acda0e504e",
+		"defaults/relis-armor.svg": "a12b21f1b59dbb71a2db88191e54f77ca05f7c52b36d70bc0e594bf9e07201ed",
+		"defaults/relis-consumable.svg": "0f56f016bcdd9345ba38dbfaa867a71006aa2507ff5eb66dedea41c0366ea8d9",
+		"defaults/relis-container.svg": "007888e60767168fd3e8356d8f64acf0e27372ce74e3d2209a1745a99b151c97",
+		"defaults/relis-drawback.svg": "7e32986c0b9ea3bcea86ca44b892b5e7ca93ba1a64f946bcfb5a5819458c5672",
+		"defaults/relis-equipment.svg": "e18ff385626e22c9511cfe16c299679c342436c9b370952fa21ad7ef0408d28f",
+		"defaults/relis-origin.svg": "63e7d3e9fe8bb65dc3e98cbbaddb45ce1f34d6f4a4c8d5360561e373812e580e",
+		"defaults/relis-path.svg": "e721e4de84aeda803d1065622182bdda2d8f0f370a87262a13948d2ea7d63d6c",
+		"defaults/relis-post.svg": "cd76e3e6d3a078b40a0bd6fd681598642ad6c7ef2bdaff645a35a34afc24171f",
+		"defaults/relis-power.svg": "5ec3f8fdd43eb5359706d17bdd9f2e931e993829c1a09e421d4946a66636b0b1",
+		"defaults/relis-profile.svg": "1fa57c9a7d7e0060556b13f9d0f5f0d04476034d07457895e517428238cd2b60",
+		"defaults/relis-resource.svg": "641326c6e178bb22ae377c977435efcae750891441a13e43fc730f2fd95c18cd",
+		"defaults/relis-specialization.svg": "b30eae73304b2a6dd73b7086c2df0cf2e23f20c491c6f4a5f05ad0edec987397",
+		"defaults/relis-talent.svg": "2e1c113cb05c9e09d30af0d470809633ddd886500a3700ddc6eef65dffb47f31",
+		"defaults/relis-weapon.svg": "e4b9f4ead83d837eefae40f9b1fbd1e3295f805852e467d788b9242ab8d1c464",
+		"items/weapons/weapon-revolver.webp": "772cc65f5184de12546c25ef5d3d1f12f18feb670ec838c11337b9488736ea4a",
+		"spells/flux/spell-flux-cisaillement-de-flux.webp": "3149179d5a4b155c11c360d6a199757e25885d2608b86220bdd36fe13db5c2bc",
+		"spells/mana/spell-mana-trait-de-mana.webp": "f3fe6bb33b298985d6f276733c83ec9e24ad7edb31d2c6cabe0ad3432f5688a3",
+		"spells/prana/spell-prana-impact-pranique.webp": "da0b9a2b30e254120ae09660cdc672df0a44125bbe6f8ce317fadadef7803f37",
+		"talents/talent-shooting.webp": "f81f3b339ed68d55ac9d7219da3249fa9c86cd96d39ddf427bdab46bff12fbde"
+	},
+	images: {
+		"CRE-ANC-001-HUMAIN": "ancestries/ancestry-human.webp",
+		"CRE-ANC-002-ELMAN": "ancestries/ancestry-elman.webp",
+		"CRE-ANC-003-BEASTKIN-RENARD": "ancestries/ancestry-beastkin-fox.webp",
+		"CRE-ANC-004-BEASTKIN-CHAT": "ancestries/ancestry-beastkin-cat.webp",
+		"CRE-ANC-005-BEASTKIN-FELIN": "ancestries/ancestry-beastkin-feline.webp",
+		"CRE-ANC-006-BEASTKIN-CHIEN": "ancestries/ancestry-beastkin-dog.webp",
+		"CRE-ANC-007-BEASTKIN-LOUP": "ancestries/ancestry-beastkin-wolf.webp",
+		"CRE-ANC-008-BEASTKIN-LEZARD": "ancestries/ancestry-beastkin-lizard.webp",
+		"CRE-ANC-009-BEASTKIN-OURS": "ancestries/ancestry-beastkin-bear.webp",
+		"CRE-ANC-010-BEASTKIN-SOURIS": "ancestries/ancestry-beastkin-mouse.webp",
+		"CRE-ANC-012-ELFE": "ancestries/ancestry-elf.webp",
+		"CRE-ANC-014-NAIN": "ancestries/ancestry-dwarf.webp",
+		"CRE-ANC-016-GNOME": "ancestries/ancestry-gnome.webp",
+		"CRE-ANC-019-ESMAN": "ancestries/ancestry-esman.webp",
+		"CRE-ANC-020-DEMI-BEASTKIN-RENARD": "ancestries/ancestry-half-beastkin-fox.webp",
+		"CRE-ANC-021-DEMI-BEASTKIN-CHAT": "ancestries/ancestry-half-beastkin-cat.webp",
+		"CRE-ANC-022-DEMI-BEASTKIN-FELIN": "ancestries/ancestry-half-beastkin-feline.webp",
+		"CRE-ANC-023-DEMI-BEASTKIN-CHIEN": "ancestries/ancestry-half-beastkin-dog.webp",
+		"FLX-0-01": "spells/flux/spell-flux-cisaillement-de-flux.webp",
+		"MAN-0-01": "spells/mana/spell-mana-trait-de-mana.webp",
+		"MAT-WPN-034-REVOLVER-DE-CAMPAGNE": "items/weapons/weapon-revolver.webp",
+		"PRA-0-01": "spells/prana/spell-prana-impact-pranique.webp",
+		"PRO-TAL-CMP-TIR-071": "talents/talent-shooting.webp",
+		"PRO-TAL-CMP-TIR-072": "talents/talent-shooting.webp",
+		"PRO-TAL-CMP-TIR-073": "talents/talent-shooting.webp",
+		"PRO-TAL-CMP-TIR-074": "talents/talent-shooting.webp",
+		"PRO-TAL-CMP-TIR-075": "talents/talent-shooting.webp",
+		"PRO-TAL-CMP-TIR-076": "talents/talent-shooting.webp",
+		"PRO-TAL-CMP-TIR-077": "talents/talent-shooting.webp",
+		"PRO-TAL-CMP-TIR-078": "talents/talent-shooting.webp",
+		"PRO-TAL-CMP-TIR-079": "talents/talent-shooting.webp",
+		"PRO-TAL-CMP-TIR-080": "talents/talent-shooting.webp"
+	},
+	defaults: {
+		"action": "defaults/relis-action.svg",
+		"advantage": "defaults/relis-advantage.svg",
+		"ammunition": "defaults/relis-ammunition.svg",
+		"ancestry": "defaults/relis-ancestry.svg",
+		"armor": "defaults/relis-armor.svg",
+		"consumable": "defaults/relis-consumable.svg",
+		"container": "defaults/relis-container.svg",
+		"drawback": "defaults/relis-drawback.svg",
+		"equipment": "defaults/relis-equipment.svg",
+		"origin": "defaults/relis-origin.svg",
+		"path": "defaults/relis-path.svg",
+		"post": "defaults/relis-post.svg",
+		"power": "defaults/relis-power.svg",
+		"profile": "defaults/relis-profile.svg",
+		"resource": "defaults/relis-resource.svg",
+		"specialization": "defaults/relis-specialization.svg",
+		"talent": "defaults/relis-talent.svg",
+		"weapon": "defaults/relis-weapon.svg"
+	}
+};
+// src/rules/illustration.ts
+var images = illustrations_default.images, defaults = illustrations_default.defaults;
+var placeholders = new Set(Object.values(defaults).map((f) => "systems/relis/assets/icons/" + f));
+/** Lecture seulement. Ne pas réécrire les images d'un monde existant. */
+function illustration(document) {
+	const current = document?.img;
+	if (current && current !== "icons/svg/item-bag.svg" && !placeholders.has(current)) return current;
+	const file = images[document?.flags?.relis?.canonicalId || document?.system?.meta?.sourceRef?.relisId || document?.relisId || document?.system?.meta?.relisId] ?? defaults[document?.type];
+	return file ? "systems/relis/assets/icons/" + file : current || "icons/svg/item-bag.svg";
 }
 var material_index_default = {
 	"1": {
@@ -14577,6 +15921,11 @@ var material_index_default = {
 // src/rules/creation-grants.json
 var creation_grants_default = /*#__PURE__*/ JSON.parse("[{\"id\":\"base\",\"role\":\"Commun\",\"label\":\"Réveil\",\"guidance\":\"Matériel personnel et deux rations. Le badge ne crée aucun droit.\",\"options\":[\"130 UTL55 ALM3*2 UTL57 229\"]},{\"id\":\"tenue\",\"role\":\"Commun\",\"label\":\"Tenue\",\"guidance\":\"Une tenue distincte de la combinaison de survie.\",\"options\":[\"UTL33\",\"136\"]},{\"id\":\"choix\",\"role\":\"Commun\",\"label\":\"Arme légère\",\"guidance\":\"Arme légère ou levier de bris comme outil dangereux improvisé avec accord explicite du MJ.\",\"options\":[\"WPN31\",\"WPN4\",\"127\",\"WPN5\",\"WPN83*3\",\"194\"]},{\"id\":\"CRE-PRO-001-CIVIL-ORDINAIRE::profil\",\"label\":\"Civil ordinaire\",\"role\":\"profil\",\"guidance\":\"Objet personnel, contact civil, souvenir utile\",\"options\":[\"@objet_personnel\",\"@contact_civil\",\"@souvenir_utile\"]},{\"id\":\"CRE-PRO-002-ELEVE-PRIMAIRE::profil\",\"label\":\"Élève primaire\",\"role\":\"profil\",\"guidance\":\"Mascotte sociale, petit objet caché\",\"options\":[\"@mascotte_sociale\",\"@petit_objet_caché\"]},{\"id\":\"CRE-PRO-003-COLLEGIEN::profil\",\"label\":\"Collégien\",\"role\":\"profil\",\"guidance\":\"Tablette scolaire, accès éducatif\",\"options\":[\"UTL55\",\"@accès_éducatif\"]},{\"id\":\"CRE-PRO-004-LYCEEN::profil\",\"label\":\"Lycéen\",\"role\":\"profil\",\"guidance\":\"Dossier scolaire, groupe d’amis\",\"options\":[\"@dossier_scolaire\",\"@groupe_amis\"]},{\"id\":\"CRE-PRO-005-ETUDIANT-SUPERIEUR::profil\",\"label\":\"Étudiant supérieur\",\"role\":\"profil\",\"guidance\":\"Spécialité universitaire, mentor\",\"options\":[\"@spécialité_universitaire\",\"@mentor\"]},{\"id\":\"CRE-PRO-006-JEUNE-PRODIGE::profil\",\"label\":\"Jeune prodige\",\"role\":\"profil\",\"guidance\":\"Réputation de génie, prototype\",\"options\":[\"@réputation\",\"@prototype\"]},{\"id\":\"CRE-PRO-007-PROFESSEUR-ENSEIGNANT::profil\",\"label\":\"Professeur / enseignant\",\"role\":\"profil\",\"guidance\":\"Réseau d’élèves ou de collègues\",\"options\":[\"@réseau_élèves\",\"@réseau_collègues\"]},{\"id\":\"CRE-PRO-008-APPRENTI-STAGIAIRE::profil\",\"label\":\"Apprenti / stagiaire\",\"role\":\"profil\",\"guidance\":\"Maître d’apprentissage, accès atelier\",\"options\":[\"@maître_apprentissage\",\"@accès_atelier\"]},{\"id\":\"CRE-PRO-009-ORPHELIN-D-EVACUATION::profil\",\"label\":\"Orphelin d’évacuation\",\"role\":\"profil\",\"guidance\":\"Sympathie de l’équipage, objet familial\",\"options\":[\"@sympathie_équipage\",\"@objet_familial\"]},{\"id\":\"CRE-PRO-010-PILOTE::profil\",\"label\":\"Pilote\",\"role\":\"profil\",\"guidance\":\"Licence, combinaison de vol\",\"options\":[\"@licence\",\"121\"]},{\"id\":\"CRE-PRO-011-NAVIGATEUR-SPATIAL::profil\",\"label\":\"Navigateur spatial\",\"role\":\"profil\",\"guidance\":\"Cartes stellaires\",\"options\":[\"@cartes_stellaires\"]},{\"id\":\"CRE-PRO-012-ASTRO-NAVIGATEUR::profil\",\"label\":\"Astro-navigateur\",\"role\":\"profil\",\"guidance\":\"Cartes anormales, intuition des flux\",\"options\":[\"@cartes_anormales\",\"@intuition_flux\"]},{\"id\":\"CRE-PRO-013-TECHNICIEN-DE-CRYOSTASE::profil\",\"label\":\"Technicien de cryostase\",\"role\":\"profil\",\"guidance\":\"Accès capsules, outils cryo\",\"options\":[\"@accès_capsules\",\"88\"]},{\"id\":\"CRE-PRO-014-OPERATEUR-SYSTEMES::profil\",\"label\":\"Opérateur systèmes\",\"role\":\"profil\",\"guidance\":\"Terminal personnel, codes mineurs\",\"options\":[\"UTL55\",\"@codes_mineurs\"]},{\"id\":\"CRE-PRO-015-RESPONSABLE-LOGISTIQUE::profil\",\"label\":\"Responsable logistique\",\"role\":\"profil\",\"guidance\":\"Accès soute, inventaire caché\",\"options\":[\"@accès_soute\",\"@inventaire_caché\"]},{\"id\":\"CRE-PRO-016-TRANSPORTEUR-CONVOYEUR::profil\",\"label\":\"Transporteur / convoyeur\",\"role\":\"profil\",\"guidance\":\"Ancienne cargaison, contacts de fret\",\"options\":[\"@ancienne_cargaison\",\"@contacts_fret\"]},{\"id\":\"CRE-PRO-017-MEDECIN::profil\",\"label\":\"Médecin\",\"role\":\"profil\",\"guidance\":\"Trousse avancée, accès dossiers médicaux\",\"options\":[\"UTL11 107 CLN9\",\"@accès_dossiers_médicaux\"]},{\"id\":\"CRE-PRO-018-CHIRURGIEN::profil\",\"label\":\"Chirurgien\",\"role\":\"profil\",\"guidance\":\"Outils chirurgicaux\",\"options\":[\"8\"]},{\"id\":\"CRE-PRO-019-INFIRMIER-SECOURISTE::profil\",\"label\":\"Infirmier / secouriste\",\"role\":\"profil\",\"guidance\":\"Kit de terrain\",\"options\":[\"UTL11\"]},{\"id\":\"CRE-PRO-020-BIOLOGISTE::profil\",\"label\":\"Biologiste\",\"role\":\"profil\",\"guidance\":\"Échantillonneur, notes de recherche\",\"options\":[\"UTL9\",\"@notes_recherche\"]},{\"id\":\"CRE-PRO-021-XENOBIOLOGISTE::profil\",\"label\":\"Xénobiologiste\",\"role\":\"profil\",\"guidance\":\"Base de données alien\",\"options\":[\"@base_alien\"]},{\"id\":\"CRE-PRO-022-BOTANISTE-AGRONOME::profil\",\"label\":\"Botaniste / agronome\",\"role\":\"profil\",\"guidance\":\"Graines, protocole agricole\",\"options\":[\"5\",\"@protocole_agricole\"]},{\"id\":\"CRE-PRO-023-COLONISATEUR::profil\",\"label\":\"Colonisateur\",\"role\":\"profil\",\"guidance\":\"Plan de colonie\",\"options\":[\"@plan_colonie\"]},{\"id\":\"CRE-PRO-024-PSYCHOLOGUE-PSYCHIATRE::profil\",\"label\":\"Psychologue / psychiatre\",\"role\":\"profil\",\"guidance\":\"Dossiers comportementaux, protocole de crise\",\"options\":[\"@dossiers_comportementaux\",\"@protocole_crise\"]},{\"id\":\"CRE-PRO-025-PATIENT-EXPERIMENTAL-COBAYE::profil\",\"label\":\"Patient expérimental / cobaye\",\"role\":\"profil\",\"guidance\":\"Dossier secret, anomalie corporelle mineure\",\"options\":[\"@dossier_secret\",\"@anomalie_mineure\"]},{\"id\":\"CRE-PRO-026-INGENIEUR::profil\",\"label\":\"Ingénieur\",\"role\":\"profil\",\"guidance\":\"Outils d’ingénieur\",\"options\":[\"UTL1\"]},{\"id\":\"CRE-PRO-027-MECANICIEN::profil\",\"label\":\"Mécanicien\",\"role\":\"profil\",\"guidance\":\"Caisse à outils, pièces\",\"options\":[\"UTL1\",\"197\"]},{\"id\":\"CRE-PRO-028-INFORMATICIEN-CYBERSECURITE::profil\",\"label\":\"Informaticien / cybersécurité\",\"role\":\"profil\",\"guidance\":\"Deck, accès réseau\",\"options\":[\"50\",\"@accès_réseau\"]},{\"id\":\"CRE-PRO-029-INTERFACEUR-IAA::profil\",\"label\":\"Interfaceur IAA\",\"role\":\"profil\",\"guidance\":\"Protocole de dialogue IAA\",\"options\":[\"@protocole_IAA\"]},{\"id\":\"CRE-PRO-030-ROBOTICIEN::profil\",\"label\":\"Roboticien\",\"role\":\"profil\",\"guidance\":\"Drone incomplet\",\"options\":[\"44\"]},{\"id\":\"CRE-PRO-031-CHERCHEUR-TECHNO-MAGIQUE::profil\",\"label\":\"Chercheur techno-magique\",\"role\":\"profil\",\"guidance\":\"Catalyseur expérimental\",\"options\":[\"35\"]},{\"id\":\"CRE-PRO-032-OUVRIER-INDUSTRIEL::profil\",\"label\":\"Ouvrier industriel\",\"role\":\"profil\",\"guidance\":\"Outils lourds, accès atelier\",\"options\":[\"195\",\"@accès_atelier\"]},{\"id\":\"CRE-PRO-033-MINEUR-FOREUR::profil\",\"label\":\"Mineur / foreur\",\"role\":\"profil\",\"guidance\":\"Foreuse, connaissance géologique\",\"options\":[\"165\",\"@connaissance_géologique\"]},{\"id\":\"CRE-PRO-034-SOLDAT::profil\",\"label\":\"Soldat\",\"role\":\"profil\",\"guidance\":\"Arme de service, contact militaire\",\"options\":[\"WPN32\",\"@contact_militaire\"]},{\"id\":\"CRE-PRO-035-AGENT-DE-SECURITE::profil\",\"label\":\"Agent de sécurité\",\"role\":\"profil\",\"guidance\":\"Badge, accès sécurité\",\"options\":[\"UTL57\",\"@accès_sécurité\"]},{\"id\":\"CRE-PRO-036-MERCENAIRE::profil\",\"label\":\"Mercenaire\",\"role\":\"profil\",\"guidance\":\"Ancien contrat, arme personnelle\",\"options\":[\"@ancien_contrat\",\"WPN31\",\"WPN32\",\"WPN4\",\"WPN5\",\"WPN13\"]},{\"id\":\"CRE-PRO-037-TUEUR-A-GAGES::profil\",\"label\":\"Tueur à gages\",\"role\":\"profil\",\"guidance\":\"Fausse identité, arme dissimulée\",\"options\":[\"@fausse_identité\",\"WPN31\"]},{\"id\":\"CRE-PRO-038-ANCIEN-CRIMINEL::profil\",\"label\":\"Ancien criminel\",\"role\":\"profil\",\"guidance\":\"Contact louche, cache personnelle\",\"options\":[\"@contact_louche\",\"@cache_personnelle\"]},{\"id\":\"CRE-PRO-039-SURVIVALISTE-CHASSEUR::profil\",\"label\":\"Survivaliste / chasseur\",\"role\":\"profil\",\"guidance\":\"Matériel de survie\",\"options\":[\"UTL23 UTL30\",\"UTL19\"]},{\"id\":\"CRE-PRO-040-POMPIER-SAUVETEUR::profil\",\"label\":\"Pompier / sauveteur\",\"role\":\"profil\",\"guidance\":\"Équipement de secours\",\"options\":[\"CLN48 UTL11\",\"UTL26\"]},{\"id\":\"CRE-PRO-041-ARTIFICIER-DEMOLISSEUR::profil\",\"label\":\"Artificier / démolisseur\",\"role\":\"profil\",\"guidance\":\"Charges contrôlées, kit de neutralisation\",\"options\":[\"43\",\"80\"]},{\"id\":\"CRE-PRO-042-SPORTIF-DE-HAUT-NIVEAU::profil\",\"label\":\"Sportif de haut niveau\",\"role\":\"profil\",\"guidance\":\"Réputation sportive, équipement adapté\",\"options\":[\"@réputation_sportive\",\"UTL26\"]},{\"id\":\"CRE-PRO-043-DIPLOMATE::profil\",\"label\":\"Diplomate\",\"role\":\"profil\",\"guidance\":\"Contact politique\",\"options\":[\"@contact_politique\"]},{\"id\":\"CRE-PRO-044-LINGUISTE::profil\",\"label\":\"Linguiste\",\"role\":\"profil\",\"guidance\":\"Traducteur avancé\",\"options\":[\"@Lexique_expert\"]},{\"id\":\"CRE-PRO-045-ARCHIVISTE-HISTORIEN::profil\",\"label\":\"Archiviste / historien\",\"role\":\"profil\",\"guidance\":\"Archives personnelles\",\"options\":[\"@archives_personnelles\"]},{\"id\":\"CRE-PRO-046-MARCHAND-ENTREPRENEUR::profil\",\"label\":\"Marchand / entrepreneur\",\"role\":\"profil\",\"guidance\":\"Contrat, stock privé, crédits modestes\",\"options\":[\"@contrat\",\"@stock_privé\",\"@crédits_modestes\"]},{\"id\":\"CRE-PRO-047-JOURNALISTE-ENQUETEUR::profil\",\"label\":\"Journaliste / enquêteur\",\"role\":\"profil\",\"guidance\":\"Source confidentielle\",\"options\":[\"@source_confidentielle\"]},{\"id\":\"CRE-PRO-048-ARTISTE-CELEBRITE::profil\",\"label\":\"Artiste / célébrité\",\"role\":\"profil\",\"guidance\":\"Réputation, fan survivant\",\"options\":[\"@réputation\",\"@fan_survivant\"]},{\"id\":\"CRE-PRO-049-CADRE-ADMINISTRATEUR::profil\",\"label\":\"Cadre / administrateur\",\"role\":\"profil\",\"guidance\":\"Autorité civile, accès administratif\",\"options\":[\"@autorité_civile\",\"@accès_administratif\"]},{\"id\":\"CRE-PRO-050-JURISTE-MAGISTRAT::profil\",\"label\":\"Juriste / magistrat\",\"role\":\"profil\",\"guidance\":\"Code légal, contact institutionnel\",\"options\":[\"@code_légal\",\"@contact_institutionnel\"]},{\"id\":\"CRE-PRO-051-PRETRE-GUIDE-SPIRITUEL::profil\",\"label\":\"Prêtre / guide spirituel\",\"role\":\"profil\",\"guidance\":\"Communauté de fidèles, symbole rituel\",\"options\":[\"@communauté\",\"@symbole_rituel\"]},{\"id\":\"CRE-PRO-052-HERITIER-PRIVILEGIE::profil\",\"label\":\"Héritier / privilégié\",\"role\":\"profil\",\"guidance\":\"Nom influent, accès ou biens personnels\",\"options\":[\"@nom_influent\",\"@accès\",\"@biens_personnels\"]},{\"id\":\"PRO-VOI-001-BRETTEUR::voie\",\"label\":\"Bretteur\",\"role\":\"voie\",\"guidance\":\"Arme de mêlée standard au choix, protection légère, kit d'entretien d'arme.\",\"options\":[\"WPN4 ARM11 UTL1\",\"WPN4 ARM1 UTL1\",\"WPN5 ARM11 UTL1\",\"WPN5 ARM1 UTL1\",\"WPN6 ARM11 UTL1\",\"WPN6 ARM1 UTL1\",\"WPN7 ARM11 UTL1\",\"WPN7 ARM1 UTL1\",\"WPN8 ARM11 UTL1\",\"WPN8 ARM1 UTL1\",\"WPN9 ARM11 UTL1\",\"WPN9 ARM1 UTL1\",\"WPN10 ARM11 UTL1\",\"WPN10 ARM1 UTL1\",\"WPN11 ARM11 UTL1\",\"WPN11 ARM1 UTL1\",\"WPN12 ARM11 UTL1\",\"WPN12 ARM1 UTL1\",\"WPN13 ARM11 UTL1\",\"WPN13 ARM1 UTL1\",\"WPN14 ARM11 UTL1\",\"WPN14 ARM1 UTL1\",\"WPN17 ARM11 UTL1\",\"WPN17 ARM1 UTL1\",\"WPN19 ARM11 UTL1\",\"WPN19 ARM1 UTL1\",\"WPN21 ARM11 UTL1\",\"WPN21 ARM1 UTL1\"]},{\"id\":\"PRO-VOI-002-BRISEUR::voie\",\"label\":\"Briseur\",\"role\":\"voie\",\"guidance\":\"Arme de mêlée lourde simple ou outil de bris, protection renforcée légère, gants ou harnais de manutention.\",\"options\":[\"WPN12 ARM13 169\",\"WPN12 ARM13 177\",\"WPN19 ARM13 169\",\"WPN19 ARM13 177\"]},{\"id\":\"PRO-VOI-003-TIREUR::voie\",\"label\":\"Tireur\",\"role\":\"voie\",\"guidance\":\"Arme à distance standard, 2 recharges, kit d'entretien ou accessoire de visée basique.\",\"options\":[\"WPN31 MOD1\",\"WPN31 MOD2\",\"WPN31 UTL1\",\"WPN32 MOD1\",\"WPN32 MOD2\",\"WPN32 UTL1\",\"WPN45 MOD1\",\"WPN45 MOD2\",\"WPN45 UTL1\",\"WPN46 MOD1\",\"WPN46 MOD2\",\"WPN46 UTL1\",\"WPN53 MOD1\",\"WPN53 MOD2\",\"WPN53 UTL1\",\"WPN77 UTL1\",\"WPN80 UTL1\",\"WPN83*3 UTL1\"]},{\"id\":\"PRO-VOI-004-SOLDAT::voie\",\"label\":\"Soldat\",\"role\":\"voie\",\"guidance\":\"Arme polyvalente, protection tactique légère, kit de combat simple.\",\"options\":[\"WPN46 ARM13 UTL47 UTL24\",\"WPN45 ARM13 UTL47 UTL24\",\"WPN32 ARM13 UTL47 UTL24\"]},{\"id\":\"PRO-VOI-005-MEDECIN::voie\",\"label\":\"Médecin\",\"role\":\"voie\",\"guidance\":\"Trousse médicale de terrain, scanner médical léger, consommables de soin de base.\",\"options\":[\"UTL11 107 PHA1 PHA2\"]},{\"id\":\"PRO-VOI-006-CHANNELER::voie\",\"label\":\"Channeler\",\"role\":\"voie\",\"guidance\":\"Focus ou catalyseur organique, bracelet ou stabilisateur de flux, objet rituel personnel.\",\"options\":[\"163 150 @objet_rituel\",\"163 207 @objet_rituel\",\"38 150 @objet_rituel\",\"38 207 @objet_rituel\"]},{\"id\":\"PRO-VOI-007-TECHNO-MAGE::voie\",\"label\":\"Techno-mage\",\"role\":\"voie\",\"guidance\":\"Catalyseur techno-magique basique, outil de calibration, composants mineurs.\",\"options\":[\"36 7 MYS65\"]},{\"id\":\"PRO-VOI-008-INGENIEUR::voie\",\"label\":\"Ingénieur\",\"role\":\"voie\",\"guidance\":\"Trousse d'ingénierie, outils de réparation, pièces ou patchs techniques.\",\"options\":[\"UTL1 197\",\"UTL1 196\"]},{\"id\":\"PRO-VOI-009-PILOTE::voie\",\"label\":\"Pilote\",\"role\":\"voie\",\"guidance\":\"Combinaison de vol légère, interface de navigation personnelle, licence ou accès de pilotage.\",\"options\":[\"121 71 @licence\",\"121 71 @accès_pilotage\"]},{\"id\":\"PRO-VOI-010-INTERFACEUR::voie\",\"label\":\"Interfaceur\",\"role\":\"voie\",\"guidance\":\"Terminal renforcé ou deck d'interface, clé de diagnostic, outils logiciels de base.\",\"options\":[\"208 45 @Suite_de_base\",\"50 45 @Suite_de_base\"]},{\"id\":\"PRO-VOI-011-EXPLORATEUR::voie\",\"label\":\"Explorateur\",\"role\":\"voie\",\"guidance\":\"Kit d'exploration, scanner portable, corde/harnais ou kit de prélèvement léger.\",\"options\":[\"UTL15 UTL23 UTL24 9 UTL27\",\"UTL15 UTL23 UTL24 9 UTL26\",\"UTL15 UTL23 UTL24 9 UTL9\"]},{\"id\":\"PRO-VOI-012-EMISSAIRE::voie\",\"label\":\"Émissaire\",\"role\":\"voie\",\"guidance\":\"Module de communication ou traducteur, tenue/accréditation protocolaire, dossier diplomatique basique.\",\"options\":[\"UTL49 UTL38 @dossier_diplomatique\",\"UTL49 @accréditation @dossier_diplomatique\",\"@Traducteur UTL38 @dossier_diplomatique\",\"@Traducteur @accréditation @dossier_diplomatique\"]},{\"id\":\"PRO-SPE-01-01-FORME-EQUILIBREE::principale\",\"label\":\"Bretteur — Forme équilibrée\",\"role\":\"principale\",\"guidance\":\"Lame polyvalente, sabre ou épée courte équilibrée ; protection légère adaptée au duel.\",\"options\":[\"WPN14 ARM11\",\"205 ARM11\",\"WPN13 ARM11\"]},{\"id\":\"PRO-SPE-01-01-FORME-EQUILIBREE::secondaire\",\"label\":\"Bretteur — Forme équilibrée\",\"role\":\"secondaire\",\"guidance\":\"Lame polyvalente, sabre ou épée courte équilibrée ; protection légère adaptée au duel.\",\"options\":[\"ARM65\"]},{\"id\":\"PRO-SPE-01-02-FORME-DEFENSIVE::principale\",\"label\":\"Bretteur — Forme défensive\",\"role\":\"principale\",\"guidance\":\"Lame de garde, bouclier léger ou gantelet de parade.\",\"options\":[\"WPN14\",\"WPN97\",\"167\"]},{\"id\":\"PRO-SPE-01-02-FORME-DEFENSIVE::secondaire\",\"label\":\"Bretteur — Forme défensive\",\"role\":\"secondaire\",\"guidance\":\"Lame de garde, bouclier léger ou gantelet de parade.\",\"options\":[\"ARM65\"]},{\"id\":\"PRO-SPE-01-03-FORME-AGRESSIVE::principale\",\"label\":\"Bretteur — Forme agressive\",\"role\":\"principale\",\"guidance\":\"Grande lame légère, hache courte, double lame ou arme à haut impact.\",\"options\":[\"WPN14\",\"WPN9\",\"161\",\"WPN19\"]},{\"id\":\"PRO-SPE-01-03-FORME-AGRESSIVE::secondaire\",\"label\":\"Bretteur — Forme agressive\",\"role\":\"secondaire\",\"guidance\":\"Grande lame légère, hache courte, double lame ou arme à haut impact.\",\"options\":[\"WPN4\"]},{\"id\":\"PRO-SPE-01-04-FORME-MOBILE::principale\",\"label\":\"Bretteur — Forme mobile\",\"role\":\"principale\",\"guidance\":\"Arme légère/agile, harnais de mobilité ou bottes d'adhérence.\",\"options\":[\"WPN4 178\",\"WPN4 147\"]},{\"id\":\"PRO-SPE-01-04-FORME-MOBILE::secondaire\",\"label\":\"Bretteur — Forme mobile\",\"role\":\"secondaire\",\"guidance\":\"Arme légère/agile, harnais de mobilité ou bottes d'adhérence.\",\"options\":[\"WPN4\"]},{\"id\":\"PRO-SPE-01-05-FORME-ANTI-TIR::principale\",\"label\":\"Bretteur — Forme anti-tir\",\"role\":\"principale\",\"guidance\":\"Lame renforcée, bouclier réactif léger ou module de déviation basique.\",\"options\":[\"185\",\"WPN97 148\",\"WPN14 160\"]},{\"id\":\"PRO-SPE-01-05-FORME-ANTI-TIR::secondaire\",\"label\":\"Bretteur — Forme anti-tir\",\"role\":\"secondaire\",\"guidance\":\"Lame renforcée, bouclier réactif léger ou module de déviation basique.\",\"options\":[\"ARM50\"]},{\"id\":\"PRO-SPE-01-06-FORME-TECHNO-LAME::principale\",\"label\":\"Bretteur — Forme techno-lame\",\"role\":\"principale\",\"guidance\":\"Lame énergétique simple ou arme vibrante avancée.\",\"options\":[\"184\",\"222\"]},{\"id\":\"PRO-SPE-01-06-FORME-TECHNO-LAME::secondaire\",\"label\":\"Bretteur — Forme techno-lame\",\"role\":\"secondaire\",\"guidance\":\"Lame énergétique simple ou arme vibrante avancée.\",\"options\":[\"221\"]},{\"id\":\"PRO-SPE-01-07-FORME-PRANA::principale\",\"label\":\"Bretteur — Forme Prana\",\"role\":\"principale\",\"guidance\":\"Focus corporel, bandelettes conductrices, catalyseur interne ou arme compatible Prana.\",\"options\":[\"164\",\"146\",\"@Catalyseur_interne\",\"142\"]},{\"id\":\"PRO-SPE-01-07-FORME-PRANA::secondaire\",\"label\":\"Bretteur — Forme Prana\",\"role\":\"secondaire\",\"guidance\":\"Focus corporel, bandelettes conductrices, catalyseur interne ou arme compatible Prana.\",\"options\":[\"213\"]},{\"id\":\"PRO-SPE-02-01-ARMES-LOURDES-DE-MELEE::principale\",\"label\":\"Briseur — Armes lourdes de mêlée\",\"role\":\"principale\",\"guidance\":\"Marteau, hache lourde, masse, grande lame ou arme de bris.\",\"options\":[\"WPN10\",\"174\",\"WPN19\",\"WPN14\",\"WPN12\"]},{\"id\":\"PRO-SPE-02-01-ARMES-LOURDES-DE-MELEE::secondaire\",\"label\":\"Briseur — Armes lourdes de mêlée\",\"role\":\"secondaire\",\"guidance\":\"Marteau, hache lourde, masse, grande lame ou arme de bris.\",\"options\":[\"ARM65\"]},{\"id\":\"PRO-SPE-02-02-REMPART-VIVANT::principale\",\"label\":\"Briseur — Rempart vivant\",\"role\":\"principale\",\"guidance\":\"Armure renforcée légère, grand bouclier ou module d'ancrage.\",\"options\":[\"ARM13\",\"WPN98\",\"138\"]},{\"id\":\"PRO-SPE-02-02-REMPART-VIVANT::secondaire\",\"label\":\"Briseur — Rempart vivant\",\"role\":\"secondaire\",\"guidance\":\"Armure renforcée légère, grand bouclier ou module d'ancrage.\",\"options\":[\"ARM50\"]},{\"id\":\"PRO-SPE-02-03-LUTTEUR::principale\",\"label\":\"Briseur — Lutteur\",\"role\":\"principale\",\"guidance\":\"Gants de saisie, harnais de lutte, entraves ou exosangle courte.\",\"options\":[\"170\",\"176\",\"UTL60\",\"162\"]},{\"id\":\"PRO-SPE-02-03-LUTTEUR::secondaire\",\"label\":\"Briseur — Lutteur\",\"role\":\"secondaire\",\"guidance\":\"Gants de saisie, harnais de lutte, entraves ou exosangle courte.\",\"options\":[\"ARM65\"]},{\"id\":\"PRO-SPE-02-04-BERSERKER-CONTROLE::principale\",\"label\":\"Briseur — Berserker contrôlé\",\"role\":\"principale\",\"guidance\":\"Injecteur de combat léger, capteurs de rythme corporel, arme brutale.\",\"options\":[\"64 CLN2 WPN19\"]},{\"id\":\"PRO-SPE-02-04-BERSERKER-CONTROLE::secondaire\",\"label\":\"Briseur — Berserker contrôlé\",\"role\":\"secondaire\",\"guidance\":\"Injecteur de combat léger, capteurs de rythme corporel, arme brutale.\",\"options\":[\"CLN2\"]},{\"id\":\"PRO-SPE-02-05-BRISEUR-D-ARMURE::principale\",\"label\":\"Briseur — Briseur d'armure\",\"role\":\"principale\",\"guidance\":\"Arme perforante, masse à impact ou outil anti-blindage.\",\"options\":[\"WPN11\",\"WPN19\",\"194\"]},{\"id\":\"PRO-SPE-02-05-BRISEUR-D-ARMURE::secondaire\",\"label\":\"Briseur — Briseur d'armure\",\"role\":\"secondaire\",\"guidance\":\"Arme perforante, masse à impact ou outil anti-blindage.\",\"options\":[\"WPN12\"]},{\"id\":\"PRO-SPE-02-06-COLOSSE::principale\",\"label\":\"Briseur — Colosse\",\"role\":\"principale\",\"guidance\":\"Harnais de portage, gants de force ou armure de manutention légère.\",\"options\":[\"177\",\"168\",\"145\"]},{\"id\":\"PRO-SPE-02-06-COLOSSE::secondaire\",\"label\":\"Briseur — Colosse\",\"role\":\"secondaire\",\"guidance\":\"Harnais de portage, gants de force ou armure de manutention légère.\",\"options\":[\"217\"]},{\"id\":\"PRO-SPE-02-07-ANTI-MONSTRE::principale\",\"label\":\"Briseur — Anti-monstre\",\"role\":\"principale\",\"guidance\":\"Arme lourde à allonge, grappin, charges d'arrêt ou kit de chasse lourde.\",\"options\":[\"WPN21\",\"172 UTL27\",\"EXP2*2\",\"WPN21 172 UTL27 97\"]},{\"id\":\"PRO-SPE-02-07-ANTI-MONSTRE::secondaire\",\"label\":\"Briseur — Anti-monstre\",\"role\":\"secondaire\",\"guidance\":\"Arme lourde à allonge, grappin, charges d'arrêt ou kit de chasse lourde.\",\"options\":[\"220\"]},{\"id\":\"PRO-SPE-03-01-SNIPER::principale\",\"label\":\"Tireur — Sniper\",\"role\":\"principale\",\"guidance\":\"Fusil de précision balistique, fusil de précision laser/énergétique ou fusil de précision électromagnétique.\",\"options\":[\"201\",\"203\",\"202\"]},{\"id\":\"PRO-SPE-03-01-SNIPER::secondaire\",\"label\":\"Tireur — Sniper\",\"role\":\"secondaire\",\"guidance\":\"Fusil de précision balistique, fusil de précision laser/énergétique ou fusil de précision électromagnétique.\",\"options\":[\"181\"]},{\"id\":\"PRO-SPE-03-02-PISTOLERO::principale\",\"label\":\"Tireur — Pistolero\",\"role\":\"principale\",\"guidance\":\"Paire de pistolets légers ou pistolet lourd avec holster tactique.\",\"options\":[\"WPN31*2\",\"198 62\"]},{\"id\":\"PRO-SPE-03-02-PISTOLERO::secondaire\",\"label\":\"Tireur — Pistolero\",\"role\":\"secondaire\",\"guidance\":\"Paire de pistolets légers ou pistolet lourd avec holster tactique.\",\"options\":[\"62\"]},{\"id\":\"PRO-SPE-03-03-TIREUR-DISCRET::principale\",\"label\":\"Tireur — Tireur discret\",\"role\":\"principale\",\"guidance\":\"Arme silencieuse, carabine compacte ou pistolet discret avec module furtif.\",\"options\":[\"132\",\"152\",\"WPN31 193\"]},{\"id\":\"PRO-SPE-03-03-TIREUR-DISCRET::secondaire\",\"label\":\"Tireur — Tireur discret\",\"role\":\"secondaire\",\"guidance\":\"Arme silencieuse, carabine compacte ou pistolet discret avec module furtif.\",\"options\":[\"218\"]},{\"id\":\"PRO-SPE-03-04-AKIMBO::principale\",\"label\":\"Tireur — Akimbo\",\"role\":\"principale\",\"guidance\":\"Deux armes de poing synchronisées, harnais de rechargement rapide.\",\"options\":[\"WPN31*2 119 61\"]},{\"id\":\"PRO-SPE-03-04-AKIMBO::secondaire\",\"label\":\"Tireur — Akimbo\",\"role\":\"secondaire\",\"guidance\":\"Deux armes de poing synchronisées, harnais de rechargement rapide.\",\"options\":[\"62\"]},{\"id\":\"PRO-SPE-03-05-AUTOMATIQUE::principale\",\"label\":\"Tireur — Automatique\",\"role\":\"principale\",\"guidance\":\"Fusil d'assaut, pistolet-mitrailleur ou arme à rafales.\",\"options\":[\"166\",\"190\",\"131\"]},{\"id\":\"PRO-SPE-03-05-AUTOMATIQUE::secondaire\",\"label\":\"Tireur — Automatique\",\"role\":\"secondaire\",\"guidance\":\"Fusil d'assaut, pistolet-mitrailleur ou arme à rafales.\",\"options\":[\"WPN31\"]},{\"id\":\"PRO-SPE-03-06-ARMES-LOURDES::principale\",\"label\":\"Tireur — Armes lourdes\",\"role\":\"principale\",\"guidance\":\"Lanceur léger, mitrailleuse portable, canon court ou arme anti-blindage simple.\",\"options\":[\"230\",\"191\",\"151\",\"139\"]},{\"id\":\"PRO-SPE-03-06-ARMES-LOURDES::secondaire\",\"label\":\"Tireur — Armes lourdes\",\"role\":\"secondaire\",\"guidance\":\"Lanceur léger, mitrailleuse portable, canon court ou arme anti-blindage simple.\",\"options\":[\"217\"]},{\"id\":\"PRO-SPE-03-07-TIR-TECHNO-MAGIQUE::principale\",\"label\":\"Tireur — Tir techno-magique\",\"role\":\"principale\",\"guidance\":\"Arme à munitions chargées, catalyseur de tir ou modulateur énergétique.\",\"options\":[\"WPN32 192\",\"WPN31 155\"]},{\"id\":\"PRO-SPE-03-07-TIR-TECHNO-MAGIQUE::secondaire\",\"label\":\"Tireur — Tir techno-magique\",\"role\":\"secondaire\",\"guidance\":\"Arme à munitions chargées, catalyseur de tir ou modulateur énergétique.\",\"options\":[\"212\"]},{\"id\":\"PRO-SPE-04-01-FANTASSIN-TACTIQUE::principale\",\"label\":\"Soldat — Fantassin tactique\",\"role\":\"principale\",\"guidance\":\"Fusil polyvalent, grenades utilitaires, kit de couverture.\",\"options\":[\"166 EXP3*2 UTL29\"]},{\"id\":\"PRO-SPE-04-01-FANTASSIN-TACTIQUE::secondaire\",\"label\":\"Soldat — Fantassin tactique\",\"role\":\"secondaire\",\"guidance\":\"Fusil polyvalent, grenades utilitaires, kit de couverture.\",\"options\":[\"EXP3\"]},{\"id\":\"PRO-SPE-04-02-COMMANDO::principale\",\"label\":\"Soldat — Commando\",\"role\":\"principale\",\"guidance\":\"Arme compacte, lame de combat, kit infiltration/assaut.\",\"options\":[\"WPN31 WPN13 31 24\",\"WPN31 WPN13 UTL47 62\"]},{\"id\":\"PRO-SPE-04-02-COMMANDO::secondaire\",\"label\":\"Soldat — Commando\",\"role\":\"secondaire\",\"guidance\":\"Arme compacte, lame de combat, kit infiltration/assaut.\",\"options\":[\"WPN4\"]},{\"id\":\"PRO-SPE-04-03-GRENADIER::principale\",\"label\":\"Soldat — Grenadier\",\"role\":\"principale\",\"guidance\":\"Lance-grenades léger, grenades d'entraînement ou charges contrôlées.\",\"options\":[\"186\",\"43 186\"]},{\"id\":\"PRO-SPE-04-03-GRENADIER::secondaire\",\"label\":\"Soldat — Grenadier\",\"role\":\"secondaire\",\"guidance\":\"Lance-grenades léger, grenades d'entraînement ou charges contrôlées.\",\"options\":[\"ARM50\"]},{\"id\":\"PRO-SPE-04-04-DEFENSEUR::principale\",\"label\":\"Soldat — Défenseur\",\"role\":\"principale\",\"guidance\":\"Bouclier tactique, armure légère renforcée ou module d'interception.\",\"options\":[\"WPN98\",\"ARM13\",\"WPN98 180\"]},{\"id\":\"PRO-SPE-04-04-DEFENSEUR::secondaire\",\"label\":\"Soldat — Défenseur\",\"role\":\"secondaire\",\"guidance\":\"Bouclier tactique, armure légère renforcée ou module d'interception.\",\"options\":[\"ARM65\"]},{\"id\":\"PRO-SPE-04-05-CHEF-D-ESCOUADE::principale\",\"label\":\"Soldat — Chef d'escouade\",\"role\":\"principale\",\"guidance\":\"Commlink tactique, balises d'ordre, interface de coordination.\",\"options\":[\"UTL49 UTL54*2 67\"]},{\"id\":\"PRO-SPE-04-05-CHEF-D-ESCOUADE::secondaire\",\"label\":\"Soldat — Chef d'escouade\",\"role\":\"secondaire\",\"guidance\":\"Commlink tactique, balises d'ordre, interface de coordination.\",\"options\":[\"UTL54\"]},{\"id\":\"PRO-SPE-04-06-COMBAT-MIXTE::principale\",\"label\":\"Soldat — Combat mixte\",\"role\":\"principale\",\"guidance\":\"Arme à distance et arme de mêlée secondaire améliorée.\",\"options\":[\"WPN31 WPN13 84\",\"WPN32 WPN13 84\",\"WPN45 WPN13 84\",\"WPN46 WPN13 84\"]},{\"id\":\"PRO-SPE-04-06-COMBAT-MIXTE::secondaire\",\"label\":\"Soldat — Combat mixte\",\"role\":\"secondaire\",\"guidance\":\"Arme à distance et arme de mêlée secondaire améliorée.\",\"options\":[\"WPN4\"]},{\"id\":\"PRO-SPE-04-07-ARMURE-LOURDE::principale\",\"label\":\"Soldat — Armure lourde\",\"role\":\"principale\",\"guidance\":\"Protection tactique renforcée, harnais d'armure ou plaques modulaires.\",\"options\":[\"ARM13\",\"175\",\"ARM11 MOD17\"]},{\"id\":\"PRO-SPE-04-07-ARMURE-LOURDE::secondaire\",\"label\":\"Soldat — Armure lourde\",\"role\":\"secondaire\",\"guidance\":\"Protection tactique renforcée, harnais d'armure ou plaques modulaires.\",\"options\":[\"ARM65\"]},{\"id\":\"PRO-SPE-05-01-MEDECINE-DE-TERRAIN::principale\",\"label\":\"Médecin — Médecine de terrain\",\"role\":\"principale\",\"guidance\":\"Kit de stabilisation rapide, injecteurs, pansements intelligents.\",\"options\":[\"UTL11 65 PHA2\"]},{\"id\":\"PRO-SPE-05-01-MEDECINE-DE-TERRAIN::secondaire\",\"label\":\"Médecin — Médecine de terrain\",\"role\":\"secondaire\",\"guidance\":\"Kit de stabilisation rapide, injecteurs, pansements intelligents.\",\"options\":[\"PHA3\"]},{\"id\":\"PRO-SPE-05-02-CHIRURGIEN::principale\",\"label\":\"Médecin — Chirurgien\",\"role\":\"principale\",\"guidance\":\"Outils chirurgicaux portables, scanner fin, module stérile.\",\"options\":[\"8 106 86\"]},{\"id\":\"PRO-SPE-05-02-CHIRURGIEN::secondaire\",\"label\":\"Médecin — Chirurgien\",\"role\":\"secondaire\",\"guidance\":\"Outils chirurgicaux portables, scanner fin, module stérile.\",\"options\":[\"UTL39\"]},{\"id\":\"PRO-SPE-05-03-XENOBIOLOGISTE::principale\",\"label\":\"Médecin — Xénobiologiste\",\"role\":\"principale\",\"guidance\":\"Échantillonneur, contenants scellés, analyseur biologique.\",\"options\":[\"UTL9 UTL42 15\"]},{\"id\":\"PRO-SPE-05-03-XENOBIOLOGISTE::secondaire\",\"label\":\"Médecin — Xénobiologiste\",\"role\":\"secondaire\",\"guidance\":\"Échantillonneur, contenants scellés, analyseur biologique.\",\"options\":[\"CLN9\"]},{\"id\":\"PRO-SPE-05-04-CRYOTECHNICIEN-MEDICAL::principale\",\"label\":\"Médecin — Cryotechnicien médical\",\"role\":\"principale\",\"guidance\":\"Interface cryo, outils de réveil, stabilisateur post-stase.\",\"options\":[\"69 88 117\"]},{\"id\":\"PRO-SPE-05-04-CRYOTECHNICIEN-MEDICAL::secondaire\",\"label\":\"Médecin — Cryotechnicien médical\",\"role\":\"secondaire\",\"guidance\":\"Interface cryo, outils de réveil, stabilisateur post-stase.\",\"options\":[\"CLN48\"]},{\"id\":\"PRO-SPE-05-05-ANTI-CONTAMINATION::principale\",\"label\":\"Médecin — Anti-contamination\",\"role\":\"principale\",\"guidance\":\"Kit de quarantaine, filtres, antidotes de base, scellés biologiques.\",\"options\":[\"CLN21 109 ARM6 21 109\"]},{\"id\":\"PRO-SPE-05-05-ANTI-CONTAMINATION::secondaire\",\"label\":\"Médecin — Anti-contamination\",\"role\":\"secondaire\",\"guidance\":\"Kit de quarantaine, filtres, antidotes de base, scellés biologiques.\",\"options\":[\"UTL39\"]},{\"id\":\"PRO-SPE-05-06-CYBERMEDECIN::principale\",\"label\":\"Médecin — Cybermédecin\",\"role\":\"principale\",\"guidance\":\"Outils prothétiques, connecteurs IAA/implants, sondes neuro-techniques.\",\"options\":[\"90 1 114\"]},{\"id\":\"PRO-SPE-05-06-CYBERMEDECIN::secondaire\",\"label\":\"Médecin — Cybermédecin\",\"role\":\"secondaire\",\"guidance\":\"Outils prothétiques, connecteurs IAA/implants, sondes neuro-techniques.\",\"options\":[\"1\"]},{\"id\":\"PRO-SPE-05-07-VITALISTE::principale\",\"label\":\"Médecin — Vitaliste\",\"role\":\"principale\",\"guidance\":\"Focus de soin énergétique, catalyseur vital, bandages conducteurs.\",\"options\":[\"3 42 25 MYS77\"]},{\"id\":\"PRO-SPE-05-07-VITALISTE::secondaire\",\"label\":\"Médecin — Vitaliste\",\"role\":\"secondaire\",\"guidance\":\"Focus de soin énergétique, catalyseur vital, bandages conducteurs.\",\"options\":[\"213\"]},{\"id\":\"PRO-SPE-06-01-EVOCATEUR::principale\",\"label\":\"Channeler — Évocateur\",\"role\":\"principale\",\"guidance\":\"Focus offensif, cristal de canalisation, catalyseur élémentaire ou matrice d’arsenal.\",\"options\":[\"MYS49 MYS67\",\"158\",\"153\",\"188\"]},{\"id\":\"PRO-SPE-06-01-EVOCATEUR::secondaire\",\"label\":\"Channeler — Évocateur\",\"role\":\"secondaire\",\"guidance\":\"Focus offensif, cristal de canalisation, catalyseur élémentaire ou matrice d’arsenal.\",\"options\":[\"212\"]},{\"id\":\"PRO-SPE-06-02-PRANISTE::principale\",\"label\":\"Channeler — Praniste\",\"role\":\"principale\",\"guidance\":\"Bracelets corporels, sceaux internes, catalyseur Prana.\",\"options\":[\"27 @Sceaux_internes 39\"]},{\"id\":\"PRO-SPE-06-02-PRANISTE::secondaire\",\"label\":\"Channeler — Praniste\",\"role\":\"secondaire\",\"guidance\":\"Bracelets corporels, sceaux internes, catalyseur Prana.\",\"options\":[\"213\"]},{\"id\":\"PRO-SPE-06-03-GARDIEN-DE-FLUX::principale\",\"label\":\"Channeler — Gardien de flux\",\"role\":\"principale\",\"guidance\":\"Focus défensif, talisman de barrière, stabilisateur de CAE.\",\"options\":[\"56 120 116\"]},{\"id\":\"PRO-SPE-06-03-GARDIEN-DE-FLUX::secondaire\",\"label\":\"Channeler — Gardien de flux\",\"role\":\"secondaire\",\"guidance\":\"Focus défensif, talisman de barrière, stabilisateur de CAE.\",\"options\":[\"212\"]},{\"id\":\"PRO-SPE-06-04-VITALISTE::principale\",\"label\":\"Channeler — Vitaliste\",\"role\":\"principale\",\"guidance\":\"Focus de soin, catalyseur organique, bandes de transfert énergétique.\",\"options\":[\"3 38 26\"]},{\"id\":\"PRO-SPE-06-04-VITALISTE::secondaire\",\"label\":\"Channeler — Vitaliste\",\"role\":\"secondaire\",\"guidance\":\"Focus de soin, catalyseur organique, bandes de transfert énergétique.\",\"options\":[\"MYS77\"]},{\"id\":\"PRO-SPE-06-05-DISSIPATEUR::principale\",\"label\":\"Channeler — Dissipateur\",\"role\":\"principale\",\"guidance\":\"Outil de rupture de flux, anneau de dissipation, jauge d'instabilité.\",\"options\":[\"105 20 76\"]},{\"id\":\"PRO-SPE-06-05-DISSIPATEUR::secondaire\",\"label\":\"Channeler — Dissipateur\",\"role\":\"secondaire\",\"guidance\":\"Outil de rupture de flux, anneau de dissipation, jauge d'instabilité.\",\"options\":[\"MYS70\"]},{\"id\":\"PRO-SPE-06-06-SURCHARGE::principale\",\"label\":\"Channeler — Surchargé\",\"role\":\"principale\",\"guidance\":\"Régulateur instable, limiteur d'urgence, catalyseur renforcé.\",\"options\":[\"100 81 40\"]},{\"id\":\"PRO-SPE-06-06-SURCHARGE::secondaire\",\"label\":\"Channeler — Surchargé\",\"role\":\"secondaire\",\"guidance\":\"Régulateur instable, limiteur d'urgence, catalyseur renforcé.\",\"options\":[\"215\"]},{\"id\":\"PRO-SPE-06-07-INVOCATEUR::principale\",\"label\":\"Channeler — Invocateur\",\"role\":\"principale\",\"guidance\":\"Relique d'ancrage, pacte scellé, matrice d'invocation mineure.\",\"options\":[\"102 @pacte_scellé 83\"]},{\"id\":\"PRO-SPE-06-07-INVOCATEUR::secondaire\",\"label\":\"Channeler — Invocateur\",\"role\":\"secondaire\",\"guidance\":\"Relique d'ancrage, pacte scellé, matrice d'invocation mineure.\",\"options\":[\"212\"]},{\"id\":\"PRO-SPE-07-01-CATALYSEURS::principale\",\"label\":\"Techno-mage — Catalyseurs\",\"role\":\"principale\",\"guidance\":\"Catalyseur modulable, batteries de charge, outils de conversion.\",\"options\":[\"37 BAT3 48 BAT3\"]},{\"id\":\"PRO-SPE-07-01-CATALYSEURS::secondaire\",\"label\":\"Techno-mage — Catalyseurs\",\"role\":\"secondaire\",\"guidance\":\"Catalyseur modulable, batteries de charge, outils de conversion.\",\"options\":[\"BAT1\"]},{\"id\":\"PRO-SPE-07-02-ARMEMENT-TECHNO-MAGIQUE::principale\",\"label\":\"Techno-mage — Armement techno-magique\",\"role\":\"principale\",\"guidance\":\"Arme hybride légère, modulateur de munitions ou amplificateur de lame.\",\"options\":[\"WPN13 137\",\"WPN32 192\",\"WPN14 137\"]},{\"id\":\"PRO-SPE-07-02-ARMEMENT-TECHNO-MAGIQUE::secondaire\",\"label\":\"Techno-mage — Armement techno-magique\",\"role\":\"secondaire\",\"guidance\":\"Arme hybride légère, modulateur de munitions ou amplificateur de lame.\",\"options\":[\"7\"]},{\"id\":\"PRO-SPE-07-03-CHAMPS-ET-BOUCLIERS::principale\",\"label\":\"Techno-mage — Champs et boucliers\",\"role\":\"principale\",\"guidance\":\"Projecteur de champ léger, générateur CAE ou plaques énergétiques.\",\"options\":[\"134\",\"171\",\"199\"]},{\"id\":\"PRO-SPE-07-03-CHAMPS-ET-BOUCLIERS::secondaire\",\"label\":\"Techno-mage — Champs et boucliers\",\"role\":\"secondaire\",\"guidance\":\"Projecteur de champ léger, générateur CAE ou plaques énergétiques.\",\"options\":[\"215\"]},{\"id\":\"PRO-SPE-07-04-ARTEFACTS::principale\",\"label\":\"Techno-mage — Artefacts\",\"role\":\"principale\",\"guidance\":\"Kit d'identification, gants isolants, boîtier de confinement.\",\"options\":[\"63 4 47\"]},{\"id\":\"PRO-SPE-07-04-ARTEFACTS::secondaire\",\"label\":\"Techno-mage — Artefacts\",\"role\":\"secondaire\",\"guidance\":\"Kit d'identification, gants isolants, boîtier de confinement.\",\"options\":[\"4\"]},{\"id\":\"PRO-SPE-07-05-MODULES-DE-VAISSEAU::principale\",\"label\":\"Techno-mage — Modules de vaisseau\",\"role\":\"principale\",\"guidance\":\"Interface module, outils d'énergie hybride, schémas de câblage.\",\"options\":[\"6 89 @schémas 211\"]},{\"id\":\"PRO-SPE-07-05-MODULES-DE-VAISSEAU::secondaire\",\"label\":\"Techno-mage — Modules de vaisseau\",\"role\":\"secondaire\",\"guidance\":\"Interface module, outils d'énergie hybride, schémas de câblage.\",\"options\":[\"211\"]},{\"id\":\"PRO-SPE-07-06-RITUELS-TECHNIQUES::principale\",\"label\":\"Techno-mage — Rituels techniques\",\"role\":\"principale\",\"guidance\":\"Craies conductrices, balises de cercle, stabilisateurs de procédure.\",\"options\":[\"MYS65 MYS79 MYS66\"]},{\"id\":\"PRO-SPE-07-06-RITUELS-TECHNIQUES::secondaire\",\"label\":\"Techno-mage — Rituels techniques\",\"role\":\"secondaire\",\"guidance\":\"Craies conductrices, balises de cercle, stabilisateurs de procédure.\",\"options\":[\"MYS65\"]},{\"id\":\"PRO-SPE-07-07-SURCHARGE-CONTROLEE::principale\",\"label\":\"Techno-mage — Surcharge contrôlée\",\"role\":\"principale\",\"guidance\":\"Régulateur de surcharge, dissipateur d'urgence, catalyseur à verrou.\",\"options\":[\"101 54 41\"]},{\"id\":\"PRO-SPE-07-07-SURCHARGE-CONTROLEE::secondaire\",\"label\":\"Techno-mage — Surcharge contrôlée\",\"role\":\"secondaire\",\"guidance\":\"Régulateur de surcharge, dissipateur d'urgence, catalyseur à verrou.\",\"options\":[\"215\"]},{\"id\":\"PRO-SPE-08-01-REPARATEUR-DE-CRISE::principale\",\"label\":\"Ingénieur — Réparateur de crise\",\"role\":\"principale\",\"guidance\":\"Outils rapides, mousse de colmatage, soudeur portable.\",\"options\":[\"UTL1 CLN46 115\"]},{\"id\":\"PRO-SPE-08-01-REPARATEUR-DE-CRISE::secondaire\",\"label\":\"Ingénieur — Réparateur de crise\",\"role\":\"secondaire\",\"guidance\":\"Outils rapides, mousse de colmatage, soudeur portable.\",\"options\":[\"CLN46\"]},{\"id\":\"PRO-SPE-08-02-MODULES-DE-VAISSEAU::principale\",\"label\":\"Ingénieur — Modules de vaisseau\",\"role\":\"principale\",\"guidance\":\"Kit module, câbles lourds, interface maintenance vaisseau.\",\"options\":[\"79 29 6 UTL1\"]},{\"id\":\"PRO-SPE-08-02-MODULES-DE-VAISSEAU::secondaire\",\"label\":\"Ingénieur — Modules de vaisseau\",\"role\":\"secondaire\",\"guidance\":\"Kit module, câbles lourds, interface maintenance vaisseau.\",\"options\":[\"211\"]},{\"id\":\"PRO-SPE-08-03-DRONES::principale\",\"label\":\"Ingénieur — Drones\",\"role\":\"principale\",\"guidance\":\"Mini-drone utilitaire ou châssis de drone incomplet.\",\"options\":[\"189\",\"44\"]},{\"id\":\"PRO-SPE-08-03-DRONES::secondaire\",\"label\":\"Ingénieur — Drones\",\"role\":\"secondaire\",\"guidance\":\"Mini-drone utilitaire ou châssis de drone incomplet.\",\"options\":[\"214\"]},{\"id\":\"PRO-SPE-08-04-ROBOTIQUE::principale\",\"label\":\"Ingénieur — Robotique\",\"role\":\"principale\",\"guidance\":\"Outils robotiques, pièces de servomoteur, interface corps IAA.\",\"options\":[\"91 112 68\"]},{\"id\":\"PRO-SPE-08-04-ROBOTIQUE::secondaire\",\"label\":\"Ingénieur — Robotique\",\"role\":\"secondaire\",\"guidance\":\"Outils robotiques, pièces de servomoteur, interface corps IAA.\",\"options\":[\"211\"]},{\"id\":\"PRO-SPE-08-05-SABOTEUR::principale\",\"label\":\"Ingénieur — Saboteur\",\"role\":\"principale\",\"guidance\":\"Charges contrôlées, outils de neutralisation, pièges mécaniques simples.\",\"options\":[\"43 80 UTL62\"]},{\"id\":\"PRO-SPE-08-05-SABOTEUR::secondaire\",\"label\":\"Ingénieur — Saboteur\",\"role\":\"secondaire\",\"guidance\":\"Charges contrôlées, outils de neutralisation, pièges mécaniques simples.\",\"options\":[\"214\"]},{\"id\":\"PRO-SPE-08-06-CONSTRUCTEUR-DE-TERRAIN::principale\",\"label\":\"Ingénieur — Constructeur de terrain\",\"role\":\"principale\",\"guidance\":\"Kit d'abri, ancrages, imprimante de terrain limitée ou plaques légères.\",\"options\":[\"UTL8 19 179\",\"UTL8 19 200\"]},{\"id\":\"PRO-SPE-08-06-CONSTRUCTEUR-DE-TERRAIN::secondaire\",\"label\":\"Ingénieur — Constructeur de terrain\",\"role\":\"secondaire\",\"guidance\":\"Kit d'abri, ancrages, imprimante de terrain limitée ou plaques légères.\",\"options\":[\"UTL29\"]},{\"id\":\"PRO-SPE-08-07-ARMURIER::principale\",\"label\":\"Ingénieur — Armurier\",\"role\":\"principale\",\"guidance\":\"Outils d'armurier, pièces d'armes, kit de modification simple.\",\"options\":[\"87 94 78\"]},{\"id\":\"PRO-SPE-08-07-ARMURIER::secondaire\",\"label\":\"Ingénieur — Armurier\",\"role\":\"secondaire\",\"guidance\":\"Outils d'armurier, pièces d'armes, kit de modification simple.\",\"options\":[\"UTL1\"]},{\"id\":\"PRO-SPE-09-01-PILOTE-DE-NAVETTE::principale\",\"label\":\"Pilote — Pilote de navette\",\"role\":\"principale\",\"guidance\":\"Interface navette, carte de procédures, combinaison de vol renforcée.\",\"options\":[\"70 @procédures_navette 129\"]},{\"id\":\"PRO-SPE-09-01-PILOTE-DE-NAVETTE::secondaire\",\"label\":\"Pilote — Pilote de navette\",\"role\":\"secondaire\",\"guidance\":\"Interface navette, carte de procédures, combinaison de vol renforcée.\",\"options\":[\"@procédures_navette\"]},{\"id\":\"PRO-SPE-09-02-PILOTE-DE-CHASSE::principale\",\"label\":\"Pilote — Pilote de chasse\",\"role\":\"principale\",\"guidance\":\"Interface réflexe, casque de visée, harnais anti-G.\",\"options\":[\"72 34 58\"]},{\"id\":\"PRO-SPE-09-02-PILOTE-DE-CHASSE::secondaire\",\"label\":\"Pilote — Pilote de chasse\",\"role\":\"secondaire\",\"guidance\":\"Interface réflexe, casque de visée, harnais anti-G.\",\"options\":[\"@procédures_chasse\"]},{\"id\":\"PRO-SPE-09-03-MAN-UVRES-D-EVASION::principale\",\"label\":\"Pilote — Manœuvres d'évasion\",\"role\":\"principale\",\"guidance\":\"Module d'alerte trajectoire, simulateur personnel, capteurs de collision.\",\"options\":[\"13 @Simulateur_de_trajectoire 32\"]},{\"id\":\"PRO-SPE-09-03-MAN-UVRES-D-EVASION::secondaire\",\"label\":\"Pilote — Manœuvres d'évasion\",\"role\":\"secondaire\",\"guidance\":\"Module d'alerte trajectoire, simulateur personnel, capteurs de collision.\",\"options\":[\"@procédures_évasion\"]},{\"id\":\"PRO-SPE-09-04-AS-DU-CRASH-CONTROLE::principale\",\"label\":\"Pilote — As du crash contrôlé\",\"role\":\"principale\",\"guidance\":\"Kit d'urgence cockpit, balises d'impact, harnais de survie crash.\",\"options\":[\"UTL11 UTL54 22 60\"]},{\"id\":\"PRO-SPE-09-04-AS-DU-CRASH-CONTROLE::secondaire\",\"label\":\"Pilote — As du crash contrôlé\",\"role\":\"secondaire\",\"guidance\":\"Kit d'urgence cockpit, balises d'impact, harnais de survie crash.\",\"options\":[\"@procédures_crash\"]},{\"id\":\"PRO-SPE-09-05-COMBAT-EMBARQUE::principale\",\"label\":\"Pilote — Combat embarqué\",\"role\":\"principale\",\"guidance\":\"Interface armement secondaire, viseur embarqué, protocole tourelles.\",\"options\":[\"66 125 @protocole_tourelles\"]},{\"id\":\"PRO-SPE-09-05-COMBAT-EMBARQUE::secondaire\",\"label\":\"Pilote — Combat embarqué\",\"role\":\"secondaire\",\"guidance\":\"Interface armement secondaire, viseur embarqué, protocole tourelles.\",\"options\":[\"@protocole_tourelles\"]},{\"id\":\"PRO-SPE-09-06-PILOTAGE-ASSISTE-PAR-XIREA::principale\",\"label\":\"Pilote — Pilotage assisté par Xirea\",\"role\":\"principale\",\"guidance\":\"Clé d'accès IA, module de dialogue cockpit, protocole assisté.\",\"options\":[\"@clé_IA @Dialogue_cockpit @protocole_assisté\"]},{\"id\":\"PRO-SPE-09-06-PILOTAGE-ASSISTE-PAR-XIREA::secondaire\",\"label\":\"Pilote — Pilotage assisté par Xirea\",\"role\":\"secondaire\",\"guidance\":\"Clé d'accès IA, module de dialogue cockpit, protocole assisté.\",\"options\":[\"@protocole_assisté\"]},{\"id\":\"PRO-SPE-09-07-VEHICULES-TERRESTRES::principale\",\"label\":\"Pilote — Véhicules terrestres\",\"role\":\"principale\",\"guidance\":\"Interface rover/moto, outils de terrain, harnais de conduite hostile.\",\"options\":[\"73 UTL1 59\"]},{\"id\":\"PRO-SPE-09-07-VEHICULES-TERRESTRES::secondaire\",\"label\":\"Pilote — Véhicules terrestres\",\"role\":\"secondaire\",\"guidance\":\"Interface rover/moto, outils de terrain, harnais de conduite hostile.\",\"options\":[\"@procédures_rover\"]},{\"id\":\"PRO-SPE-10-01-PIRATAGE-OFFENSIF::principale\",\"label\":\"Interfaceur — Piratage offensif\",\"role\":\"principale\",\"guidance\":\"Deck d'intrusion, scripts d'attaque, clés de forçage.\",\"options\":[\"50 @Scripts 46\"]},{\"id\":\"PRO-SPE-10-01-PIRATAGE-OFFENSIF::secondaire\",\"label\":\"Interfaceur — Piratage offensif\",\"role\":\"secondaire\",\"guidance\":\"Deck d'intrusion, scripts d'attaque, clés de forçage.\",\"options\":[\"211\"]},{\"id\":\"PRO-SPE-10-02-DEFENSE-NUMERIQUE::principale\",\"label\":\"Interfaceur — Défense numérique\",\"role\":\"principale\",\"guidance\":\"Pare-feu portable, routines de défense, analyseur d'intrusion.\",\"options\":[\"@Pare-feu_personnel @Routine_de_défense @Moniteur_d’intégrité\"]},{\"id\":\"PRO-SPE-10-02-DEFENSE-NUMERIQUE::secondaire\",\"label\":\"Interfaceur — Défense numérique\",\"role\":\"secondaire\",\"guidance\":\"Pare-feu portable, routines de défense, analyseur d'intrusion.\",\"options\":[\"@Routine_simple\"]},{\"id\":\"PRO-SPE-10-03-DIALOGUE-IAA::principale\",\"label\":\"Interfaceur — Dialogue IAA\",\"role\":\"principale\",\"guidance\":\"Interface sociale IAA, protocole de traduction émotionnelle, logs relationnels.\",\"options\":[\"@Module_social_IAA @traduction_émotionnelle @logs UTL55\"]},{\"id\":\"PRO-SPE-10-03-DIALOGUE-IAA::secondaire\",\"label\":\"Interfaceur — Dialogue IAA\",\"role\":\"secondaire\",\"guidance\":\"Interface sociale IAA, protocole de traduction émotionnelle, logs relationnels.\",\"options\":[\"@logs\"]},{\"id\":\"PRO-SPE-10-04-XIREA-PROFOND::principale\",\"label\":\"Interfaceur — Xirea profond\",\"role\":\"principale\",\"guidance\":\"Clé d'accès limitée, terminal sécurisé, protocole de dialogue Xirea.\",\"options\":[\"@clé_limitée 123 @protocole_Xirea\"]},{\"id\":\"PRO-SPE-10-04-XIREA-PROFOND::secondaire\",\"label\":\"Interfaceur — Xirea profond\",\"role\":\"secondaire\",\"guidance\":\"Clé d'accès limitée, terminal sécurisé, protocole de dialogue Xirea.\",\"options\":[\"@protocole_Xirea\"]},{\"id\":\"PRO-SPE-10-05-DRONES-LOGICIELS::principale\",\"label\":\"Interfaceur — Drones logiciels\",\"role\":\"principale\",\"guidance\":\"Agents logiciels, routines autonomes, espace de calcul personnel.\",\"options\":[\"@Agents_logiciels @Routine_autonome @Quota_de_calcul\"]},{\"id\":\"PRO-SPE-10-05-DRONES-LOGICIELS::secondaire\",\"label\":\"Interfaceur — Drones logiciels\",\"role\":\"secondaire\",\"guidance\":\"Agents logiciels, routines autonomes, espace de calcul personnel.\",\"options\":[\"@Routine_simple\"]},{\"id\":\"PRO-SPE-10-06-GUERRE-ELECTRONIQUE::principale\",\"label\":\"Interfaceur — Guerre électronique\",\"role\":\"principale\",\"guidance\":\"Brouilleur léger, capteurs passifs, analyseur de signal.\",\"options\":[\"28 33 17\"]},{\"id\":\"PRO-SPE-10-06-GUERRE-ELECTRONIQUE::secondaire\",\"label\":\"Interfaceur — Guerre électronique\",\"role\":\"secondaire\",\"guidance\":\"Brouilleur léger, capteurs passifs, analyseur de signal.\",\"options\":[\"214\"]},{\"id\":\"PRO-SPE-10-07-INTERFACE-TECHNO-MAGIQUE::principale\",\"label\":\"Interfaceur — Interface techno-magique\",\"role\":\"principale\",\"guidance\":\"Convertisseur signal/flux, sonde hybride, pare-feu techno-magique.\",\"options\":[\"49 10 @Pare-feu_hybride\"]},{\"id\":\"PRO-SPE-10-07-INTERFACE-TECHNO-MAGIQUE::secondaire\",\"label\":\"Interfaceur — Interface techno-magique\",\"role\":\"secondaire\",\"guidance\":\"Convertisseur signal/flux, sonde hybride, pare-feu techno-magique.\",\"options\":[\"10\"]},{\"id\":\"PRO-SPE-11-01-SURVIVALISTE-PLANETAIRE::principale\",\"label\":\"Explorateur — Survivaliste planétaire\",\"role\":\"principale\",\"guidance\":\"Kit de survie avancé, filtre, allume-feu, couverture thermique.\",\"options\":[\"UTL19 UTL23 UTL30 UTL23 UTL30 CLN48\"]},{\"id\":\"PRO-SPE-11-01-SURVIVALISTE-PLANETAIRE::secondaire\",\"label\":\"Explorateur — Survivaliste planétaire\",\"role\":\"secondaire\",\"guidance\":\"Kit de survie avancé, filtre, allume-feu, couverture thermique.\",\"options\":[\"UTL23\"]},{\"id\":\"PRO-SPE-11-02-RECONNAISSANCE::principale\",\"label\":\"Explorateur — Reconnaissance\",\"role\":\"principale\",\"guidance\":\"Camouflage léger, jumelles/scanner discret, balises silencieuses.\",\"options\":[\"31 181 24\",\"31 206 24\"]},{\"id\":\"PRO-SPE-11-02-RECONNAISSANCE::secondaire\",\"label\":\"Explorateur — Reconnaissance\",\"role\":\"secondaire\",\"guidance\":\"Camouflage léger, jumelles/scanner discret, balises silencieuses.\",\"options\":[\"UTL54\"]},{\"id\":\"PRO-SPE-11-03-CARTOGRAPHE::principale\",\"label\":\"Explorateur — Cartographe\",\"role\":\"principale\",\"guidance\":\"Drone cartographique simple, balises de route, module de carte.\",\"options\":[\"55 UTL54 UTL15\"]},{\"id\":\"PRO-SPE-11-03-CARTOGRAPHE::secondaire\",\"label\":\"Explorateur — Cartographe\",\"role\":\"secondaire\",\"guidance\":\"Drone cartographique simple, balises de route, module de carte.\",\"options\":[\"UTL54\"]},{\"id\":\"PRO-SPE-11-04-XENOPISTE::principale\",\"label\":\"Explorateur — Xénopiste\",\"role\":\"principale\",\"guidance\":\"Kit de pistage, pièges non létaux, analyseur de traces.\",\"options\":[\"97 96 18\"]},{\"id\":\"PRO-SPE-11-04-XENOPISTE::secondaire\",\"label\":\"Explorateur — Xénopiste\",\"role\":\"secondaire\",\"guidance\":\"Kit de pistage, pièges non létaux, analyseur de traces.\",\"options\":[\"220\"]},{\"id\":\"PRO-SPE-11-05-PRELEVEUR-SCIENTIFIQUE::principale\",\"label\":\"Explorateur — Préleveur scientifique\",\"role\":\"principale\",\"guidance\":\"Kit d'échantillons, contenants stériles, scanner de terrain.\",\"options\":[\"UTL9 CLN9 9\"]},{\"id\":\"PRO-SPE-11-05-PRELEVEUR-SCIENTIFIQUE::secondaire\",\"label\":\"Explorateur — Préleveur scientifique\",\"role\":\"secondaire\",\"guidance\":\"Kit d'échantillons, contenants stériles, scanner de terrain.\",\"options\":[\"CLN9\"]},{\"id\":\"PRO-SPE-11-06-SCANNEUR-D-ANOMALIES::principale\",\"label\":\"Explorateur — Scanneur d'anomalies\",\"role\":\"principale\",\"guidance\":\"Détecteur d'anomalie, jauge de flux, balises de mesure.\",\"options\":[\"51 75 23\"]},{\"id\":\"PRO-SPE-11-06-SCANNEUR-D-ANOMALIES::secondaire\",\"label\":\"Explorateur — Scanneur d'anomalies\",\"role\":\"secondaire\",\"guidance\":\"Détecteur d'anomalie, jauge de flux, balises de mesure.\",\"options\":[\"MYS71\"]},{\"id\":\"PRO-SPE-11-07-COLONISATION-AVANCEE::principale\",\"label\":\"Explorateur — Colonisation avancée\",\"role\":\"principale\",\"guidance\":\"Kit d'analyse sol/eau, graines tests, module d'habitabilité.\",\"options\":[\"14 5 @Contrôle_d’habitabilité UTL9\"]},{\"id\":\"PRO-SPE-11-07-COLONISATION-AVANCEE::secondaire\",\"label\":\"Explorateur — Colonisation avancée\",\"role\":\"secondaire\",\"guidance\":\"Kit d'analyse sol/eau, graines tests, module d'habitabilité.\",\"options\":[\"5\"]},{\"id\":\"PRO-SPE-12-01-COMMANDANT::principale\",\"label\":\"Émissaire — Commandant\",\"role\":\"principale\",\"guidance\":\"Interface de commandement, codes d'ordre, insigne ou accréditation d'autorité.\",\"options\":[\"67 @codes_ordre @insigne\",\"67 @codes_ordre @accréditation\"]},{\"id\":\"PRO-SPE-12-01-COMMANDANT::secondaire\",\"label\":\"Émissaire — Commandant\",\"role\":\"secondaire\",\"guidance\":\"Interface de commandement, codes d'ordre, insigne ou accréditation d'autorité.\",\"options\":[\"@accréditation_mineure\"]},{\"id\":\"PRO-SPE-12-02-NEGOCIATEUR::principale\",\"label\":\"Émissaire — Négociateur\",\"role\":\"principale\",\"guidance\":\"Traducteur avancé, dossier diplomatique, tenue protocolaire.\",\"options\":[\"@Lexique_expert @dossier_diplomatique UTL38\"]},{\"id\":\"PRO-SPE-12-02-NEGOCIATEUR::secondaire\",\"label\":\"Émissaire — Négociateur\",\"role\":\"secondaire\",\"guidance\":\"Traducteur avancé, dossier diplomatique, tenue protocolaire.\",\"options\":[\"@dossier_diplomatique\"]},{\"id\":\"PRO-SPE-12-03-MARCHAND::principale\",\"label\":\"Émissaire — Marchand\",\"role\":\"principale\",\"guidance\":\"Terminal commercial, contrats vierges, base de prix et troc.\",\"options\":[\"UTL55 @contrats @base_prix\"]},{\"id\":\"PRO-SPE-12-03-MARCHAND::secondaire\",\"label\":\"Émissaire — Marchand\",\"role\":\"secondaire\",\"guidance\":\"Terminal commercial, contrats vierges, base de prix et troc.\",\"options\":[\"@base_prix\"]},{\"id\":\"PRO-SPE-12-04-MANIPULATEUR::principale\",\"label\":\"Émissaire — Manipulateur\",\"role\":\"principale\",\"guidance\":\"Faux dossiers, module de voix, outils de discrétion sociale.\",\"options\":[\"@faux_dossiers 126 53\"]},{\"id\":\"PRO-SPE-12-04-MANIPULATEUR::secondaire\",\"label\":\"Émissaire — Manipulateur\",\"role\":\"secondaire\",\"guidance\":\"Faux dossiers, module de voix, outils de discrétion sociale.\",\"options\":[\"@dossier_couverture\"]},{\"id\":\"PRO-SPE-12-05-MENEUR-INSPIRANT::principale\",\"label\":\"Émissaire — Meneur inspirant\",\"role\":\"principale\",\"guidance\":\"Commlink de groupe, symbole fédérateur, module de moral.\",\"options\":[\"UTL49 @symbole @Coordination_morale\"]},{\"id\":\"PRO-SPE-12-05-MENEUR-INSPIRANT::secondaire\",\"label\":\"Émissaire — Meneur inspirant\",\"role\":\"secondaire\",\"guidance\":\"Commlink de groupe, symbole fédérateur, module de moral.\",\"options\":[\"@symbole\"]},{\"id\":\"PRO-SPE-12-06-PREMIER-CONTACT::principale\",\"label\":\"Émissaire — Premier contact\",\"role\":\"principale\",\"guidance\":\"Traducteur culturel, protocole non-humain, kit d'offrandes ou d'échantillons.\",\"options\":[\"@Guide_culturel @protocole_non_humain @offrandes\",\"@Guide_culturel @protocole_non_humain UTL9\"]},{\"id\":\"PRO-SPE-12-06-PREMIER-CONTACT::secondaire\",\"label\":\"Émissaire — Premier contact\",\"role\":\"secondaire\",\"guidance\":\"Traducteur culturel, protocole non-humain, kit d'offrandes ou d'échantillons.\",\"options\":[\"@protocole_non_humain\"]},{\"id\":\"PRO-SPE-12-07-AGENT-POLITIQUE::principale\",\"label\":\"Émissaire — Agent politique\",\"role\":\"principale\",\"guidance\":\"Dossiers de faction, sceaux administratifs, outils de propagande.\",\"options\":[\"@dossiers_faction @sceaux @Dossier_de_campagne\"]},{\"id\":\"PRO-SPE-12-07-AGENT-POLITIQUE::secondaire\",\"label\":\"Émissaire — Agent politique\",\"role\":\"secondaire\",\"guidance\":\"Dossiers de faction, sceaux administratifs, outils de propagande.\",\"options\":[\"@dossier_faction\"]}]");
 // src/rules/creation-loadout.ts
+var medicalAgents = [
+	"PHA14",
+	"227",
+	"228"
+];
 var stock = material_index_default;
 var materialById = new Map(Object.entries(stock).map(([key, row]) => [row.relisId, {
 	...row,
@@ -14637,17 +15986,14 @@ function bundle(spec, origin, sets = 2) {
 		for (let i = 0; i < (stacked ? 1 : count); i++) {
 			const item = add(key, stacked ? count : 1, module ? prior : void 0, "hostRef");
 			if (!module) prior = item;
+			if (sets === "article") continue;
 			const total = key === "133" || key === "132" ? 2 : row.type === "weapon" ? sets : 1;
 			if (row.feed) {
 				const [mag, ammo, n] = row.feed;
 				for (let j = 0; j < total; j++) {
 					const parent = mag ? add(String(mag), 1, j ? void 0 : item, "hostRef") : item;
 					const shot = add(String(ammo), Number(n), mag || !j && !["WPN77", "WPN80"].includes(key) ? parent : void 0, mag ? "containerRef" : "internal");
-					if (key === "133") for (const agent of [
-						"PHA14",
-						"227",
-						"228"
-					]) add(agent, 1, shot, "agent");
+					if (key === "133") for (const agent of medicalAgents) add(agent, 1, shot, "agent");
 				}
 			}
 			if (row.battery) for (let j = 0; j < total; j++) add(row.battery, 1, j ? void 0 : item, "hostRef");
@@ -14939,1246 +16285,11 @@ var STARTING_EQUIPMENT_PACKAGES = [
 function startingEquipmentPackage(id) {
 	return STARTING_EQUIPMENT_PACKAGES.find((row) => row.id === id);
 }
-// src/rules/inventory.ts
-var LOAD_KEYS = [
-	"mass",
-	"volume",
-	"bulk"
-];
-function finite$1(value) {
-	if (value === null || value === void 0 || value === "") return null;
-	const number = Number(value);
-	return Number.isFinite(number) ? number : null;
-}
-function stableValue(value) {
-	if (Array.isArray(value)) return value.map(stableValue);
-	if (!value || typeof value !== "object") return value;
-	return Object.fromEntries(Object.entries(value).sort(([first], [second]) => first.localeCompare(second)).map(([key, child]) => [key, stableValue(child)]));
-}
-function clone$1(value) {
-	return JSON.parse(JSON.stringify(value));
-}
-function referenceIdentity(reference) {
-	if (!reference || typeof reference !== "object") return "";
-	const value = reference;
-	const relisId = String(value.relisId ?? "").trim();
-	if (relisId) return `relis:${relisId}`;
-	const uuid = String(value.uuid ?? "").trim();
-	if (uuid) return `uuid:${uuid}`;
-	return "";
-}
-function itemIdentityKeys(item) {
-	const relisId = String(item.system.meta?.relisId ?? "").trim();
-	return [
-		relisId ? `relis:${relisId}` : "",
-		item.uuid ? `uuid:${item.uuid}` : "",
-		`id:${item.id}`
-	].filter(Boolean);
-}
-function itemIndex(items) {
-	const index = /* @__PURE__ */ new Map();
-	for (const item of items) for (const identity of itemIdentityKeys(item)) index.set(identity, item);
-	return index;
-}
-function referencedItem(reference, index) {
-	const identity = referenceIdentity(reference);
-	if (!identity) return null;
-	const exact = index.get(identity);
-	if (exact) return exact;
-	if (identity.startsWith("uuid:")) {
-		const id = identity.slice(5).split(".").at(-1);
-		return id ? index.get(`id:${id}`) ?? null : null;
-	}
-	return null;
-}
-function ownLoad(item) {
-	const physical = item.system.physical ?? {};
-	const quantity = Math.max(0, finite$1(physical.quantity) ?? 0);
-	const total = (value) => {
-		const each = finite$1(value);
-		return each === null ? null : Number((Math.max(0, each) * quantity).toPrecision(12));
-	};
-	const ownMass = total(physicalUnitMass(physical));
-	const ammunitionMass = internalAmmunitionMass(item);
-	return {
-		mass: ownMass === null || ammunitionMass === null ? null : Number((ownMass + ammunitionMass).toPrecision(12)),
-		volume: total(physical.volumeEach),
-		bulk: total(physical.bulkEach),
-		units: String(physical.unit ?? "count") === "count" ? quantity : quantity > 0 ? 1 : 0
-	};
-}
-/** Internal magazines and separate chambers are snapshots, not duplicate Items. */
-function internalAmmunitionMass(item) {
-	const profile = item.type === "weapon" ? item.system.weaponProfile : ["armor", "equipment"].includes(item.type) ? item.system.supplyProfile : null;
-	if (!profile) return 0;
-	const segments = [...Array.from(profile.loadSequence ?? []), ...Array.from(profile.chamberLoad ?? [])];
-	let total = 0;
-	for (const segment of segments) {
-		const quantity = Number(segment.quantity);
-		const massEach = finite$1(segment.massEach);
-		if (!Number.isSafeInteger(quantity) || quantity <= 0 || massEach === null) return null;
-		total += quantity * massEach;
-	}
-	return Number(total.toPrecision(12));
-}
-function addLoads(loads) {
-	const sumKnown = (key) => {
-		if (loads.some((load) => load[key] === null)) return null;
-		return Number(loads.reduce((sum, load) => sum + Number(load[key]), 0).toPrecision(12));
-	};
-	return {
-		mass: sumKnown("mass"),
-		volume: sumKnown("volume"),
-		bulk: sumKnown("bulk"),
-		units: Number(loads.reduce((sum, load) => sum + load.units, 0).toPrecision(12))
-	};
-}
-function parentMap(items) {
-	const index = itemIndex(items);
-	const parents = /* @__PURE__ */ new Map();
-	const orphans = /* @__PURE__ */ new Set();
-	const diagnostics = [];
-	for (const item of items) {
-		const reference = item.system.physical?.containerRef;
-		if (!referenceIdentity(reference)) {
-			parents.set(item.id, null);
-			continue;
-		}
-		const parent = referencedItem(reference, index);
-		if (!parent || parent.type !== "container") {
-			parents.set(item.id, null);
-			orphans.add(item.id);
-			diagnostics.push({
-				level: "error",
-				itemId: item.id,
-				message: `${item.name} référence un conteneur absent ou invalide.`
-			});
-			continue;
-		}
-		parents.set(item.id, parent.id);
-	}
-	return {
-		parents,
-		orphans,
-		diagnostics
-	};
-}
-function childrenMap(items, parents) {
-	const children = /* @__PURE__ */ new Map();
-	for (const item of items) {
-		const parentId = parents.get(item.id) ?? null;
-		const siblings = children.get(parentId) ?? [];
-		siblings.push(item);
-		children.set(parentId, siblings);
-	}
-	for (const siblings of children.values()) siblings.sort((first, second) => first.name.localeCompare(second.name, "fr", { sensitivity: "base" }));
-	return children;
-}
-function cyclicIds(items, parents) {
-	const result = /* @__PURE__ */ new Set();
-	for (const item of items) {
-		const path = [];
-		const positions = /* @__PURE__ */ new Map();
-		let current = item.id;
-		while (current) {
-			const prior = positions.get(current);
-			if (prior !== void 0) {
-				for (const member of path.slice(prior)) result.add(member);
-				break;
-			}
-			positions.set(current, path.length);
-			path.push(current);
-			current = parents.get(current) ?? null;
-		}
-	}
-	return result;
-}
-function subtreeLoadFor(itemId, byId, children, cache, path = /* @__PURE__ */ new Set()) {
-	const cached = cache.get(itemId);
-	if (cached) return cached;
-	const item = byId.get(itemId);
-	if (!item || path.has(itemId)) return {
-		mass: null,
-		volume: null,
-		bulk: null,
-		units: 0
-	};
-	const nextPath = new Set(path).add(itemId);
-	const load = addLoads([ownLoad(item), ...(children.get(itemId) ?? []).map((child) => subtreeLoadFor(child.id, byId, children, cache, nextPath))]);
-	cache.set(itemId, load);
-	return load;
-}
-function containerUsageFor(itemId, byId, children, cache) {
-	return addLoads((children.get(itemId) ?? []).map((child) => subtreeLoadFor(child.id, byId, children, cache)));
-}
-function capacityDiagnostics(items, children) {
-	const byId = new Map(items.map((item) => [item.id, item]));
-	const cache = /* @__PURE__ */ new Map();
-	const diagnostics = [];
-	for (const container of items.filter((item) => item.type === "container")) {
-		const capacity = container.system.capacity ?? {};
-		const usage = containerUsageFor(container.id, byId, children, cache);
-		for (const key of [...LOAD_KEYS, "units"]) {
-			const maximum = finite$1(capacity[key]);
-			if (maximum === null) continue;
-			const used = usage[key];
-			if (used === null) diagnostics.push({
-				level: "error",
-				itemId: container.id,
-				message: `${container.name} : capacité ${key} invérifiable, une valeur unitaire manque.`
-			});
-			else if (used > maximum) diagnostics.push({
-				level: "error",
-				itemId: container.id,
-				message: `${container.name} dépasse sa capacité ${key} (${used}/${maximum}).`
-			});
-		}
-	}
-	return diagnostics;
-}
-function presentInventory(incoming) {
-	const items = incoming.filter((item) => isPhysicalItemType(item.type));
-	const { parents, orphans, diagnostics } = parentMap(items);
-	const cycles = cyclicIds(items, parents);
-	for (const itemId of cycles) {
-		const item = items.find((candidate) => candidate.id === itemId);
-		diagnostics.push({
-			level: "error",
-			itemId,
-			message: `${item?.name ?? "Item"} appartient à une boucle de conteneurs.`
-		});
-	}
-	for (const container of items.filter((item) => item.type === "container")) {
-		if (Number(container.system.physical?.quantity ?? 1) === 1) continue;
-		diagnostics.push({
-			level: "error",
-			itemId: container.id,
-			message: `${container.name} est un conteneur unique : sa quantité doit être égale à 1.`
-		});
-	}
-	const safeParents = new Map(parents);
-	for (const itemId of cycles) safeParents.set(itemId, null);
-	const children = childrenMap(items, safeParents);
-	diagnostics.push(...capacityDiagnostics(items, children));
-	const byId = new Map(items.map((item) => [item.id, item]));
-	const loadCache = /* @__PURE__ */ new Map();
-	const rows = [];
-	const visited = /* @__PURE__ */ new Set();
-	const append = (item, depth) => {
-		if (visited.has(item.id)) return;
-		visited.add(item.id);
-		const ownChildren = children.get(item.id) ?? [];
-		rows.push({
-			item,
-			depth,
-			parentId: safeParents.get(item.id) ?? null,
-			orphaned: orphans.has(item.id),
-			cyclic: cycles.has(item.id),
-			childCount: ownChildren.length,
-			subtreeLoad: subtreeLoadFor(item.id, byId, children, loadCache),
-			containerUsage: item.type === "container" ? containerUsageFor(item.id, byId, children, loadCache) : null
-		});
-		for (const child of ownChildren) append(child, depth + 1);
-	};
-	for (const root of children.get(null) ?? []) append(root, 0);
-	for (const item of items) append(item, 0);
-	return {
-		rows,
-		diagnostics,
-		totalLoad: addLoads(items.map(ownLoad))
-	};
-}
-function descendantIds(items, itemId) {
-	const { parents } = parentMap(items);
-	const children = childrenMap(items, parents);
-	const result = [];
-	const visited = /* @__PURE__ */ new Set([itemId]);
-	const visit = (parentId) => {
-		for (const child of children.get(parentId) ?? []) {
-			if (visited.has(child.id)) continue;
-			visited.add(child.id);
-			result.push(child.id);
-			visit(child.id);
-		}
-	};
-	visit(itemId);
-	return result;
-}
-function withMovedParent(items, itemId, targetContainerId) {
-	const target = targetContainerId ? items.find((item) => item.id === targetContainerId) : null;
-	return items.map((item) => {
-		if (item.id !== itemId) return item;
-		const copy = {
-			...item,
-			system: clone$1(item.system)
-		};
-		copy.system.physical.containerRef = target ? {
-			relisId: String(target.system.meta?.relisId ?? ""),
-			uuid: target.uuid ?? "",
-			documentName: "Item",
-			type: "container",
-			state: "resolved",
-			labelSnapshot: target.name,
-			missingPolicy: "diagnose"
-		} : {};
-		return copy;
-	});
-}
-function validateInventoryMove(incoming, itemId, targetContainerId) {
-	const items = incoming.filter((item) => isPhysicalItemType(item.type));
-	const item = items.find((candidate) => candidate.id === itemId);
-	if (!item) return {
-		valid: false,
-		errors: ["Item physique introuvable."]
-	};
-	if (targetContainerId) {
-		const target = items.find((candidate) => candidate.id === targetContainerId);
-		if (!target || target.type !== "container") return {
-			valid: false,
-			errors: ["Conteneur de destination invalide."]
-		};
-		if (target.id === item.id) return {
-			valid: false,
-			errors: ["Un conteneur ne peut pas se contenir lui-même."]
-		};
-		if (descendantIds(items, item.id).includes(target.id)) return {
-			valid: false,
-			errors: ["Déplacement refusé : il créerait une boucle de conteneurs."]
-		};
-	}
-	const moved = withMovedParent(items, itemId, targetContainerId);
-	const existingErrors = new Set(presentInventory(items).diagnostics.filter((diagnostic) => diagnostic.level === "error").map((diagnostic) => diagnostic.message));
-	const errors = presentInventory(moved).diagnostics.filter((diagnostic) => diagnostic.level === "error" && !existingErrors.has(diagnostic.message)).map((diagnostic) => diagnostic.message);
-	return {
-		valid: errors.length === 0,
-		errors
-	};
-}
-function stackPayload(item) {
-	const system = clone$1(item.system ?? {});
-	delete system.derived;
-	if (system.meta) {
-		delete system.meta.relisId;
-		delete system.meta.revision;
-	}
-	if (system.provenance) {
-		delete system.provenance.localRevision;
-		delete system.provenance.manualOverrides;
-		delete system.provenance.upgradeState;
-	}
-	if (system.physical) {
-		delete system.physical.quantity;
-		system.physical.containerRef = referenceIdentity(system.physical.containerRef);
-		system.physical.custodianRef = referenceIdentity(system.physical.custodianRef);
-	}
-	return {
-		name: item.name,
-		type: item.type,
-		system: stableValue(system)
-	};
-}
-function canMergeStacks(first, second) {
-	if (first.id === second.id) return false;
-	if ([first, second].some((item) => [
-		"readied",
-		"equipped",
-		"installed"
-	].includes(item.system.physical?.equipState))) return false;
-	if (!isPhysicalItemType(first.type) || !isPhysicalItemType(second.type)) return false;
-	if (first.type === "container" || second.type === "container") return false;
-	if (String(first.system.physical?.serialNumber ?? "").trim() || String(second.system.physical?.serialNumber ?? "").trim()) return false;
-	return JSON.stringify(stackPayload(first)) === JSON.stringify(stackPayload(second));
-}
-function validateStackSplit(item, requested) {
-	if (!isPhysicalItemType(item.type)) return ["L’Item n’est pas physique."];
-	if ([
-		"readied",
-		"equipped",
-		"installed"
-	].includes(item.system.physical?.equipState)) return ["Ranger ou détacher l’objet avant de scinder."];
-	if (item.type === "container") return ["Un conteneur et son contenu ne peuvent pas être fractionnés."];
-	if (String(item.system.physical?.serialNumber ?? "").trim()) return ["Un objet sérialisé ne peut pas être fractionné."];
-	const quantity = Number(item.system.physical?.quantity ?? 0);
-	if (!Number.isFinite(requested) || requested <= 0) return ["La quantité à scinder doit être strictement positive."];
-	if (requested >= quantity) return ["La quantité à scinder doit être inférieure à la pile source."];
-	if (String(item.system.physical?.unit ?? "count") === "count" && !Number.isInteger(requested)) return ["Une pile comptée se scinde en unités entières."];
-	return [];
-}
-function inventoryContainerTargets(items, itemId) {
-	const forbidden = /* @__PURE__ */ new Set([itemId, ...descendantIds(items, itemId)]);
-	return items.filter((item) => item.type === "container" && !forbidden.has(item.id));
-}
-// src/rules/personal-material.ts
-var finite = (value) => {
-	if (value === null || value === void 0 || value === "") return null;
-	const number = Number(value);
-	return Number.isFinite(number) ? number : null;
-};
-function referenceMatches$1(reference, item) {
-	const identity = referenceIdentity(reference);
-	if (!identity) return false;
-	if (identity === `relis:${String(item.system.meta?.relisId ?? "")}`) return true;
-	if (item.uuid && identity === `uuid:${item.uuid}`) return true;
-	return identity.startsWith("uuid:") && identity.split(".").at(-1) === item.id;
-}
-function boundedPair(current, maximum, label) {
-	const now = finite(current);
-	const max = finite(maximum);
-	if (now === null && max === null) return [];
-	if (now === null || max === null) return [{
-		level: "warning",
-		message: `${label} incomplet : valeur actuelle et maximum sont requis ensemble.`
-	}];
-	return now > max ? [{
-		level: "error",
-		message: `${label} invalide : ${now} dépasse le maximum ${max}.`
-	}] : [];
-}
-function materialDiagnostics(item) {
-	const errors = [];
-	const weapon = item.system.weaponProfile ?? {};
-	const supply = item.system.supplyProfile ?? {};
-	const protection = item.system.protectionProfile ?? {};
-	const energy = item.system.energyProfile ?? {};
-	const durability = item.system.physical?.durability ?? {};
-	if (item.type === "weapon") {
-		const family = String(weapon.familyId ?? "");
-		if (!family || !Object.hasOwn(WEAPON_FAMILIES, family)) errors.push({
-			level: "warning",
-			message: "Famille d’arme canonique non renseignée."
-		});
-		const accuracy = finite(weapon.accuracy);
-		if (accuracy !== null && !ACCURACY_VALUES.includes(accuracy)) errors.push({
-			level: "error",
-			message: "La Précision d’arme doit être comprise entre -4 et +4."
-		});
-		if (family && weapon.feedKind && !allowedFeedKinds(family, String(weapon.technoBladeVariant ?? "")).includes(String(weapon.feedKind))) errors.push({
-			level: "error",
-			message: "Le mode d’alimentation ne correspond pas à la famille ou à la variante de cette arme."
-		});
-		const allowedAmmunition = allowedAmmunitionFamilies(family, String(weapon.technoBladeVariant ?? ""));
-		const invalidAmmunition = Array.from(weapon.ammunitionFamilyIds ?? [], String).filter((entry) => !allowedAmmunition.includes(entry));
-		if (family && invalidAmmunition.length) errors.push({
-			level: "error",
-			message: `Familles de munitions incompatibles avec cette arme : ${invalidAmmunition.join(", ")}.`
-		});
-		if (family === "energyLongGun" && weapon.feedKind !== "energy") errors.push({
-			level: "error",
-			message: "Une arme longue énergétique exige une batterie ou cellule ; les cartouches physiques sont exclues."
-		});
-		if (family === "martialTechnoBlade") {
-			const variant = String(weapon.technoBladeVariant ?? "");
-			const expected = requiredTechnoBladeFeed(variant);
-			if (!variant && (weapon.feedKind === "pranaCrystal" || weapon.activationCostCe != null)) errors.push({
-				level: "warning",
-				message: "Choisir l’une des trois variantes de techno-lame."
-			});
-			else if (expected && weapon.feedKind !== expected) errors.push({
-				level: "error",
-				message: expected === "pranaCrystal" ? "La techno-lame à cristal exige un cristal de Prana, jamais une batterie de CE." : "Cette variante de techno-lame exige une batterie ou cellule de CE."
-			});
-		}
-		if (finite(weapon.handsRequired) !== null && (!Number.isSafeInteger(Number(weapon.handsRequired)) || Number(weapon.handsRequired) > 2)) errors.push({
-			level: "error",
-			message: "Le nombre de mains requis doit être un entier de 0 à 2."
-		});
-		const physicalFeed = physicalFeedKind(String(weapon.feedKind ?? ""), String(weapon.hybridPhysicalFeedKind ?? ""));
-		if (weapon.feedKind === "hybrid" && !physicalFeed) errors.push({
-			level: "error",
-			message: "Choisir le côté physique de l’alimentation hybride."
-		});
-		if ([
-			"chamber",
-			"internal",
-			"detachable"
-		].includes(physicalFeed)) {
-			if (!String(weapon.chamberId ?? "").trim()) errors.push({
-				level: "error",
-				message: "Identifiant de chambre requis pour cette alimentation."
-			});
-			if (!String(weapon.pressureClass ?? "").trim()) errors.push({
-				level: "error",
-				message: "Classe de pression ou d’énergie requise."
-			});
-		}
-		if (physicalFeed === "internal" && !(finite(weapon.internalCapacity) ?? 0)) errors.push({
-			level: "error",
-			message: "Capacité positive requise pour le magasin interne."
-		});
-		if (physicalFeed === "detachable" && !String(weapon.feedInterface ?? "").trim()) errors.push({
-			level: "error",
-			message: "Interface de chargeur requise pour une alimentation détachable."
-		});
-		const loaded = Array.from(weapon.loadSequence ?? []).reduce((sum, segment) => sum + Math.max(0, Number(segment.quantity)), 0);
-		if (finite(weapon.internalCapacity) !== null && loaded > Number(weapon.internalCapacity)) errors.push({
-			level: "error",
-			message: `Séquence interne surchargée : ${loaded}/${weapon.internalCapacity}.`
-		});
-		const chamber = Array.from(weapon.chamberLoad ?? []);
-		if (physicalFeed !== "chamber" && !weapon.chamberSeparate && chamber.length || chamber.length > 1 || chamber.some((segment) => Number(segment.quantity) !== 1)) errors.push({
-			level: "error",
-			message: "Chambre séparée invalide : au plus une munition, uniquement si la source prévoit ce suivi."
-		});
-		if (["energy", "hybrid"].includes(weapon.feedKind)) {
-			for (const [value, label] of [
-				[energy.formatId ?? energy.format, "format de batterie"],
-				[energy.powerClassId ?? energy.powerClass, "classe de puissance"],
-				[energy.interfaceId, "interface de batterie"]
-			]) if (!String(value ?? "").trim()) errors.push({
-				level: "error",
-				message: `Arme énergétique incomplète : ${label} requis.`
-			});
-			if (!(finite(weapon.batterySlotCount) ?? 0)) errors.push({
-				level: "error",
-				message: "Nombre de logements de batterie positif requis."
-			});
-		}
-		const modes = [.../* @__PURE__ */ new Set([...item.system.catalog?.authorizedModes?.length ? [] : ["single"], ...Array.from(weapon.modeIds ?? [], String)])];
-		const validateConsumption = (profile, label) => {
-			for (const mode of modes) {
-				const value = finite(profile?.[mode]);
-				if (value === null) {
-					if (item.system.catalog?.authorizedModes?.includes(mode)) errors.push({
-						level: "error",
-						message: "Consommation du mode autorisé manquante."
-					});
-					continue;
-				}
-				if (!Number.isSafeInteger(value) || value < 1) errors.push({
-					level: "error",
-					message: `${label} invalide pour le mode ${mode} : entier positif requis.`
-				});
-			}
-			if (modes.includes("single") && finite(profile?.single) === null) errors.push({
-				level: "warning",
-				message: `${label} du tir simple non renseignée.`
-			});
-		};
-		if ([
-			"chamber",
-			"internal",
-			"detachable"
-		].includes(physicalFeed)) validateConsumption(weapon.ammunitionConsumption ?? {}, "Consommation de munitions");
-		const energyBlade = family === "martialTechnoBlade" && ["vibratoryMaterial", "retractableConductor"].includes(String(weapon.technoBladeVariant ?? ""));
-		if (["energy", "hybrid"].includes(weapon.feedKind) && !energyBlade) validateConsumption(weapon.energyConsumption ?? {}, "Consommation de CE");
-		if (energyBlade && !(finite(weapon.activationCostCe) ?? 0)) errors.push({
-			level: "warning",
-			message: "Coût d’activation de la techno-lame en CE non renseigné."
-		});
-	}
-	if (["armor", "equipment"].includes(item.type) && supply.feedKind) {
-		if ([
-			"internal",
-			"detachable",
-			"hybrid"
-		].includes(supply.feedKind)) {
-			if (!String(supply.chamberId ?? "").trim()) errors.push({
-				level: "error",
-				message: "Identifiant de chambre requis pour cette alimentation."
-			});
-			if (!String(supply.pressureClass ?? "").trim()) errors.push({
-				level: "error",
-				message: "Classe de pression ou d’énergie requise."
-			});
-			if (!(finite(supply.capacity) ?? 0)) errors.push({
-				level: "error",
-				message: "Capacité positive requise pour cette alimentation."
-			});
-		}
-		if (["detachable", "hybrid"].includes(supply.feedKind) && !String(supply.feedInterface ?? "").trim()) errors.push({
-			level: "error",
-			message: "Interface de chargeur requise pour une alimentation détachable."
-		});
-		const loaded = Array.from(supply.loadSequence ?? []).reduce((sum, segment) => sum + Math.max(0, Number(segment.quantity)), 0);
-		if (finite(supply.capacity) !== null && loaded > Number(supply.capacity)) errors.push({
-			level: "error",
-			message: `Séquence interne surchargée : ${loaded}/${supply.capacity}.`
-		});
-		const chamber = Array.from(supply.chamberLoad ?? []);
-		if (!supply.chamberSeparate && chamber.length || chamber.length > 1 || chamber.some((segment) => Number(segment.quantity) !== 1)) errors.push({
-			level: "error",
-			message: "Chambre séparée invalide : au plus une munition, uniquement si la source prévoit ce suivi."
-		});
-	}
-	if (item.type === "ammunition" && item.system.catalog?.kind !== "ammunition-variant" && !item.system.catalog?.cartridge?.compatible) {
-		const ammo = item.system.ammunitionProfile ?? {};
-		if (!String(ammo.chamberId ?? "").trim()) errors.push({
-			level: "warning",
-			message: "Munition inutilisable tant que son identifiant de chambre manque."
-		});
-		if (!String(ammo.pressureClass ?? "").trim()) errors.push({
-			level: "warning",
-			message: "Classe de pression ou d’énergie non renseignée."
-		});
-	}
-	if (item.type === "container" && item.system.containerKind === "magazine") {
-		const magazine = item.system.magazineProfile ?? {};
-		for (const [key, label] of [
-			["chamberId", "chambre"],
-			["pressureClass", "classe de pression ou d’énergie"],
-			["interfaceId", "interface"]
-		]) if (!String(magazine[key] ?? "").trim()) errors.push({
-			level: "error",
-			message: `Chargeur incomplet : ${label} requise.`
-		});
-		if (!(finite(magazine.capacity) ?? 0)) errors.push({
-			level: "error",
-			message: "Chargeur incomplet : capacité positive requise."
-		});
-	}
-	errors.push(...boundedPair(durability.structureCurrent, durability.structureMaximum, "Structure"), ...boundedPair(protection.barrierCurrent, protection.barrierMaximum, "Réserve de Barrière"), ...item.type === "weapon" || energy.kind === "pranaCrystal" ? [] : boundedPair(energy.current, energy.maximum, "Charge énergétique"), ...boundedPair(energy.heatCurrent, energy.heatMaximum, "Chaleur énergétique"), ...boundedPair(durability.heatCurrent, durability.heatMaximum, "Chaleur matérielle"));
-	if (finite(durability.breakingThreshold) !== null && finite(durability.structureMaximum) !== null && Number(durability.breakingThreshold) > Number(durability.structureMaximum)) errors.push({
-		level: "error",
-		message: "Le Seuil de brisure dépasse les PV structurels maximaux."
-	});
-	if (finite(durability.reliability) !== null && (!Number.isSafeInteger(Number(durability.reliability)) || Number(durability.reliability) > 5)) errors.push({
-		level: "error",
-		message: "La Fiabilité doit être un entier de 0 à 5."
-	});
-	if (energy.kind && energy.kind !== "pranaCrystal" && item.type !== "weapon" && !String(energy.format ?? "").trim() && energy.kind !== "generator") errors.push({
-		level: "warning",
-		message: "Format énergétique non renseigné : raccordement impossible."
-	});
-	if (item.type === "resource" && item.system.currencyProfile?.physicalCash) {
-		const currency = item.system.currencyProfile;
-		if (!String(currency.currencyId ?? "").trim()) errors.push({
-			level: "error",
-			message: "La monnaie physique exige un identifiant de devise."
-		});
-		if (!(finite(currency.denomination) ?? 0)) errors.push({
-			level: "error",
-			message: "La valeur faciale doit être strictement positive."
-		});
-	}
-	if (item.type === "consumable") {
-		const consumable = item.system.consumableProfile ?? {};
-		if (finite(consumable.usesPerUnit) !== null && (!Number.isSafeInteger(Number(consumable.usesPerUnit)) || Number(consumable.usesPerUnit) < 1)) errors.push({
-			level: "error",
-			message: "Les usages par unité doivent être un entier positif."
-		});
-		errors.push(...boundedPair(consumable.bufferCurrent, consumable.bufferMaximum, "Tampon énergétique"));
-		if ([
-			"grenade",
-			"mine",
-			"charge"
-		].includes(consumable.kind) && !String(consumable.activation ?? "").trim()) errors.push({
-			level: "warning",
-			message: "Le mode d’amorçage ou d’activation n’est pas renseigné."
-		});
-	}
-	return errors;
-}
-function ammunitionCompatibility(ammunition, target) {
-	if (ammunition.type !== "ammunition") return ["L’Item choisi n’est pas une munition."];
-	const ammo = ammunition.system.ammunitionProfile ?? {};
-	const targetProfile = target.type === "container" && target.system.containerKind === "magazine" ? target.system.magazineProfile ?? {} : target.system.weaponProfile ?? target.system.supplyProfile ?? {};
-	const allowedFamilies = Array.from(targetProfile.ammunitionFamilyIds ?? [], String);
-	const ammunitionFamily = String(ammo.familyId ?? ammo.family ?? "");
-	if (allowedFamilies.length && (!ammunitionFamily || !allowedFamilies.includes(ammunitionFamily))) return [`Famille de munition incompatible : ${ammunitionFamily || "non renseignée"}.`];
-	if (!targetProfile.chamberId) return ["La cible ne possède aucun identifiant de chambre exploitable."];
-	const errors = [];
-	if (!ammo.chamberId || ammo.chamberId !== targetProfile.chamberId) errors.push(`Chambre incompatible : ${ammo.chamberId || "non renseignée"} / ${targetProfile.chamberId}.`);
-	if (!ammo.pressureClass || !targetProfile.pressureClass || ammo.pressureClass !== targetProfile.pressureClass) errors.push(`Classe de pression ou d’énergie incompatible : ${ammo.pressureClass || "non renseignée"} / ${targetProfile.pressureClass || "non renseignée"}.`);
-	return errors;
-}
-function magazineCompatibility(magazine, weapon) {
-	if (magazine.type !== "container" || magazine.system.containerKind !== "magazine") return ["L’Item choisi n’est pas un chargeur détachable."];
-	if (![
-		"weapon",
-		"armor",
-		"equipment"
-	].includes(weapon.type)) return ["L’hôte choisi ne reçoit pas ce type de chargeur."];
-	const magazineProfile = magazine.system.magazineProfile ?? {};
-	const weaponProfile = weapon.system.weaponProfile ?? weapon.system.supplyProfile ?? {};
-	const errors = [];
-	if (physicalFeedKind(String(weaponProfile.feedKind ?? ""), String(weaponProfile.hybridPhysicalFeedKind ?? "")) !== "detachable") errors.push("L’hôte n’accepte aucun chargeur détachable.");
-	for (const [magazineKey, weaponKey, label] of [
-		[
-			"chamberId",
-			"chamberId",
-			"chambre"
-		],
-		[
-			"pressureClass",
-			"pressureClass",
-			"classe de pression ou d’énergie"
-		],
-		[
-			"interfaceId",
-			"feedInterface",
-			"interface"
-		]
-	]) {
-		const first = String(magazineProfile[magazineKey] ?? "");
-		const second = String(weaponProfile[weaponKey] ?? "");
-		if (!first || !second || first !== second) errors.push(`${label} incompatible : ${first || "non renseignée"} / ${second || "non renseignée"}.`);
-	}
-	return errors;
-}
-function energyCompatibility(source, target) {
-	const from = source.system.energyProfile ?? {};
-	const to = target.system.energyProfile ?? {};
-	const errors = [];
-	if (source.id === target.id) errors.push("Une réserve ne peut pas se recharger elle-même.");
-	if (target.type === "weapon") errors.push("Une arme reçoit une batterie Item ; elle ne stocke aucun CE transféré.");
-	if (to.kind === "pranaCrystal") errors.push("Un cristal de Prana n’est pas une réserve de CE.");
-	if (![
-		"battery",
-		"generator",
-		"internal"
-	].includes(from.kind)) errors.push("La source ne possède aucune réserve énergétique transférable.");
-	if (!to.kind) errors.push("La cible ne possède aucun profil énergétique.");
-	if (!from.format || !to.format || from.format !== to.format) errors.push(`Format incompatible : ${from.format || "non renseigné"} / ${to.format || "non renseigné"}.`);
-	if (to.powerClass && (!from.outputClass || from.outputClass !== to.powerClass)) errors.push(`Classe de puissance incompatible : ${from.outputClass || "sortie non renseignée"} / ${to.powerClass}.`);
-	if (!(finite(from.current) ?? 0)) errors.push("La source est vide.");
-	if (finite(to.maximum) === null || finite(to.current) === null) errors.push("La réserve cible est incomplète.");
-	else if (Number(to.current) >= Number(to.maximum)) errors.push("La réserve cible est déjà pleine.");
-	return errors;
-}
-/** Vérifie une source installée ; cette opération ne transfère aucun CE. */
-function powerSourceCompatibility(source, weapon, items = []) {
-	const native = weapon.system.catalog?.nativeCell;
-	const device = !!native && ["equipment", "armor"].includes(weapon.type);
-	if (weapon.type !== "weapon" && !device) return ["Aucun logement d’alimentation compatible."];
-	const feed = String(weapon.system.weaponProfile?.feedKind ?? "");
-	const sourceEnergy = source.system.energyProfile ?? {};
-	if (sourceEnergy.kind === "pranaCrystal") {
-		const errors = [];
-		if (feed !== "pranaCrystal") errors.push("Cette arme ne reçoit aucun cristal de Prana.");
-		if (String(weapon.system.weaponProfile?.technoBladeVariant ?? "") !== "pranaCrystal") errors.push("Seule une techno-lame à cristal reçoit cette source.");
-		if (items.some((candidate) => candidate.id !== source.id && candidate.system.energyProfile?.kind === "pranaCrystal" && installedOn(candidate, weapon))) errors.push("Le logement de cristal est déjà occupé.");
-		return errors;
-	}
-	const errors = [];
-	if (sourceEnergy.kind !== "battery") errors.push("La source choisie n’est pas une batterie Item.");
-	if (!device && !["energy", "hybrid"].includes(feed)) errors.push("Cette arme ne reçoit aucune batterie.");
-	const targetEnergy = weapon.system.energyProfile ?? {};
-	for (const [sourceValue, targetValue, label] of [[
-		sourceEnergy.formatId ?? sourceEnergy.format,
-		targetEnergy.formatId ?? targetEnergy.format,
-		"format"
-	], [
-		sourceEnergy.interfaceId,
-		targetEnergy.interfaceId,
-		"interface"
-	]]) if (!sourceValue || !targetValue || sourceValue !== targetValue) errors.push(`${label} incompatible avec le logement.`);
-	const requiredClass = String(targetEnergy.powerClassId ?? targetEnergy.powerClass ?? "");
-	const outputClass = String(sourceEnergy.outputClass ?? "");
-	if (!requiredClass || !outputClass || requiredClass !== outputClass) errors.push(`Classe de puissance incompatible : ${outputClass || "sortie non renseignée"} / ${requiredClass || "besoin non renseigné"}.`);
-	const targetTechnology = String(targetEnergy.technologyId ?? targetEnergy.technology ?? "");
-	const sourceTechnology = String(sourceEnergy.technologyId ?? sourceEnergy.technology ?? "");
-	if (targetTechnology && (!sourceTechnology || sourceTechnology !== targetTechnology)) errors.push(`Technologie incompatible : ${sourceTechnology || "non renseignée"} / ${targetTechnology}.`);
-	const capacity = Number(device ? native.slots : weapon.system.weaponProfile?.batterySlotCount ?? 0);
-	if (native?.capacity != null && sourceEnergy.maximum !== native.capacity) errors.push("Capacité nominale incompatible avec le logement.");
-	const occupied = items.filter((candidate) => candidate.id !== source.id && candidate.system.energyProfile?.kind === "battery" && installedOn(candidate, weapon)).length;
-	if (!Number.isSafeInteger(capacity) || capacity < 1) errors.push("Nombre de logements de batterie invalide.");
-	else if (occupied >= capacity) errors.push("Tous les logements de batterie sont occupés.");
-	return errors;
-}
-function isCarriedByBody(item, items, bodyId) {
-	const visited = /* @__PURE__ */ new Set();
-	let current = item;
-	while (current) {
-		if (visited.has(current.id)) return false;
-		visited.add(current.id);
-		const physical = current.system.physical ?? {};
-		if (physical.equipState === "ground") return false;
-		if (bodyId && physical.bodyId && physical.bodyId !== bodyId) return false;
-		const reference = physical.equipState === "installed" && referenceIdentity(physical.hostRef) ? physical.hostRef : physical.containerRef;
-		if (!referenceIdentity(reference)) return true;
-		const parent = items.find((candidate) => referenceMatches$1(reference, candidate));
-		if (!parent) return false;
-		current = parent;
-	}
-	return true;
-}
-function cashSummary(items, bodyId = "") {
-	const groups = /* @__PURE__ */ new Map();
-	for (const item of items) {
-		const currency = item.system.currencyProfile ?? {};
-		if (item.type !== "resource" || currency.physicalCash !== true) continue;
-		if (!isCarriedByBody(item, items, bodyId)) continue;
-		if (["destroyed", "broken"].includes(item.system.physical?.condition)) continue;
-		const id = String(currency.currencyId ?? "").trim();
-		if (!id) continue;
-		const amount = Math.max(0, Number(item.system.physical?.quantity ?? 0)) * Math.max(0, Number(currency.denomination ?? 0));
-		const current = groups.get(id) ?? {
-			id,
-			label: String(currency.currencyLabel ?? id).trim() || id,
-			amount: 0,
-			itemIds: []
-		};
-		current.amount = Number((current.amount + amount).toPrecision(12));
-		current.itemIds.push(item.id);
-		groups.set(id, current);
-	}
-	return Array.from(groups.values()).sort((first, second) => first.label.localeCompare(second.label, "fr", { sensitivity: "base" }));
-}
-/** Reorders presentation rows only. Physical truth remains containerRef/hostRef. */
-function nestInstalledRows(incoming, items) {
-	const byId = new Map(items.map((item) => [item.id, item]));
-	const inputRows = new Map(incoming.map((row) => [row.id, row]));
-	const parent = /* @__PURE__ */ new Map();
-	for (const row of incoming) {
-		const item = byId.get(row.id);
-		const host = item && item.system.physical?.equipState === "installed" ? items.find((candidate) => referenceMatches$1(item.system.physical?.hostRef, candidate)) : null;
-		parent.set(row.id, host?.id ?? row.parentId ?? null);
-	}
-	const children = /* @__PURE__ */ new Map();
-	for (const row of incoming) {
-		const parentId = parent.get(row.id) ?? null;
-		const list = children.get(parentId) ?? [];
-		list.push(row.id);
-		children.set(parentId, list);
-	}
-	for (const list of children.values()) list.sort((firstId, secondId) => {
-		const first = byId.get(firstId);
-		const second = byId.get(secondId);
-		return Number(first.system.ammunitionProfile?.loadOrder ?? 0) - Number(second.system.ammunitionProfile?.loadOrder ?? 0) || first.name.localeCompare(second.name, "fr");
-	});
-	const output = [];
-	const visited = /* @__PURE__ */ new Set();
-	const append = (id, depth) => {
-		if (visited.has(id)) return;
-		visited.add(id);
-		const row = inputRows.get(id);
-		if (!row) return;
-		output.push({
-			...row,
-			depth,
-			parentId: parent.get(id) ?? null
-		});
-		for (const child of children.get(id) ?? []) append(child, depth + 1);
-	};
-	for (const id of children.get(null) ?? []) append(id, 0);
-	for (const row of incoming) append(row.id, 0);
-	return output;
-}
-function materialStatus(item, items) {
-	const status = [];
-	const durability = item.system.physical?.durability ?? {};
-	const weapon = item.system.weaponProfile ?? {};
-	const supply = item.system.supplyProfile ?? {};
-	const feed = item.type === "weapon" ? weapon : supply;
-	const physicalFeed = item.type === "weapon" ? physicalFeedKind(String(weapon.feedKind ?? ""), String(weapon.hybridPhysicalFeedKind ?? "")) : supply.feedKind === "hybrid" ? "internal" : String(supply.feedKind ?? "");
-	if ([
-		"weapon",
-		"armor",
-		"equipment"
-	].includes(item.type) && physicalFeed === "internal") {
-		const loaded = Array.from(feed.loadSequence ?? []).reduce((sum, segment) => sum + Number(segment.quantity ?? 0), 0);
-		status.push(`Magasin interne : ${loaded}/${item.type === "weapon" ? weapon.internalCapacity ?? "?" : feed.capacity ?? "?"}`);
-	}
-	if ([
-		"weapon",
-		"armor",
-		"equipment"
-	].includes(item.type) && (physicalFeed === "chamber" || feed.chamberSeparate)) {
-		const chamber = Array.from(feed.chamberLoad ?? []);
-		status.push(chamber.length ? `Chambre : ${chamber[0]?.ammunitionRef?.labelSnapshot || "munition chargée"}` : "Chambre vide");
-	}
-	if ([
-		"weapon",
-		"armor",
-		"equipment"
-	].includes(item.type) && physicalFeed === "detachable") {
-		const magazine = items.find((candidate) => candidate.type === "container" && candidate.system.containerKind === "magazine" && installedOn(candidate, item));
-		status.push(magazine ? `Chargeur : ${magazine.name}` : "Chargeur vide");
-	}
-	const energy = item.system.energyProfile ?? {};
-	if (item.type === "weapon" && ["energy", "hybrid"].includes(weapon.feedKind)) {
-		const batteries = items.filter((candidate) => candidate.system.energyProfile?.kind === "battery" && installedOn(candidate, item));
-		status.push(batteries.length ? `Batterie : ${batteries.map((battery) => `${battery.name} (${battery.system.energyProfile?.current ?? "?"}/${battery.system.energyProfile?.maximum ?? "?"} CE)`).join(", ")}` : "Aucune batterie installée");
-	} else if (item.type === "weapon" && weapon.feedKind === "pranaCrystal") {
-		const crystal = items.find((candidate) => candidate.system.energyProfile?.kind === "pranaCrystal" && installedOn(candidate, item));
-		status.push(crystal ? `Cristal de Prana : ${crystal.name} · ${crystal.system.attunement?.state === "attuned" ? crystal.system.attunement?.colorId || "accordé" : "incolore, non accordé"}` : "Aucun cristal de Prana installé");
-	} else if (energy.kind === "pranaCrystal") status.push(`Cristal de Prana : ${item.system.attunement?.state === "attuned" ? item.system.attunement?.colorId || "accordé" : "incolore, non accordé"}`);
-	else if (energy.kind && item.type !== "weapon") status.push(`Énergie : ${energy.current ?? "?"}/${energy.maximum ?? "?"} CE`);
-	const charges = item.system.physical?.charges ?? {};
-	if (charges.current !== null && charges.current !== void 0) status.push(`Usages : ${charges.current}/${charges.maximum ?? "?"}`);
-	if (finite(durability.structureCurrent) !== null || finite(durability.structureMaximum) !== null) status.push(`Structure : ${durability.structureCurrent ?? "?"}/${durability.structureMaximum ?? "?"} PV`);
-	if (finite(durability.reliability) !== null) status.push(`Fiabilité : ${durability.reliability}/5`);
-	if (item.type === "container" && item.system.containerKind === "magazine") {
-		const loaded = items.filter((candidate) => candidate.type === "ammunition" && referenceMatches$1(candidate.system.physical?.containerRef, item)).reduce((sum, candidate) => sum + Number(candidate.system.physical?.quantity ?? 0), 0);
-		status.push(`Munitions : ${loaded}/${item.system.magazineProfile?.capacity ?? "?"}`);
-	}
-	return status;
-}
-function hostPortSummary(items, host) {
-	const profile = host.system.physical?.equipmentProfile ?? {};
-	const usage = technicalUsage(items, host);
-	return Object.entries(profile.providedSlots ?? {}).filter(([, value]) => Number(value) > 0).map(([key, value]) => {
-		const installed = items.filter((item) => installedOn(item, host) && Number(item.system.physical?.equipmentProfile?.requiredSlots?.[key] ?? 0) > 0);
-		return {
-			key,
-			label: TECHNICAL_SLOTS[key] ?? key,
-			capacity: Number(value),
-			used: Number(usage[key] ?? 0),
-			free: Math.max(0, Number(value) - Number(usage[key] ?? 0)),
-			installed
-		};
-	});
-}
-function loadSequenceQuantity(sequence) {
-	return sequence.reduce((sum, segment) => sum + Math.max(0, Number(segment.quantity ?? 0)), 0);
-}
-function assertAmmunitionLoad(ammunition, target, requested, items, location = "magazine") {
-	if (!Number.isSafeInteger(requested) || requested <= 0 || requested > Number(ammunition.system.physical?.quantity) || target.system.physical?.quantity !== 1) throw Error("Quantité de chargement invalide.");
-	const errors = ammunitionCompatibility(ammunition, target);
-	if (errors.length) throw Error(errors.join(" "));
-	if ([
-		"weapon",
-		"armor",
-		"equipment"
-	].includes(target.type)) {
-		const profileKey = target.type === "weapon" ? "weaponProfile" : "supplyProfile";
-		const profile = target.system[profileKey] ?? {};
-		const physicalFeed = target.type === "weapon" ? physicalFeedKind(String(profile.feedKind ?? ""), String(profile.hybridPhysicalFeedKind ?? "")) : profile.feedKind === "hybrid" ? "internal" : String(profile.feedKind ?? "");
-		if (!["chamber", "internal"].includes(physicalFeed)) throw new Error("Cet objet ne possède ni chambre ni magasin interne.");
-		const sequenceKey = location === "chamber" ? "chamberLoad" : "loadSequence";
-		const sequence = JSON.parse(JSON.stringify(Array.from(profile[sequenceKey] ?? [])));
-		if (location === "chamber") {
-			if (physicalFeed !== "chamber" && !profile.chamberSeparate) throw new Error("Cet objet ne suit pas une chambre séparée.");
-			if (requested !== 1 || sequence.length) throw new Error("La chambre accepte exactement une munition et doit être vide.");
-		} else {
-			if (physicalFeed !== "internal") throw new Error("Cette alimentation ne possède aucun magasin interne.");
-			const capacity = Number(target.type === "weapon" ? profile.internalCapacity ?? 0 : profile.capacity ?? 0);
-			if (!Number.isSafeInteger(capacity) || capacity <= 0) throw new Error("Capacité interne invalide.");
-			if (loadSequenceQuantity(sequence) + requested > capacity) throw new Error(`Chargement refusé : ${loadSequenceQuantity(sequence)} déjà chargé(s), ${capacity} place(s).`);
-		}
-		return {
-			sequence,
-			profileKey,
-			sequenceKey
-		};
-	}
-	if (target.type !== "container" || target.system.containerKind !== "magazine") throw Error("Cible de chargement invalide.");
-	if (ammunition.system.physical?.containerRef?.uuid || ammunition.system.physical?.containerRef?.relisId) throw new Error("Sortir d’abord la pile de munitions de son conteneur avant de charger ce chargeur.");
-	const loaded = magazineContents(items, target).reduce((sum, item) => sum + Number(item.system.physical?.quantity ?? 0), 0);
-	const capacity = Number(target.system.magazineProfile?.capacity ?? 0);
-	if (!Number.isSafeInteger(capacity) || capacity <= 0) throw new Error("Capacité du chargeur invalide.");
-	if (loaded + requested > capacity) throw new Error(`Chargeur plein : ${loaded} munition(s), ${capacity} place(s).`);
-	return null;
-}
-function magazineContents(snapshots, target) {
-	return snapshots.filter((item) => item.type === "ammunition" && (item.system.physical?.containerRef?.uuid && item.system.physical.containerRef.uuid === target.uuid || item.system.physical?.containerRef?.relisId && item.system.physical.containerRef.relisId === target.system.meta?.relisId));
-}
-// src/rules/equipment.ts
-var EQUIPMENT_LABELS = {
-	stored: "Rangé",
-	carried: "Rangé",
-	readied: "Préparé — mains à préciser",
-	"held-one": "Tenu à une main",
-	"held-two": "Tenu à deux mains",
-	equipped: "Équipé",
-	installed: "Installé",
-	ground: "Au sol"
-};
-function equipmentLinked(items, itemId) {
-	const item = items.find((entry) => entry.id === itemId);
-	if (!item) return false;
-	return Boolean(referenceIdentity(item.system.physical?.hostRef)) || items.some((entry) => entry.system.physical?.hostRef?.uuid === item.uuid && Boolean(item.uuid));
-}
-function unitMass(item) {
-	return physicalUnitMass(item.system.physical ?? {});
-}
-function equipmentState(item) {
-	const physical = item.system.physical ?? {};
-	if (physical.equipState === "carried") return "stored";
-	return physical.equipState === "readied" ? physical.hands === 2 ? "held-two" : physical.hands === 1 ? "held-one" : "readied" : physical.equipState ?? "stored";
-}
-function equipmentStates(item) {
-	const profile = item.system.physical?.equipmentProfile ?? {};
-	const family = profile.family || (item.type === "weapon" ? "manipulable" : profile.wearForm === "none" ? "manipulable" : profile.wearForm || [
-		"armor",
-		"equipment",
-		"container"
-	].includes(item.type) ? "wearable" : "resource");
-	const states = family === "manipulable" ? [
-		"stored",
-		"held-one",
-		"held-two",
-		"ground"
-	] : family === "wearable" ? [
-		"stored",
-		"equipped",
-		"ground"
-	] : ["stored", "ground"];
-	if (item.type === "weapon" && bodySlots(profile).includes("shield") && !states.includes("equipped")) states.push("equipped");
-	if (profile.installable === true || item.type === "container" && item.system.containerKind === "magazine" || ["battery", "pranaCrystal"].includes(item.system.energyProfile?.kind)) states.push("installed");
-	if (!states.includes("stored")) states.unshift("stored");
-	return states;
-}
-function ancestors(items, itemId) {
-	const rows = presentInventory(items).rows;
-	const result = [];
-	const seen = /* @__PURE__ */ new Set([itemId]);
-	let row = rows.find((entry) => entry.item.id === itemId);
-	while (row?.parentId && !seen.has(row.parentId)) {
-		seen.add(row.parentId);
-		row = rows.find((entry) => entry.item.id === row.parentId);
-		if (row) result.push(row.item);
-	}
-	return result;
-}
-function equipmentChain(items, itemId) {
-	const rows = presentInventory(items).rows;
-	const chain = [];
-	const seen = /* @__PURE__ */ new Set();
-	let invalid = false;
-	let current = items.find((item) => item.id === itemId);
-	while (current) {
-		if (seen.has(current.id)) {
-			invalid = true;
-			break;
-		}
-		seen.add(current.id);
-		chain.push(current);
-		const row = rows.find((entry) => entry.item.id === current.id);
-		if (row?.orphaned || row?.cyclic) invalid = true;
-		const host = current.system.physical?.hostRef;
-		if (referenceIdentity(host)) {
-			if (row?.parentId) invalid = true;
-			current = items.find((entry) => host.uuid && entry.uuid === host.uuid || host.relisId && entry.system.meta?.relisId === host.relisId);
-			if (!current) invalid = true;
-		} else current = row?.parentId ? items.find((entry) => entry.id === row.parentId) : void 0;
-	}
-	return {
-		chain,
-		invalid
-	};
-}
-function equipmentBodyId(items, item) {
-	const { chain, invalid } = equipmentChain(items, item.id);
-	if (invalid) return "";
-	return String(chain.find((entry) => entry.system.physical?.bodyId)?.system.physical.bodyId ?? "");
-}
-function equipmentPlan$1(items, body, request) {
-	const errors = [];
-	const warnings = [];
-	const item = items.find((entry) => entry.id === request.itemId);
-	if (!item) return {
-		errors: ["Item absent."],
-		warnings,
-		patch: {},
-		duration: "Non renseignée"
-	};
-	const physical = item.system.physical ?? {};
-	const profile = physical.equipmentProfile ?? {};
-	const state = request.state === "carried" ? "stored" : request.state;
-	if (!body.id) errors.push("Corps actif introuvable.");
-	const lineage = equipmentChain(items, item.id);
-	const chain = lineage.chain;
-	if (lineage.invalid) errors.push("Chaîne de conteneurs ou d’installation invalide.");
-	const rows = presentInventory(items).rows;
-	if (!equipmentStates(item).includes(state)) errors.push("État incompatible avec cet objet.");
-	if (rows.some((row) => chain.some((entry) => entry.id === row.item.id) && (row.cyclic || row.orphaned))) errors.push("Localisation invalide : corriger les diagnostics.");
-	if (chain.some((entry) => entry.system.physical?.accessibility === "unavailable" || ["restricted", "sealed"].includes(entry.system.accessRule) && entry.id !== item.id || (entry.flags?.relis?.inventoryTransfer?.state ?? "complete") !== "complete")) errors.push("Objet ou contenant indisponible.");
-	if (chain.some((entry) => entry.system.physical?.bodyId && entry.system.physical.bodyId !== body.id)) errors.push("Objet associé à un autre corps : aucun déplacement automatique.");
-	if (chain.slice(1).some((entry) => entry.system.physical?.equipState === "ground") && state !== "ground") errors.push("Reprendre d’abord le conteneur au sol ou l’hôte posé au sol.");
-	if (!(Number(physical.quantity) > 0) || !Number.isFinite(Number(physical.quantity))) errors.push("Quantité invalide.");
-	if (physical.unit === "count" && !Number.isInteger(Number(physical.quantity))) errors.push("Quantité comptée non entière.");
-	const active = [
-		"held-one",
-		"held-two",
-		"equipped",
-		"installed"
-	].includes(state);
-	if (active && (Number(physical.quantity) !== 1 || physical.unit !== "count")) errors.push("Scinder une unité avant de la tenir, équiper ou installer.");
-	if (active && ["broken", "destroyed"].includes(physical.condition)) errors.push("Objet brisé ou détruit.");
-	if (active && profile.sizes?.length && !profile.sizes.includes(body.size)) errors.push("Taille incompatible avec le corps actif.");
-	if (active && profile.natures?.length && !profile.natures.includes(body.nature)) errors.push("Nature corporelle incompatible.");
-	const shield = bodySlots(profile).includes("shield");
-	if (state === "equipped" && shield && profile.shieldHands == null) errors.push("Renseigner dans la fiche du bouclier les mains nécessaires selon sa source, ou choisir une prise en main explicite.");
-	const hands = state === "held-two" ? 2 : state === "held-one" ? 1 : state === "equipped" && shield ? Number(profile.shieldHands ?? 0) : 0;
-	const weaponProfile = item.system.weaponProfile ?? {};
-	if (state === "installed" && item.system.catalog?.mountRule && !hostIsCompatible()) errors.push("Le pavois exige deux ancrages renforcés sur une exo-armure compatible.");
-	function hostIsCompatible() {
-		const support = items.find((t) => t.id === request.hostId);
-		return support?.system.protectionProfile?.kind === "exo" && support.system.physical?.equipmentProfile?.interfaceIds?.includes("exoReinforced");
-	}
-	const handsMode = String(weaponProfile.handsMode ?? "");
-	const weaponHands = handsMode === "natural" ? 0 : handsMode === "two" || handsMode === "mountedOrTwo" ? 2 : handsMode === "one" || handsMode === "versatile" ? 1 : Number(weaponProfile.handsRequired);
-	const handsFlexible = handsMode === "versatile" || weaponProfile.handsFlexible === true;
-	if (item.type === "weapon" && state.startsWith("held-") && (handsMode || weaponProfile.handsRequired != null) && (weaponHands === 2 && hands !== 2 || weaponHands === 1 && hands !== 1 && !handsFlexible)) errors.push(`Prise incompatible : ce profil exige ${weaponHands} main${weaponHands > 1 ? "s" : ""}${handsFlexible ? " au minimum" : ""}.`);
-	const others = items.filter((entry) => entry.id !== item.id && (entry.system.physical?.bodyId || body.id) === body.id);
-	if (state === "equipped") {
-		const worn = others.filter((t) => equipmentState(t) === "equipped");
-		if (item.system.catalog?.personalField && worn.some((t) => t.system.catalog?.personalField)) errors.push("Un seul champ personnel actif.");
-		const plates = worn.filter((t) => occupiesBodySlot(t, "arms")), screens = worn.filter((t) => t.system.catalog?.forearm && occupiesBodySlot(t, "bracelet"));
-		if (item.system.catalog?.forearm && bodySlots(profile).includes("bracelet") && plates.length || bodySlots(profile).includes("arms") && screens.length) errors.push("Avant-bras déjà protégé. Libérez le bras avant de fixer un écran ou une plaque.");
-	}
-	const usedHands = others.reduce((sum, entry) => sum + (equipmentState(entry) === "held-two" ? 2 : equipmentState(entry) === "held-one" ? 1 : equipmentState(entry) === "equipped" ? Number(entry.system.physical?.hands ?? 0) : 0), 0);
-	if (hands && others.some((entry) => equipmentState(entry) === "readied")) errors.push("Préciser d’abord les mains des objets anciennement préparés.");
-	if (hands && (body.carrying?.hands == null || !Number.isInteger(Number(body.carrying.hands)) || Number(body.carrying.hands) < 0)) errors.push("Nombre de mains utilisables non renseigné pour ce corps.");
-	else if (hands && usedHands + hands > Number(body.carrying?.hands)) errors.push("Mains utilisables insuffisantes.");
-	if (active) errors.push(...slotProfileErrors(profile, item.type));
-	if (state === "equipped" || state.startsWith("held-") && bodySlots(profile).includes("shield")) {
-		if (others.some((entry) => equipmentState(entry) === "equipped" && legacySlot(entry.system.physical?.equipmentProfile ?? {}))) errors.push("Reconfigurer les anciens emplacements des autres objets équipés avant d’équiper une nouvelle pièce.");
-		if (legacySlot(profile)) errors.push("Ancien emplacement corporel à reconfigurer dans la fiche Item.");
-		for (const key of bodySlots(profile)) {
-			const conflicts = others.filter((entry) => occupiesBodySlot(entry, key));
-			const capacity = bodySlotCapacity(key, body.carrying);
-			const used = conflicts.reduce((sum, entry) => sum + slotCost(entry.system.physical?.equipmentProfile ?? {}, key), 0);
-			if (used + slotCost(profile, key) > capacity) errors.push(`${BODY_SLOTS[key] ?? key} : emplacement occupé, ${used}/${capacity} place(s), par ${conflicts.map((entry) => entry.name).join(", ") || "aucun objet (capacité nulle)"}.`);
-		}
-		if (legacySlot(profile) && others.some((entry) => equipmentState(entry) === "equipped" && legacySlot(entry.system.physical?.equipmentProfile ?? {}) === legacySlot(profile))) errors.push("Ancien emplacement d’équipement déjà occupé.");
-	}
-	const host = items.find((entry) => entry.id === request.hostId);
-	if (state === "installed") {
-		if (!host || host.id === item.id) errors.push("Hôte d’installation invalide.");
-		else {
-			if (Number(host.system.physical?.quantity) !== 1 || host.system.physical?.unit !== "count") errors.push("L’hôte doit être un exemplaire unique compté.");
-			const hostLineage = equipmentChain(items, host.id);
-			if (hostLineage.invalid || hostLineage.chain.some((entry) => entry.id === item.id)) errors.push("Cycle ou chaîne d’installation invalide.");
-			const hostChain = hostLineage.chain;
-			if (hostChain.some((entry) => ancestors(items, entry.id).length > 0)) errors.push("Sortir l’hôte de son conteneur avant l’installation.");
-			if (hostChain.some((entry) => entry.system.physical?.equipState === "ground" || entry.system.physical?.bodyId && entry.system.physical.bodyId !== body.id || entry.system.physical?.accessibility === "unavailable" || entry.id !== host.id && ["restricted", "sealed"].includes(entry.system.accessRule))) errors.push("Hôte hors de portée du corps actif.");
-			if (host.system.physical?.accessibility === "unavailable" || (host.flags?.relis?.inventoryTransfer?.state ?? "complete") !== "complete") errors.push("Hôte indisponible.");
-			if (host.system.physical?.bodyId && host.system.physical.bodyId !== body.id) errors.push("Hôte sur un autre corps.");
-			if (profile.hostTypes?.length && !profile.hostTypes.includes(host.type)) errors.push("Type d’hôte incompatible.");
-			const hostProfile = host.system.physical?.equipmentProfile ?? {};
-			for (const [requirements, hostValue, label] of [
-				[
-					profile.compatibleFamilies,
-					host.system.weaponProfile?.family || host.system.protectionProfile?.kind || hostProfile.functionalCategory,
-					"famille fonctionnelle"
-				],
-				[
-					profile.compatibleSizes,
-					hostProfile.technicalSize,
-					"gabarit"
-				],
-				[
-					profile.compatibleTechnologies,
-					hostProfile.technology,
-					"technologie"
-				]
-			]) if (Array.isArray(requirements) && requirements.length > 0 && (!hostValue || !requirements.includes(hostValue))) errors.push(`Compatibilité de ${label} absente : ${hostValue || "profil d’hôte non renseigné"}.`);
-			if (Array.isArray(profile.compatibleInterfaces) && profile.compatibleInterfaces.length) {
-				const hostInterfaces = Array.from(hostProfile.interfaceIds ?? [], String);
-				if (!profile.compatibleInterfaces.some((value) => hostInterfaces.includes(value))) errors.push("Aucune interface technique compatible avec cet hôte.");
-			}
-			if (item.type === "container" && item.system.containerKind === "magazine") {
-				errors.push(...magazineCompatibility(item, host));
-				if (items.some((other) => other.id !== item.id && other.type === "container" && other.system.containerKind === "magazine" && installedOn(other, host))) errors.push("Un chargeur est déjà installé. Retirez-le avant de le remplacer.");
-			}
-			if (["battery", "pranaCrystal"].includes(item.system.energyProfile?.kind)) errors.push(...powerSourceCompatibility(item, host, items));
-			errors.push(...installationSlotErrors(items, item, host));
-		}
-	}
-	if (active && !profile.sizes?.length && !profile.natures?.length) warnings.push("Aucune restriction corporelle déclarée : compatibilité à vérifier selon la source.");
-	if (equipmentState(item) === "installed" && state === "stored") warnings.push("L’objet sera détaché de son hôte et rangé dans l’inventaire principal.");
-	if (active && !profile.duration) warnings.push("Temps et aide nécessaires à arbitrer selon la règle ou le MJ.");
-	const patch = {
-		"system.physical.equipState": state.startsWith("held-") ? "readied" : state,
-		"system.physical.hands": hands,
-		"system.physical.bodyId": state === "ground" || state === "installed" ? "" : body.id,
-		"system.physical.hostRef": state === "installed" && host ? {
-			...initialReference(),
-			uuid: host.uuid,
-			relisId: host.system.meta?.relisId ?? "",
-			type: host.type,
-			documentName: "Item",
-			state: "resolved",
-			labelSnapshot: host.name
-		} : initialReference()
-	};
-	if (state !== "stored") {
-		patch["system.physical.containerRef"] = initialReference();
-		patch["system.physical.locationKey"] = state === "ground" ? "ground" : "body";
-	}
-	if (state === "stored" && !referenceIdentity(physical.containerRef)) patch["system.physical.locationKey"] = "actor-cargo";
-	if (state !== "stored" && ancestors(items, item.id).length) warnings.push("L’objet sera sorti de son conteneur ; aucun autre objet ne sera déplacé.");
-	return {
-		errors,
-		warnings,
-		patch,
-		duration: String(profile.duration || "Non renseignée")
-	};
-}
-function carriedMass(items, body) {
-	let mass = 0;
-	let missing = 0;
-	for (const item of items) {
-		const { chain, invalid } = equipmentChain(items, item.id);
-		if (chain.some((entry) => entry.system.physical?.equipState === "ground" || entry.system.physical?.bodyId && entry.system.physical.bodyId !== body.id)) continue;
-		if (invalid) {
-			missing++;
-			continue;
-		}
-		const p = item.system.physical ?? {};
-		const quantity = Number(p.quantity);
-		const each = unitMass(item);
-		const ammunitionMass = internalAmmunitionMass(item);
-		if (each == null || ammunitionMass == null || !Number.isFinite(Number(each)) || Number(each) < 0 || !Number.isFinite(quantity) || quantity < 0) missing++;
-		else mass += Number(each) * quantity + ammunitionMass;
-	}
-	mass = Math.round(mass * 1e6) / 1e6;
-	const loaded = Number(body.carrying?.loaded);
-	const overloaded = Number(body.carrying?.overloaded);
-	const defined = Number.isFinite(loaded) && loaded > 0 && Number.isFinite(overloaded) && overloaded > loaded;
-	return {
-		mass,
-		missing,
-		defined,
-		loaded,
-		overloaded,
-		status: !defined ? "Seuils non renseignés" : mass >= overloaded ? "Surchargé" : mass >= loaded ? "Chargé" : missing ? "Charge incomplète" : "Charge normale",
-		meterValue: defined ? Math.min(mass, overloaded) : 0,
-		percent: defined ? Math.min(100, mass / overloaded * 100) : 0,
-		marker: defined ? loaded / overloaded * 100 : 0
-	};
-}
-function projectEquipment(items, body, requests, assisted = false) {
-	const projected = JSON.parse(JSON.stringify(items));
-	const rows = [];
-	const duplicate = /* @__PURE__ */ new Set();
-	const ordered = [...requests].sort((a, b) => Number([
-		"equipped",
-		"held-one",
-		"held-two",
-		"installed"
-	].includes(a.state)) - Number([
-		"equipped",
-		"held-one",
-		"held-two",
-		"installed"
-	].includes(b.state)));
-	for (const request of ordered) {
-		const plan = equipmentPlan$1(projected, body, request);
-		if (duplicate.has(request.itemId)) plan.errors.push("Item répété dans l’ensemble.");
-		duplicate.add(request.itemId);
-		rows.push({
-			request,
-			name: items.find((item) => item.id === request.itemId)?.name ?? "Item absent",
-			...plan
-		});
-		if (!plan.errors.length) {
-			const item = projected.find((entry) => entry.id === request.itemId);
-			for (const [path, value] of Object.entries(plan.patch)) item.system.physical[path.slice(16)] = value;
-		}
-	}
-	const failed = rows.some((row) => row.errors.length);
-	return {
-		rows,
-		updates: failed && !assisted ? [] : rows.filter((row) => !row.errors.length).map((row) => ({
-			_id: row.request.itemId,
-			...row.patch
-		})),
-		mass: carriedMass(failed && !assisted ? items : projected, body),
-		failed
-	};
-}
-function equipmentFailureMessage(preview) {
-	const reasons = preview.rows.filter((row) => row.errors.length).map((row) => `${row.name} : ${row.errors.join(" ")}`);
-	return reasons.length ? `Équipement refusé — ${reasons.join(" · ")}` : "Aucun changement d’équipement applicable.";
-}
 // src/rules/creation-plan.ts
 function purchaseBundle(id, n) {
 	const row = materialById.get(id);
 	if (!row || !permittedPurchase(id)) throw Error("Objet non commercialisable à la création.");
-	return bundle(row.key + "*" + n, "achat-" + row.key, 2);
+	return bundle(row.key + "*" + n, "achat-" + row.key, "article");
 }
 function equipmentPlan(d, body = { id: "primary" }) {
 	const grants = activeGrants(d), errors = [], warnings = [], rights = [];
@@ -16268,6 +16379,127 @@ function equipmentPlan(d, body = { id: "primary" }) {
 		total: project(all),
 		overloaded: project(all).status === "Surchargé"
 	};
+}
+// src/rules/optional-purchases.ts
+function atCreation(entry) {
+	const ref = materialById.get(entry.relisId);
+	return !!ref && permittedPurchase(entry.relisId) && entry.type === ref.type && entry.packId === ref.packId && entry.catalog.selectable !== false && entry.catalog.saleAtCreation === true && (entry.level === 0 || entry.level === 1) && entry.referencePrice?.amount === ref.price;
+}
+function compatibleAccessories(host, offers) {
+	const result = [], targets = [host];
+	const add = (id, group) => {
+		if (id !== host.id && !result.some((r) => r.id === id)) result.push({
+			id,
+			group
+		});
+	};
+	for (const part of offers) {
+		if (part.id === host.id || !equipmentStates(part).includes("installed")) continue;
+		const profile = part.system.physical?.equipmentProfile;
+		if (profile?.installable && !part.system.energyProfile?.kind && !part.system.magazineProfile && ![
+			profile.hostTypes,
+			profile.compatibleInterfaces,
+			profile.compatibleSizes,
+			profile.compatibleFamilies
+		].some((x) => x?.length) && !Object.keys(profile.requiredSlots ?? {}).length) continue;
+		if (equipmentPlan$1([host, part], {
+			id: "primary",
+			carrying: { hands: 2 }
+		}, {
+			state: "installed",
+			hostId: host.id,
+			itemId: part.id
+		}).errors.length) continue;
+		if (part.type === "container" && part.system.containerKind === "magazine") {
+			add(part.id, "Chargeurs et cassettes");
+			targets.push(part);
+		} else if (["battery", "pranaCrystal"].includes(part.system.energyProfile?.kind)) add(part.id, "Alimentations");
+		else add(part.id, "Modules et accessoires");
+	}
+	for (const part of offers) {
+		if (part.type !== "ammunition" || part.id === host.id) continue;
+		if (targets.some((t) => !ammunitionCompatibility(part, t).length)) add(part.id, "Munitions et projectiles");
+	}
+	const dart = stock["DARD-9"].relisId;
+	if (host.id === dart || result.some((r) => r.id === dart)) for (const key of medicalAgents) {
+		const id = stock[key].relisId;
+		if (offers.some((p) => p.id === id)) add(id, "Agents pour les dards médicaux");
+	}
+	return result;
+}
+function quoteOrder(main, n, extras, compatible, catalog, previous, budget) {
+	const rows = [];
+	let price = 0, grams = 0;
+	function add(s, q) {
+		if (!atCreation(s) || catalog.get(s.relisId)?.uuid !== s.uuid) throw Error("Article indisponible à la création.");
+		if (!purchaseAllowed(q, 0, 0, previous.get(s.relisId) ?? 0)) throw Error("Quantité invalide · " + s.name + " (limite cumulée de 999 unités).");
+		const part = purchaseBundle(s.relisId, q);
+		price += part.price;
+		grams += part.grams;
+		rows.push({
+			selection: s,
+			quantity: q
+		});
+	}
+	add(main, n);
+	for (const [id, q] of extras) {
+		if (q === 0) continue;
+		const entry = catalog.get(id);
+		if (id === main.relisId || !entry || !compatible.some((x) => x.id === id)) throw Error("Accessoire incompatible ou indisponible.");
+		add(entry, q);
+	}
+	const balance = budget - price;
+	if (!Number.isFinite(balance)) throw Error("Budget indisponible.");
+	const required = materialById.get(main.relisId);
+	const warnings = [];
+	const includes = (group) => compatible.some((c) => c.group === group && (extras.get(c.id) ?? 0) > 0);
+	if (required.feed?.[0] && !includes("Chargeurs et cassettes")) warnings.push("chargeur ou cassette");
+	if ((required.feed || compatible.some((c) => c.group === "Munitions et projectiles")) && !includes("Munitions et projectiles")) warnings.push("munitions");
+	if ((required.battery || compatible.some((c) => c.group === "Alimentations")) && !includes("Alimentations")) warnings.push("alimentation");
+	if (compatible.some((c) => c.group === "Agents pour les dards médicaux") && !includes("Agents pour les dards médicaux")) warnings.push("agent médical");
+	return {
+		rows,
+		price,
+		grams,
+		balance,
+		warnings
+	};
+}
+function mergeOrder(current, rows, budget) {
+	const next = current.slice();
+	let total = 0;
+	for (const { selection, quantity } of rows) {
+		const id = selection.relisId;
+		if (!atCreation(selection)) throw Error("Article devenu indisponible.");
+		const i = next.findIndex((x) => x.relisId === id);
+		const count = quantity + (i < 0 ? 0 : next[i].catalog.creationPurchaseQuantity ?? 1);
+		if (!purchaseAllowed(quantity, 0, 0, count - quantity)) throw Error("Quantité cumulée invalide.");
+		total += purchaseBundle(id, quantity).price;
+		const item = {
+			...selection,
+			catalog: {
+				...selection.catalog,
+				creationPurchaseQuantity: count,
+				creationPurchaseUnitPrice: materialById.get(id).price
+			}
+		};
+		if (i < 0) next.push(item);
+		else next[i] = item;
+	}
+	if (!Number.isFinite(budget) || total > budget) throw Error("Solde insuffisant.");
+	return next;
+}
+function repriceCart(items) {
+	const changed = [];
+	for (const item of items) {
+		const ref = materialById.get(item.relisId);
+		if (!ref || !permittedPurchase(item.relisId)) continue;
+		if (item.catalog.creationPurchaseUnitPrice !== ref.price) {
+			changed.push(item.name);
+			item.catalog.creationPurchaseUnitPrice = ref.price;
+		}
+	}
+	return changed;
 }
 var CHARACTER_CREATION_STEPS = [
 	{
@@ -17150,7 +17382,7 @@ function purchaseQuantity(selection) {
 }
 function purchaseUnitPrice(selection) {
 	const row = materialById.get(selection.relisId);
-	if (row && permittedPurchase(selection.relisId)) return bundle(row.key, "achat").price;
+	if (row && row.price !== null && permittedPurchase(selection.relisId)) return row.price;
 	return Math.max(0, Number(selection.catalog.creationPurchaseUnitPrice ?? selection.referencePrice?.amount ?? 0) || 0);
 }
 function startingPurchaseTotal(draft) {
@@ -17168,6 +17400,62 @@ function startingPackageRows(draft) {
 		after: remaining + (selected.has(entry.id) ? entry.cost : -entry.cost),
 		affordable: selected.has(entry.id) || entry.cost <= remaining
 	}));
+}
+// src/ui/compatible-purchases.ts
+function renderCompatible(panel, parts, catalog, counts, owned, refresh, read) {
+	panel.replaceChildren();
+	panel.open = false;
+	panel.hidden = !parts.length;
+	if (!parts.length) return;
+	const title = document.createElement("summary");
+	title.textContent = "Accessoires et consommables compatibles";
+	const hint = document.createElement("p");
+	hint.textContent = "Facultatifs, achetés séparément et livrés non installés. Pour le projecteur, la cassette reçoit les dards et chaque dard reçoit un agent.";
+	if (!parts.some((p) => p.group.startsWith("Agents"))) hint.textContent = "Facultatifs, achetés séparément et livrés non installés.";
+	panel.append(title, hint);
+	for (const group of new Set(parts.map((p) => p.group))) {
+		const heading = document.createElement("h4");
+		heading.textContent = group;
+		panel.append(heading);
+		for (const { id } of parts.filter((p) => p.group === group)) {
+			const item = catalog.get(id), ref = materialById.get(id);
+			const row = document.createElement("div");
+			row.className = "relis-extra-row";
+			const img = document.createElement("img");
+			img.loading = "lazy";
+			img.src = item.img;
+			img.alt = "";
+			img.className = "relis-choice-img";
+			const label = document.createElement("span");
+			label.textContent = item.name + " · " + ref.price + " cr · " + (ref.g === null ? "Masse à préciser" : ref.g + " g") + " · " + (ref.packSize > 1 ? "Lot de " + ref.packSize : "Unité") + (owned.has(id) ? " · Déjà acquis × " + owned.get(id) : "");
+			const quantity = document.createElement("input");
+			quantity.type = "number";
+			quantity.min = "0";
+			quantity.max = "999";
+			quantity.step = "1";
+			quantity.value = "0";
+			quantity.setAttribute("aria-label", "Quantité supplémentaire · " + item.name);
+			const update = () => {
+				counts.set(id, quantity.valueAsNumber);
+				refresh();
+			};
+			quantity.addEventListener("input", update);
+			const button = (text, click) => {
+				const b = document.createElement("button");
+				b.type = "button";
+				b.textContent = text;
+				b.addEventListener("click", click);
+				return b;
+			};
+			row.append(img, label, quantity, button("Lire", () => read(item)));
+			if (ref.packSize > 1) row.append(button("+ 1 lot", () => {
+				quantity.value = String((quantity.valueAsNumber || 0) + ref.packSize);
+				update();
+			}));
+			panel.append(row);
+		}
+	}
+	panel.scrollTop = 0;
 }
 // src/services/character-build.ts
 var MATERIAL_PACK_IDS = [
@@ -17301,7 +17589,7 @@ function buildSlotRows(actor) {
 			return {
 				id: item.id,
 				name: item.name,
-				img: item.img || "icons/svg/item-bag.svg",
+				img: illustration(item),
 				relisId: sourceRelisId(item),
 				selected,
 				legacy: !selected,
@@ -17327,7 +17615,7 @@ function buildSlotRows(actor) {
 		};
 	});
 }
-async function loadCatalogSelections(packId, predicate) {
+async function loadCatalogSelections(packId, predicate, profiles) {
 	const pack = game.packs?.get(packId);
 	if (!pack) throw new Error("Le compendium demandé est introuvable.");
 	if (pack.visible === false) throw Error("Catalogue non accessible.");
@@ -17339,15 +17627,35 @@ async function loadCatalogSelections(packId, predicate) {
 		"system.level",
 		"system.requirementRefs",
 		"system.referencePrice",
-		"system.physical.massEach"
+		...!profiles ? ["system.physical.massEach"] : [],
+		...profiles ? [
+			"system.physical",
+			"system.weaponProfile",
+			"system.ammunitionProfile",
+			"system.energyProfile",
+			"system.containerKind",
+			"system.magazineProfile",
+			"system.supplyProfile",
+			"system.protectionProfile"
+		] : []
 	] });
-	return Array.from(index.values()).map((document) => ({
+	const documents = Array.from(index.values());
+	if (profiles) for (const doc of documents) {
+		const id = sourceRelisId(doc);
+		profiles.set(id, {
+			id,
+			name: doc.name,
+			type: doc.type,
+			system: doc.system
+		});
+	}
+	return documents.map((document) => ({
 		packId,
 		uuid: document.uuid || "Compendium." + packId + ".Item." + document._id,
 		relisId: sourceRelisId(document),
 		name: document.name,
 		type: document.type,
-		img: document.img || "icons/svg/item-bag.svg",
+		img: illustration(document),
 		catalog: JSON.parse(JSON.stringify(document.system?.catalog ?? {})),
 		level: document.system?.level === null || document.system?.level === void 0 ? null : Number.isFinite(Number(document.system.level)) ? Number(document.system.level) : null,
 		requirementRefs: JSON.parse(JSON.stringify(document.system?.requirementRefs ?? [])),
@@ -17355,8 +17663,8 @@ async function loadCatalogSelections(packId, predicate) {
 		referencePrice: JSON.parse(JSON.stringify(document.system?.referencePrice ?? {}))
 	})).filter((selection) => selection.catalog.selectable !== false && (!predicate || predicate(selection))).sort((left, right) => left.name.localeCompare(right.name, "fr"));
 }
-async function loadCatalogSelectionsFromPacks(packIds, predicate) {
-	return (await Promise.all(packIds.map((packId) => loadCatalogSelections(packId, predicate)))).flat().sort((left, right) => left.name.localeCompare(right.name, "fr"));
+async function loadCatalogSelectionsFromPacks(packIds, predicate, profiles) {
+	return (await Promise.all(packIds.map((packId) => loadCatalogSelections(packId, predicate, profiles)))).flat().sort((left, right) => left.name.localeCompare(right.name, "fr"));
 }
 async function renderCatalogDocumentSheet(document) {
 	const sheet = document?.sheet;
@@ -17405,7 +17713,14 @@ function catalogMetadata(selection) {
 async function openCatalogPicker(options) {
 	const packIds = options.packIds ?? (options.packId ? [options.packId] : []);
 	if (!packIds.length) throw new Error("Aucun catalogue n’a été fourni.");
-	const entries = await loadCatalogSelectionsFromPacks(packIds, options.predicate);
+	const profiles = /* @__PURE__ */ new Map();
+	const entries = await loadCatalogSelectionsFromPacks(packIds, options.predicate, options.budget === void 0 ? void 0 : profiles);
+	const catalog = new Map(entries.map((e) => [e.relisId, e]));
+	const offers = entries.map((e) => profiles.get(e.relisId));
+	const extras = /* @__PURE__ */ new Map();
+	const cache = /* @__PURE__ */ new Map();
+	let active;
+	let parts = [];
 	const root = document.createElement("div");
 	const browser = document.createElement("section");
 	browser.className = "relis-catalog-browser";
@@ -17448,6 +17763,8 @@ async function openCatalogPicker(options) {
 		});
 		input.setAttribute("aria-label", `Sélectionner ${entry.name}`);
 		const image = document.createElement("img");
+		image.loading = "lazy";
+		image.decoding = "async";
 		image.src = entry.img;
 		image.alt = "";
 		const text = document.createElement("span");
@@ -17536,7 +17853,15 @@ async function openCatalogPicker(options) {
 	main.className = "relis-browser-main";
 	if (filters.children.length) main.append(filters);
 	main.append(list);
-	browser.append(toolbar, main, preview);
+	browser.append(toolbar, main);
+	if (shopping) {
+		const panel = document.createElement("details");
+		panel.className = "relis-compatible";
+		panel.hidden = true;
+		browser.classList.add("relis-shopping");
+		browser.append(panel);
+	}
+	browser.append(preview);
 	root.append(browser);
 	status.textContent = `${entries.length} résultat${entries.length > 1 ? "s" : ""}.`;
 	const attachBrowserListeners = (_event, dialog) => {
@@ -17555,12 +17880,22 @@ async function openCatalogPicker(options) {
 		const rows = Array.from(renderedList.querySelectorAll("article"));
 		const confirmButton = element.querySelector(".form-footer button[data-action=\"ok\"],button[data-action=\"ok\"],.form-footer button[type=\"submit\"]");
 		const clearSelection = renderedBrowser.querySelector("[data-clear-selection]");
+		const panel = renderedBrowser.querySelector(".relis-compatible");
 		function refresh() {
 			const radio = renderedList?.querySelector("input[name=\"selection\"]:checked:not(:disabled)");
 			const selected = selectedIndex(models, radio?.value);
 			paintSelection(rows, selected);
 			const e = selected === null ? null : entries[selected];
 			clearSelection.disabled = !e;
+			if (panel && active !== e?.relisId) {
+				active = e?.relisId;
+				extras.clear();
+				if (active && !cache.has(active)) cache.set(active, compatibleAccessories(profiles.get(active), offers));
+				parts = active ? cache.get(active) : [];
+				renderCompatible(panel, parts, catalog, extras, options.owned ?? /* @__PURE__ */ new Map(), refresh, (entry) => {
+					openCatalogSelectionDocument(entry).catch(() => ui.notifications.error("Fiche indisponible."));
+				});
+			}
 			let valid = !!e;
 			preview.textContent = "";
 			if (e) {
@@ -17569,12 +17904,11 @@ async function openCatalogPicker(options) {
 					const n = Number(quantity?.value);
 					try {
 						if (!Number.isSafeInteger(n) || n < 1 || n > 999) throw Error();
-						const kit = purchaseBundle(e.relisId, n);
-						const owned = options.quantities?.get(e.relisId) ?? 0;
-						valid = purchaseAllowed(n, kit.price, options.budget, owned);
-						preview.textContent = prefix + kit.summary + " · +" + kit.grams + " g · " + kit.price + " cr · solde " + (options.budget - kit.price) + " cr" + (options.owned?.includes(e.relisId) ? " · Déjà dans votre inventaire" : "") + (!valid ? owned + n > 999 ? " · Limite de 999 unités" : " · Solde insuffisant" : "");
-					} catch {
-						preview.textContent = "Quantité invalide.";
+						const quote = quoteOrder(e, n, extras, parts, catalog, options.quantities ?? /* @__PURE__ */ new Map(), options.budget);
+						valid = quote.balance >= 0;
+						preview.textContent = prefix + n + " × " + e.name + (quote.rows.length > 1 ? " · " + (quote.rows.length - 1) + " complément(s)" : "") + " · +" + quote.grams + " g · " + quote.price + " cr · solde " + quote.balance + " cr" + (options.loadPreview ? " · " + options.loadPreview(quote.grams) : "") + (options.owned?.has(e.relisId) ? " · Déjà acquis × " + options.owned.get(e.relisId) : "") + (!valid ? " · Solde insuffisant." : "") + (quote.warnings.length ? " · Vérifiez vos réserves. Non inclus dans cet achat : " + quote.warnings.join(", ") : "");
+					} catch (error) {
+						preview.textContent = error instanceof Error ? error.message : "Quantité invalide.";
 						valid = false;
 					}
 				} else preview.textContent = prefix + e.name;
@@ -17587,6 +17921,9 @@ async function openCatalogPicker(options) {
 			refresh();
 		};
 		renderedSearch.addEventListener("keydown", preventSearchSubmit, true);
+		panel?.addEventListener("keydown", (e) => {
+			if (e.target instanceof HTMLInputElement) preventSearchSubmit(e);
+		}, true);
 		renderedBrowser.closest("form")?.addEventListener("submit", (event) => {
 			if (event.submitter?.dataset.action === "cancel") return;
 			if (!refresh()) {
@@ -17687,10 +18024,18 @@ async function openCatalogPicker(options) {
 	const selection = entries[index] ?? null;
 	if (selection && options.predicate && !options.predicate(selection)) throw Error("Sélection non autorisée.");
 	if (selection && shopping) {
-		const count = Number(result.quantity ?? 1);
-		if (!Number.isSafeInteger(count) || count <= 0 || count + (options.quantities?.get(selection.relisId) ?? 0) > 999) throw Error("Quantité invalide.");
-		if (purchaseBundle(selection.relisId, count).price > (options.budget ?? 0)) throw Error("Solde insuffisant.");
-		selection.catalog.creationPurchaseQuantity = count;
+		if (active !== selection.relisId) throw Error("La sélection a changé. Rouvrez les achats.");
+		const latest = /* @__PURE__ */ new Map();
+		const allowed = await loadCatalogSelectionsFromPacks(packIds, options.predicate, latest);
+		const fresh = new Map(allowed.map((e) => [e.relisId, e]));
+		const main = fresh.get(selection.relisId);
+		if (!main || main.uuid !== selection.uuid) throw Error("Article devenu indisponible.");
+		const validParts = compatibleAccessories(latest.get(main.relisId), allowed.map((e) => latest.get(e.relisId)));
+		const quote = quoteOrder(main, Number(result.quantity), extras, validParts, fresh, options.quantities ?? /* @__PURE__ */ new Map(), options.budget);
+		if (quote.rows.some((x) => x.selection.uuid !== catalog.get(x.selection.relisId)?.uuid)) throw Error("Le catalogue a changé. Rouvrez les achats.");
+		if (quote.balance < 0) throw Error("Solde insuffisant.");
+		options.onOrder?.(quote.rows);
+		selection.catalog.creationPurchaseQuantity = Number(result.quantity);
 	}
 	if (!selection || !["advantage", "drawback"].includes(selection.type)) return selection;
 	const values = [...new Set((String(selection.catalog.value ?? "").match(/[+-]\d+/gu) ?? []).map(Number).filter(Number.isFinite))];
@@ -18177,6 +18522,7 @@ var BODY_NATURE_LABELS$1 = {
 function selectionView(draft, selection) {
 	return {
 		...selection,
+		img: illustration(selection),
 		description: selection.description ?? "",
 		excerpt: plainText(selection.description ?? "").slice(0, 420),
 		detailPath: `profile.selectionDetails.${selection.relisId}`,
@@ -18458,6 +18804,12 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 			hitPointSources: derived.hitPointSources,
 			requiredQualifiedSkills: derived.requiredQualifiedSkills ?? "—",
 			selectedQualifiedSkills: derived.qualifiedSkillCount,
+			art: {
+				ancestry: illustration(this.draft.body.ancestry),
+				ancestryTalent: illustration(this.draft.talents.ancestryTalent),
+				profileTalent: illustration(this.draft.talents.profileTalent),
+				primaryTalent: illustration(this.draft.talents.primaryTalent)
+			},
 			selectionSummary: {
 				ancestry: selectedSummary(this.draft.body.ancestry),
 				profile: selectedSummary(this.draft.profile.profile),
@@ -18748,6 +19100,7 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 			this.draft.profile.profile?.relisId,
 			this.draft.profile.origin?.relisId,
 			this.draft.resources.purchasedPackageIds,
+			this.draft.resources.grantChoices,
 			this.draft.path,
 			this.draft.talents,
 			this.draft.profile.advantages,
@@ -18885,13 +19238,14 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 				packIds: MATERIAL_PACK_IDS,
 				path: "resources.purchasedEquipment",
 				multiple: true,
-				predicate: (entry) => permittedPurchase(entry.relisId) && entry.catalog.saleAtCreation === true && (entry.level === 0 || entry.level === 1) && Number.isFinite(Number(entry.referencePrice?.amount)) && Number(entry.referencePrice?.amount) > 0
+				predicate: atCreation
 			}
 		}[kind];
 		if (!configuration) return;
 		const current = configuration.path.split(".").reduce((value, key) => value[key], this.draft);
 		if (configuration.multiple && configuration.maximum !== void 0 && Array.from(current ?? []).length >= configuration.maximum) throw new Error(`Ce choix est limité à ${configuration.maximum} sélection${configuration.maximum > 1 ? "s" : ""}.`);
 		const selected = configuration.multiple ? Array.from(current ?? []).map((entry) => entry.relisId) : current?.relisId ? [current.relisId] : [];
+		let pending = [];
 		const pickerOptions = {
 			title: configuration.title,
 			selectedRelisIds: selected,
@@ -18899,7 +19253,28 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 		};
 		if (kind === "purchasedEquipment") {
 			pickerOptions.budget = remainingPhysicalCredits(this.draft);
-			pickerOptions.owned = equipmentPlan(this.draft).all.map((l) => l.relisId);
+			const plan = equipmentPlan(this.draft);
+			pickerOptions.owned = /* @__PURE__ */ new Map();
+			for (const l of plan.all) pickerOptions.owned.set(l.relisId, (pickerOptions.owned.get(l.relisId) ?? 0) + l.quantity);
+			pickerOptions.loadPreview = (grams) => {
+				const preview = carriedMass([{
+					id: "preview",
+					name: "Panier",
+					type: "equipment",
+					system: { physical: {
+						unit: "count",
+						quantity: 1,
+						massEach: plan.total.mass + grams / 1e3
+					} }
+				}], {
+					id: "primary",
+					carrying: this.draft.body.ancestry?.catalog.carrying
+				});
+				return "Charge prévue " + preview.mass.toLocaleString("fr-FR", { maximumFractionDigits: 6 }) + " kg · " + (plan.total.missing ? "Charge incomplète" : preview.status);
+			};
+			pickerOptions.onOrder = (rows) => {
+				pending = rows;
+			};
 			pickerOptions.selectedRelisIds = [];
 			pickerOptions.quantities = new Map(this.draft.resources.purchasedEquipment.map((x) => [x.relisId, purchaseQuantity(x)]));
 		}
@@ -18910,16 +19285,18 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 		if (!choice) return;
 		ensureCurrent();
 		if (kind === "purchasedEquipment") {
-			const qty = Number(choice.catalog.creationPurchaseQuantity ?? 1);
-			if (purchaseBundle(choice.relisId, qty).price > remainingPhysicalCredits(this.draft)) throw Error("Solde insuffisant.");
-			const old = this.draft.resources.purchasedEquipment.find((x) => x.relisId === choice.relisId);
-			if (old) {
-				if (Number(old.catalog.creationPurchaseQuantity ?? 1) + qty > 999) throw Error("Limite de 999 unités par achat.");
-				old.catalog.creationPurchaseQuantity = Number(old.catalog.creationPurchaseQuantity ?? 1) + qty;
-				await this.saveAndRender();
-				return;
+			if (!pending.length || pending[0]?.selection.relisId !== choice.relisId) throw Error("Sélection d’achat incomplète.");
+			const previous = this.draft.resources.purchasedEquipment;
+			const next = mergeOrder(previous, pending, remainingPhysicalCredits(this.draft));
+			setDraftValue(this.draft, configuration.path, next);
+			try {
+				await this.save();
+			} catch (error) {
+				this.draft.resources.purchasedEquipment = previous;
+				throw error;
 			}
-			choice.catalog.creationPurchaseUnitPrice = purchaseBundle(choice.relisId, 1).price;
+			await this.render({ force: true });
+			return;
 		}
 		const automaticDrawbacks = [];
 		if (kind === "ancestry") {
@@ -18993,6 +19370,8 @@ async function openCharacterCreationAssistant() {
 	const latest = Object.values(drafts).filter((entry) => !entry.completedActorUuid).sort((left, right) => right.updatedAt - left.updatedAt)[0];
 	const id = latest?.id ?? draftId();
 	const draft = normalizeCharacterDraft(latest ?? createCharacterDraft(id), id, game.user?.id ?? "");
+	const recalculated = repriceCart(draft.resources.purchasedEquipment);
+	if (recalculated.length) ui.notifications.warn("Panier recalculé aux prix unitaires, sans accessoires implicites. Vérifiez vos achats avant validation · " + recalculated.join(", ") + " · solde " + remainingPhysicalCredits(draft) + " cr");
 	drafts[id] = draft;
 	await writeDrafts(drafts);
 	new RelisCharacterCreationAssistant(draft).render(true);
@@ -21222,7 +21601,7 @@ var RelisActorSheet = class extends HandlebarsApplicationMixin$1(ActorSheetV2) {
 				type: row.item.type,
 				typeLabel: game.i18n.localize(`TYPES.Item.${row.item.type}`),
 				rowClasses,
-				img: item?.img ?? "icons/svg/item-bag.svg",
+				img: illustration(item ?? row.item),
 				depth: visual.depth,
 				level: visual.depth + 1,
 				indent: visual.depth * 18,
@@ -22943,6 +23322,7 @@ var RelisItemSheet = class extends HandlebarsApplicationMixin(ItemSheetV2) {
 		return {
 			...context,
 			item: this.item,
+			illustration: illustration(this.item),
 			itemTypeLabel: game.i18n.localize(`TYPES.Item.${this.item.type}`),
 			system,
 			packageVersion: PACKAGE_VERSION,

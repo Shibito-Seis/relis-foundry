@@ -1,8 +1,8 @@
 {
   "id": "relis",
-  "title": "RE:LIS — RE: Lost in Space",
+  "title": "RE:LiS - Origin's",
   "description": "Système de jeu officiel RE:LIS pour Foundry Virtual Tabletop.",
-  "version": "0.9.5",
+  "version": "0.9.6",
   "compatibility": {
     "minimum": "14",
     "verified": "14",
@@ -275,7 +275,7 @@
   "primaryTokenAttribute": "derived.trackables.hitPoints",
   "url": "https://github.com/Shibito-Seis/relis-foundry",
   "manifest": "https://raw.githubusercontent.com/Shibito-Seis/relis-foundry/main/system.json",
-  "download": "https://github.com/Shibito-Seis/relis-foundry/releases/download/v0.9.5/relis-v0.9.5.zip",
+  "download": "https://github.com/Shibito-Seis/relis-foundry/releases/download/v0.9.6/relis-v0.9.6.zip",
   "documentTypes": {
     "Actor": {
       "character": {

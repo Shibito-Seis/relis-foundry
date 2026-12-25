@@ -1,8 +1,8 @@
-# RE:LIS — RE: Lost in Space pour Foundry VTT
+# RE:LiS - Origin's pour Foundry VTT
 
 Premier socle technique du système `relis`, ciblé sur Foundry VTT 14.365 et The Forge.
 
-La version 0.9.5 prépare la recette de création sur Foundry 14.365. Le contenu personnel 1.4.2 comprend 5 294 Items et 26 Journaux. Schéma Item 7 sans migration.
+La version 0.9.6 prépare la recette de création sur Foundry 14.365. Le contenu personnel 1.4.3 comprend 5 294 Items et 26 Journaux. Schéma Item 7 sans migration.
 
 L’Écarlithe noire brute, le Cœur d’Écarlithe incolore et la techno-lame de Prana sont de vrais Items distincts. Chaque Cœur reçoit un tirage stable de 20 situations dans une banque de 48 — 8 simples, 8 intermédiaires et 4 complexes — sur six axes et quinze couleurs. Réponses, choix MJ, nom coloré, sujet de l’accord et historique persistent. La couleur n’accorde aucun bonus mécanique. Le propriétaire répond pour son PJ ; le MJ répond pour un PNJ et garde seul la modification directe ou la réinitialisation. L’activation, la surcharge et la résolution de combat restent en 10-F.
 
@@ -49,7 +49,7 @@ en SVG interne jusqu’à la passe graphique finale.
 Les trois densités PNJ sont conservées. Les commandes modifiables sont réservées
 au propriétaire autorisé ou au MJ. Le pied de fiche affiche la version réelle.
 10-E2-P, la revue visuelle 0.4.3, 10-E3-P, 10-E4-P et 10-K1-P sont validés.
-10-K2-P et l’audit personnel sont validés et clos. 10-D3 attend la recette 0.9.5. Aucun contrôle visuel automatisé par navigateur :
+10-K2-P et l’audit personnel sont validés et clos. 10-D3 attend la recette 0.9.6. Aucun contrôle visuel automatisé par navigateur :
 la recette utilisateur se fait seul, bloc par bloc ; les autres participants
 restent réservés à la procédure finale.
 Les préférences de repli restent locales au navigateur, par utilisateur et Actor.
@@ -73,7 +73,7 @@ npm test
 npm run package
 ```
 
-L’archive installable est créée sous `build/relis-v0.9.5.zip`. Son `system.json` se
+L’archive installable est créée sous `build/relis-v0.9.6.zip`. Son `system.json` se
 trouve à la racine de l’archive, conformément au paquet téléchargé par Foundry. Le
 paquet exclut les tests, les outils et les dépendances de développement ; il conserve
 la source map du bundle afin que les erreurs de la recette distante soient traçables.
@@ -82,6 +82,16 @@ la source map du bundle afin que les erreurs de la recette distante soient traç
 
 Tous droits réservés — voir `LICENSE`. La visibilité publique du dépôt n’autorise
 pas la réutilisation du code, du contenu ou des médias.
+
+## 0.9.6 — Achats libres et illustrations
+
+### Achats libres et recette 0.9.6
+
+Les dotations restent complètes et gratuites, les huit paquetages complets et remisés. Le catalogue libre ne fournit que la quantité demandée ou le contenu commercial du conditionnement. Les compléments commencent à zéro. Le moteur d’équipement et les règles de munitions déterminent la compatibilité. Le catalogue de création filtre séparément l’admissibilité. Aucune relation ne se déduit d’un nom ou d’une simple absence de restriction. L’Ancrage de parade (138) sans hôte documenté ne devient donc pas un accessoire universel.
+
+Une commande valide ajoute ensemble les lignes facturées et éditables séparément. Aucune installation, liaison ou charge automatique. Une dépendance manquante avertit sans bloquer. Tester l’annulation, les cumuls, le budget, la masse, les quantités déjà acquises et la reprise d’un ancien panier. Couverture par optional-purchases.test.js, creation-loadout.test.ts et illustrations.test.js, puis contrôle graphique et fonctionnel en MJ. Reprise ciblée E4 et images, directement E6 puis F. D3 et ses sous-tests restent reportés. 10-D3 ouvert.
+
+Voir les [conventions graphiques](docs/conventions-techniques.md).
 
 ## 0.9.5 — Sélecteurs de création
 

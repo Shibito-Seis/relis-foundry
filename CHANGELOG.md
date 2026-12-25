@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 0.9.6 — Achats libres, illustrations et nom du système
+
+- Afficher « RE:LiS - Origin's » dans Foundry. Conserver l’identifiant relis, les UUID, les compendiums, les crédits, la description et les chemins existants.
+- Corriger E4 pour les 25 armes et 5 équipements concernés. Vendre chaque article seul ou selon son conditionnement, sans ajouter ses dépendances. Conserver les dotations complètes, les huit paquetages remisés et les règles de budget et de masse. Recalculer les anciens paniers en conservant les quantités.
+- Proposer sur demande les compléments compatibles autorisés à la création, y compris les dépendances indirectes des projecteurs médicaux. Indiquer les quantités détenues, permettre la lecture des fiches et actualiser les coûts, le solde et l’encombrement. Signaler les éléments manquants sans imposer leur achat.
+- Contrôler le budget, les cumuls et les références à la confirmation. Appliquer la commande entière ou conserver le panier. Garder les lignes indépendantes, sans installation ni chargement automatique.
+- Distribuer 23 WebP et 18 badges locaux. Illustrer 18 Ascendances et leurs Journaux, le Revolver de campagne, dix Talents de Tir et trois pouvoirs. Préserver les images personnalisées, les portraits, les proportions et la transparence.
+- Résoudre les illustrations par référence et famille dans les compendiums, sélecteurs, fiches et inventaires. Mutualiser les Talents avec 84 clés de Spécialisation et 12 replis facultatifs par Voie.
+- Ajouter la synchronisation sélective des images, les inventaires, le contrôle du registre, des empreintes et des références natives dans le paquet autonome. Vérifier la présence de la version courante dans ce journal.
+- Contenu personnel 1.4.3, schéma Item 7 sans migration. Les 955 références matérielles sont conservées. Reprise de 10-D3 en E4 et illustrations puis E6, E7 et F. D3 reste à vérifier avant clôture.
+
 ## 0.9.5 — Sélecteurs de création
 
 - Rétablir la recherche et le défilement indépendant des résultats. Adapter le tri au contenu, conserver les choix hors filtre et synchroniser boutons, cases, surbrillance et aperçu.

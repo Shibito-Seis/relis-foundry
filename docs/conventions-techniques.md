@@ -41,3 +41,32 @@ Les corrections par identifiant et les ajouts résident dans content/personal/ma
 Les options de creation-grants.json sont évaluées en fonction du rôle et de la source. Une clé désigne une référence du registre. Le suffixe *n indique une quantité. Le préfixe @ désigne un droit sans Item. Les dépendances sont développées avant calcul des masses et des tarifs. Les prix monétaires sont unitaires, le conditionnement fixe le nombre d’unités proposées.
 
 Les copies conservent leur propre identifiant et portent une provenance canonique et un identifiant d’occurrence. Le raccordement emploie les UUID embarqués. La suppression compensatoire ne concerne que l’Actor en construction de la tentative courante. Une interruption brutale peut nécessiter un contrôle du MJ.
+
+### Illustrations de la 0.9.6
+
+Le registre utilise les identifiants canoniques et les rattachements structurés. Les images personnelles gardent la priorité. Pour une Ascendance sélectionnable, une référence matérielle ou un pouvoir de Mana, Prana ou Flux, chercher l’image individuelle puis la sous-famille, la catégorie et le badge local RE:LIS. Les deux groupes Beastkin et Demi-Beastkin restent distincts des 26 choix. Les politiques des Profils, Origines, Voies, Spécialisations elles-mêmes, postes, Atouts, Handicaps, Actions, Conditions et Effets restent ouvertes.
+
+La mutualisation des Talents est définitive. Dans `talents/`, utiliser les fichiers WebP suivants, en minuscules sans accents et avec tirets. L’inventaire donne chaque nom exact.
+
+| Rattachement   | Documents | Images principales | Nom                                                                                  |
+| -------------- | --------: | -----------------: | ------------------------------------------------------------------------------------ |
+| Spécialisation |      2688 |                 84 | talent-specialization-<identifiant PRO-SPE normalisé>.webp                           |
+| Ascendance     |       738 |                 21 | talent-ancestry-<groupe canonique>.webp                                              |
+| Compétence     |       250 |                 25 | talent-skill-<compétence>.webp sauf talent-shooting.webp pour les dix Talents de Tir |
+| Général        |        42 |                  8 | talent-general-<famille>.webp                                                        |
+| Vampirique     |        24 |                  6 | talent-vampire-<famille>.webp                                                        |
+
+Après la clé mutualisée, suivre les replis de famille puis le badge. Pour les Spécialisations, les douze replis facultatifs talent-path-01.webp à talent-path-12.webp ne comptent pas dans les 144 clés principales. Aucun corpus indépendant de Talents de Voie. Les images de Profil ou de Spécialisation ne sont pas celles de leurs Talents.
+
+Sur 24 WebP originaux, 23 sont affectés. WPN34 reçoit weapon-revolver.webp. Le revolver lourd reste réservé hors distribution, sans création d’arme. MAN-0-01, PRA-0-01 et FLX-0-01 reçoivent leurs images de pouvoir, sans les étendre aux matrices. Les cadres et le rang sont intégrés aux œuvres. Conserver les pixels, le canal alpha et les proportions, sans surimpression ni masque. Les quatre gabarits restent privés. Les 18 badges SVG locaux identifient les types en attente. Aucun portrait ni document de monde réécrit. Les vues RE:LIS peuvent résoudre un ancien sac générique par provenance.
+
+Depuis la racine technique, après installation des dépendances, lancer `npm run icons:inventory`. Lire `build/illustrations.json` par référence et `build/illustrations-manquantes.json` par fichier restant. Utiliser le champ expected sous le dossier de travail graphique, respecter la casse, consulter generic pour les replis. Puis exécuter :
+
+```sh
+npm run icons:sync -- ../../assets/icons
+npm run icons:check
+npm run icons:inventory
+npm run package
+```
+
+La synchronisation ajoute ou actualise les WebP reconnus et reconstruit le registre sans suppression. Résoudre tout fichier non reconnu ou conflit avant distribution. Versionner ensemble les ressources techniques assets/icons, src/data/illustrations.json et les scripts générés. Les inventaires restent locaux. Pour reconstruire le registre depuis les fichiers distribués seuls, utiliser `npm run icons:build`. La CI contrôle le registre sans synchronisation externe, puis vérifie les empreintes et les références dans les bases extraites du ZIP.

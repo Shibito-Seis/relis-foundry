@@ -1,7 +1,7 @@
 {
   "RELIS": {
-    "Name": "RE:LIS — RE: Lost in Space",
-    "Ready": "RE:LIS {version} est chargé.",
+    "Name": "RE:LiS - Origin's",
+    "Ready": "RE:LiS - Origin's {version} est chargé.",
     "Error": {
       "InsufficientResource": "Ressource insuffisante pour accomplir cette Action.",
       "ActorRequired": "Cette Action doit être embarquée par un personnage.",
