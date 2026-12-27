@@ -37,7 +37,8 @@
       ],
       "energySelectionRequired": true,
       "energyComponentsRemainSeparate": true,
-      "bodyNature": "biological"
+      "bodyNature": "biological",
+      "talentCatalogs": ["Humain", "Elfe", "Demi-Elfe"]
     }
   },
   "folder": ""

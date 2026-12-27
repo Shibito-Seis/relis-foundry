@@ -803,7 +803,7 @@
     "label": "Tireur — Automatique",
     "role": "secondaire",
     "guidance": "Fusil d'assaut, pistolet-mitrailleur ou arme à rafales.",
-    "options": ["WPN31"]
+    "options": ["131"]
   },
   {
     "id": "PRO-SPE-03-06-ARMES-LOURDES::principale",
@@ -941,7 +941,7 @@
     "label": "Médecin — Médecine de terrain",
     "role": "principale",
     "guidance": "Kit de stabilisation rapide, injecteurs, pansements intelligents.",
-    "options": ["UTL11 65 PHA2"]
+    "options": ["UTL11 65 PHA2 PHA14 227"]
   },
   {
     "id": "PRO-SPE-05-01-MEDECINE-DE-TERRAIN::secondaire",

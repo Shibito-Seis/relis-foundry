@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.9.8 — Consolidation de la création
+
+- Réunir les catalogues des 26 Ascendances, contrôler le parent et les prérequis individuels au niveau 1, vérifier la qualification effective du Talent de Profil.
+- Identifier séparément les qualifications explicites des sept Talents d’Ascendance concernés et leur provenance, sans compter les aptitudes temporaires.
+- Prévisualiser les pertes au changement de parcours. Conserver les choix compatibles, les appoints indépendants et les achats payants. Laisser les retraits en surnombre au joueur.
+- Charger un carreau de l’arbalète de dotation et laisser deux réserves. Donner un pistolet automatique compact avec deux chargeurs pleins en appoint et deux doses injectables distinctes en Médecine de terrain.
+- Compter les crédits physiques à masse nulle, y compris les anciennes piles sans masse, sans modifier la valeur ni les masses personnalisées.
+- Contenu personnel 1.4.4, schéma Item 7 conservé. Recette ciblée D3 sur un brouillon, sans migration ni extension de la création après le niveau 1.
+
 ## 0.9.7 — Finalisation du personnage
 
 - Corriger le refus des installations initiales pendant la création du personnage. Après validation des compatibilités, enregistrer les liens comme une opération interne d’inventaire et préserver la provenance des objets.

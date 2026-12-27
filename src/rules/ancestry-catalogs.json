@@ -1,0 +1,68 @@
+{
+  "CRE-ANC-001-HUMAIN": ["Humain"],
+  "CRE-ANC-002-ELMAN": ["Elman"],
+  "CRE-ANC-003-BEASTKIN-RENARD": ["Beastkin universel", "Beastkin Renard"],
+  "CRE-ANC-004-BEASTKIN-CHAT": ["Beastkin universel", "Beastkin Chat"],
+  "CRE-ANC-005-BEASTKIN-FELIN": ["Beastkin universel", "Beastkin Félin"],
+  "CRE-ANC-006-BEASTKIN-CHIEN": ["Beastkin universel", "Beastkin Chien"],
+  "CRE-ANC-007-BEASTKIN-LOUP": ["Beastkin universel", "Beastkin Loup"],
+  "CRE-ANC-008-BEASTKIN-LEZARD": ["Beastkin universel", "Beastkin Lézard"],
+  "CRE-ANC-009-BEASTKIN-OURS": ["Beastkin universel", "Beastkin Ours"],
+  "CRE-ANC-010-BEASTKIN-SOURIS": ["Beastkin universel", "Beastkin Souris"],
+  "CRE-ANC-012-ELFE": ["Elfe"],
+  "CRE-ANC-013-DEMI-ELFE": ["Humain", "Elfe", "Demi-Elfe"],
+  "CRE-ANC-014-NAIN": ["Nain"],
+  "CRE-ANC-015-DEMI-NAIN": ["Humain", "Nain", "Demi-Nain"],
+  "CRE-ANC-016-GNOME": ["Gnome"],
+  "CRE-ANC-017-DEMI-GNOME": ["Humain", "Gnome", "Demi-Gnome"],
+  "CRE-ANC-018-IAA": ["IAA"],
+  "CRE-ANC-019-ESMAN": ["Esman"],
+  "CRE-ANC-020-DEMI-BEASTKIN-RENARD": [
+    "Humain",
+    "Beastkin universel",
+    "Demi-Beastkin",
+    "Beastkin Renard"
+  ],
+  "CRE-ANC-021-DEMI-BEASTKIN-CHAT": [
+    "Humain",
+    "Beastkin universel",
+    "Demi-Beastkin",
+    "Beastkin Chat"
+  ],
+  "CRE-ANC-022-DEMI-BEASTKIN-FELIN": [
+    "Humain",
+    "Beastkin universel",
+    "Demi-Beastkin",
+    "Beastkin Félin"
+  ],
+  "CRE-ANC-023-DEMI-BEASTKIN-CHIEN": [
+    "Humain",
+    "Beastkin universel",
+    "Demi-Beastkin",
+    "Beastkin Chien"
+  ],
+  "CRE-ANC-024-DEMI-BEASTKIN-LOUP": [
+    "Humain",
+    "Beastkin universel",
+    "Demi-Beastkin",
+    "Beastkin Loup"
+  ],
+  "CRE-ANC-025-DEMI-BEASTKIN-LEZARD": [
+    "Humain",
+    "Beastkin universel",
+    "Demi-Beastkin",
+    "Beastkin Lézard"
+  ],
+  "CRE-ANC-026-DEMI-BEASTKIN-OURS": [
+    "Humain",
+    "Beastkin universel",
+    "Demi-Beastkin",
+    "Beastkin Ours"
+  ],
+  "CRE-ANC-027-DEMI-BEASTKIN-SOURIS": [
+    "Humain",
+    "Beastkin universel",
+    "Demi-Beastkin",
+    "Beastkin Souris"
+  ]
+}

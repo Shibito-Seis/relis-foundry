@@ -30,7 +30,8 @@
       ],
       "energySelectionRequired": false,
       "energyComponentsRemainSeparate": true,
-      "bodyNature": "synthetic"
+      "bodyNature": "synthetic",
+      "talentCatalogs": ["IAA"]
     }
   },
   "folder": ""

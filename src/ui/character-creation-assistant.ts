@@ -1,6 +1,9 @@
 import { carriedMass } from "../rules/equipment";
 import { illustration } from "../rules/illustration";
-import { reconcileSkills } from "../rules/picker-state";
+import {
+  eligibleInitialTalent,
+  reconcileCreationChoices,
+} from "../rules/character-creation";
 import {
   toolAuthorized,
   needsImprovised,
@@ -25,6 +28,7 @@ import {
   type SkillKey,
 } from "../config";
 import {
+  trainingOptions,
   CHARACTER_CREATION_STEPS,
   createCharacterDraft,
   creationStepState,
@@ -350,6 +354,15 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
       sourceBySkill.set(key, "Choix de Voie");
     for (const key of this.draft.skills.freeChoices)
       sourceBySkill.set(key, "Choix libre");
+    const training = trainingOptions(this.draft);
+    const extra = this.draft.talents.ancestrySkill;
+    if (
+      extra &&
+      training.includes(extra) &&
+      qualifiedSkills.includes(extra) &&
+      !sourceBySkill.has(extra)
+    )
+      sourceBySkill.set(extra, "Talent d’Ascendance");
     const qualifiedSkillRows = qualifiedSkills.map((key) => ({
       key,
       label: skillLabel(key),
@@ -564,6 +577,16 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
       remainingCredits: remainingCredits.toLocaleString("fr-FR"),
       hitPointSources: derived.hitPointSources,
       requiredQualifiedSkills: derived.requiredQualifiedSkills ?? "—",
+      trainingChoices: training.map((key) => ({
+        key,
+        label:
+          skillLabel(key) +
+          (grantedBeforeFree.has(key) || freeSelected.has(key)
+            ? " · déjà acquise"
+            : ""),
+      })),
+      institutionNeeded:
+        this.draft.talents.ancestryTalent?.relisId === "PRO-TAL-ANC-HUMAIN-015",
       selectedQualifiedSkills: derived.qualifiedSkillCount,
       art: {
         ancestry: illustration(this.draft.body.ancestry),
@@ -689,6 +712,19 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
           );
           return;
         }
+        if (
+          path.startsWith("talents.") ||
+          path.startsWith("attributes.") ||
+          path.startsWith("profile.") ||
+          path === "path.secondaryScheme"
+        ) {
+          const proposed = clone(this.draft);
+          setDraftValue(proposed, path, value);
+          void this.applyChange(proposed).catch((error) =>
+            ui.notifications.error(error.message),
+          );
+          return;
+        }
         setDraftValue(this.draft, path, value);
         if (path === "body.ancestryProfileId")
           setDraftValue(this.draft, "resources.energyProfileId", value);
@@ -732,23 +768,11 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
             )
               peer.disabled = true;
           }
-        setDraftValue(this.draft, path, values);
-        if (path.startsWith("skills.") && path !== "skills.favorites") {
-          Object.assign(
-            this.draft.skills,
-            reconcileSkills(
-              this.draft.skills.profileChoices,
-              pathSkillKeys(this.draft).required,
-              this.draft.skills.pathChoices,
-              this.draft.skills.freeChoices,
-            ),
-          );
-          const qualified = new Set(qualifiedSkillKeys(this.draft));
-          this.draft.skills.favorites = this.draft.skills.favorites.filter(
-            (key) => qualified.has(key),
-          );
-        }
-        void this.saveAndRender();
+        const proposed = clone(this.draft);
+        setDraftValue(proposed, path, values);
+        void this.applyChange(proposed).catch((error) =>
+          ui.notifications.error(error.message),
+        );
       });
     for (const textarea of root.querySelectorAll<HTMLTextAreaElement>(
       "textarea[data-auto-grow]",
@@ -859,45 +883,27 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
         await this.saveAndRender();
         return;
       }
+      const proposed = clone(this.draft);
       if (action === "clear-selection") {
         const path = button.dataset.selectionPath;
         if (path) {
           setDraftValue(
-            this.draft,
+            proposed,
             path,
             button.dataset.multiple === "true" ? [] : null,
           );
           if (path === "body.ancestry") {
-            this.draft.body.nature = "biological";
-            this.draft.body.ancestryAttributeChoices = [];
-            this.draft.body.ancestryProfileId = "";
-            this.draft.resources.energyProfileId = "";
-            this.draft.talents.ancestryTalent = null;
-            this.draft.profile.drawbacks = this.draft.profile.drawbacks.filter(
+            proposed.body.nature = "biological";
+            proposed.body.ancestryAttributeChoices = [];
+            proposed.body.ancestryProfileId = "";
+            proposed.resources.energyProfileId = "";
+            proposed.talents.ancestryTalent = null;
+            proposed.profile.drawbacks = proposed.profile.drawbacks.filter(
               (entry) => entry.catalog.creationAutomatic !== true,
             );
           }
-          if (path === "profile.profile") {
-            this.draft.profile.profileAttributeChoices = [];
-            this.draft.profile.profilePenalty = "";
-            this.draft.talents.profileTalent = null;
-            this.draft.skills.profileChoices = [];
-            this.draft.skills.pathChoices = [];
-            this.draft.skills.freeChoices = [];
-          }
-          if (path === "path.path") {
-            this.draft.attributes.pathAttribute = "";
-            this.draft.path.primarySpecialization = null;
-            this.draft.path.secondarySpecializations = [];
-            this.draft.talents.primaryTalent = null;
-            this.draft.talents.secondaryTalents = [];
-            this.draft.skills.pathChoices = [];
-            this.draft.skills.freeChoices = [];
-          }
-          if (path === "path.primarySpecialization")
-            this.draft.talents.primaryTalent = null;
         }
-        await this.saveAndRender();
+        await this.applyChange(proposed);
         return;
       }
       if (action === "remove-selection") {
@@ -906,35 +912,35 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
         if (path && relisId) {
           const values = path
             .split(".")
-            .reduce((value: any, key) => value[key], this.draft);
+            .reduce((value: any, key) => value[key], proposed);
           setDraftValue(
-            this.draft,
+            proposed,
             path,
             Array.from(values ?? []).filter(
               (entry: any) => entry.relisId !== relisId,
             ),
           );
           if (path === "profile.advantages")
-            delete this.draft.profile.advantageAttributeChoices[relisId];
+            delete proposed.profile.advantageAttributeChoices[relisId];
           if (path === "profile.advantages" || path === "profile.drawbacks") {
-            delete this.draft.profile.selectionDetails[relisId];
-            for (const key of Object.keys(this.draft.profile.selectionChoices))
+            delete proposed.profile.selectionDetails[relisId];
+            for (const key of Object.keys(proposed.profile.selectionChoices))
               if (key.startsWith(`${relisId}:`))
-                delete this.draft.profile.selectionChoices[key];
+                delete proposed.profile.selectionChoices[key];
           }
           if (path === "path.secondarySpecializations")
-            this.draft.talents.secondaryTalents =
-              this.draft.talents.secondaryTalents.filter(
+            proposed.talents.secondaryTalents =
+              proposed.talents.secondaryTalents.filter(
                 (talent) =>
                   talent.catalog.specializationRef?.relisId !== relisId,
               );
           if (
             path === "resources.initialEquipment" &&
-            this.draft.resources.initialEquipment.length === 0
+            proposed.resources.initialEquipment.length === 0
           )
-            this.draft.resources.equipmentPending = true;
+            proposed.resources.equipmentPending = true;
         }
-        await this.saveAndRender();
+        await this.applyChange(proposed);
         return;
       }
       if (action === "adjust-purchase") {
@@ -1026,6 +1032,7 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
         this.draft.resources.grantChoices,
         this.draft.path,
         this.draft.talents,
+        this.draft.skills,
         this.draft.profile.advantages,
         this.draft.profile.drawbacks,
         this.draft.assignments,
@@ -1058,8 +1065,7 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
       }
       return;
     }
-    const ancestry = this.draft.body.ancestry;
-    const profile = this.draft.profile.profile;
+
     const path = this.draft.path.path;
     const primary = this.draft.path.primarySpecialization;
     const mapping: Record<
@@ -1130,35 +1136,22 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
         title: "Choisir le Talent d’Ascendance de niveau 1",
         packId: "relis.progression-ancestry-talents",
         path: "talents.ancestryTalent",
-        predicate: (entry) => {
-          const allowed = new Set([
-            ancestry?.name,
-            ...(ancestry?.catalog.talentCatalogs ?? []),
-            "Universel",
-          ]);
-          return (
-            entry.level === 1 && allowed.has(String(entry.catalog.ancestry))
-          );
-        },
+        predicate: (entry) =>
+          eligibleInitialTalent(this.draft, entry, "ancestry"),
       },
       profileTalent: {
         title: "Choisir le Talent de compétence du Profil",
         packId: "relis.progression-skill-talents",
         path: "talents.profileTalent",
         predicate: (entry) =>
-          entry.level === 1 &&
-          Boolean(
-            profile &&
-            (profile.catalog.skillChoices ?? []).includes(entry.catalog.skill),
-          ),
+          eligibleInitialTalent(this.draft, entry, "profile"),
       },
       primaryTalent: {
         title: "Choisir le Talent de Spécialisation Principale",
         packId: "relis.progression-specialization-talents",
         path: "talents.primaryTalent",
         predicate: (entry) =>
-          entry.level === 1 &&
-          entry.catalog.specializationRef?.relisId === primary?.relisId,
+          eligibleInitialTalent(this.draft, entry, "primary"),
       },
       secondaryTalent: {
         title: "Ajouter un Talent de Spécialisation secondaire",
@@ -1169,9 +1162,7 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
           const specializationId = String(
             entry.catalog.specializationRef?.relisId ?? "",
           );
-          const allowed = this.draft.path.secondarySpecializations.some(
-            (specialization) => specialization.relisId === specializationId,
-          );
+          const allowed = eligibleInitialTalent(this.draft, entry, "secondary");
           const alreadyFilled = this.draft.talents.secondaryTalents.some(
             (talent) =>
               talent.catalog.specializationRef?.relisId === specializationId,
@@ -1300,6 +1291,8 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
       await this.render({ force: true });
       return;
     }
+    if (configuration.predicate && !configuration.predicate(choice))
+      throw Error("Ce choix n’est plus admissible.");
     const automaticDrawbacks: CatalogSelection[] = [];
     if (kind === "ancestry") {
       for (const automatic of choice.catalog.automaticDrawbacks ?? []) {
@@ -1317,46 +1310,126 @@ export class RelisCharacterCreationAssistant extends HandlebarsApplicationMixin(
       }
       ensureCurrent();
     }
+    const proposed = clone(this.draft);
     setDraftValue(
-      this.draft,
+      proposed,
       configuration.path,
       configuration.multiple ? [...Array.from(current ?? []), choice] : choice,
     );
     if (kind === "ancestry") {
-      this.draft.body.nature = String(
-        choice.catalog.bodyNature ?? "biological",
-      );
-      this.draft.body.ancestryAttributeChoices = [];
-      this.draft.body.ancestryProfileId = "";
-      this.draft.resources.energyProfileId = "";
-      this.draft.talents.ancestryTalent = null;
-      this.draft.profile.drawbacks = this.draft.profile.drawbacks.filter(
+      proposed.body.nature = String(choice.catalog.bodyNature ?? "biological");
+
+      proposed.body.ancestryProfileId = "";
+      proposed.resources.energyProfileId = "";
+
+      proposed.profile.drawbacks = proposed.profile.drawbacks.filter(
         (entry) => entry.catalog.creationAutomatic !== true,
       );
-      this.draft.profile.drawbacks.push(...automaticDrawbacks);
+      proposed.profile.drawbacks.push(...automaticDrawbacks);
     }
-    if (kind === "primarySpecialization")
-      this.draft.talents.primaryTalent = null;
-    if (kind === "profile") {
-      this.draft.profile.profileAttributeChoices = [];
-      this.draft.profile.profilePenalty = "";
-      this.draft.talents.profileTalent = null;
-      this.draft.skills.profileChoices = [];
-      this.draft.skills.pathChoices = [];
-      this.draft.skills.freeChoices = [];
-    }
-    if (kind === "path") {
-      this.draft.attributes.pathAttribute = "";
-      this.draft.path.primarySpecialization = null;
-      this.draft.path.secondarySpecializations = [];
-      this.draft.talents.primaryTalent = null;
-      this.draft.talents.secondaryTalents = [];
-      this.draft.skills.pathChoices = [];
-      this.draft.skills.freeChoices = [];
-    }
-    await this.saveAndRender();
+    await this.applyChange(proposed);
   }
 
+  private async applyChange(next: CharacterCreationDraft) {
+    const previous = this.draft,
+      revision = previous.revision;
+    reconcileCreationChoices(next);
+    const after = new Set(draftSelections(next).map((x) => x.relisId));
+    const lost = draftSelections(previous)
+      .filter((x) => !after.has(x.relisId))
+      .map((x) => x.name);
+    if (
+      previous.talents.ancestrySkill &&
+      previous.talents.ancestrySkill !== next.talents.ancestrySkill
+    )
+      lost.push(
+        "Qualification d’Ascendance — " +
+          SKILL_DEFINITIONS[previous.talents.ancestrySkill][0],
+      );
+    const sources = activeGrants(next);
+    for (const g of activeGrants(previous))
+      if (g.chosen && !sources.some((x) => x.id === g.id))
+        lost.push(g.label + " — " + g.chosen.summary);
+    for (const field of [
+      "profileChoices",
+      "pathChoices",
+      "freeChoices",
+      "favorites",
+    ] as const) {
+      for (const key of previous.skills[field])
+        if (!next.skills[field].includes(key))
+          lost.push(
+            (field === "favorites" ? "Favori" : "Choix de compétence") +
+              " — " +
+              SKILL_DEFINITIONS[key][0],
+          );
+    }
+    for (const k of [
+      ...previous.body.ancestryAttributeChoices.filter(
+        (x) => !next.body.ancestryAttributeChoices.includes(x),
+      ),
+      ...previous.profile.profileAttributeChoices.filter(
+        (x) => !next.profile.profileAttributeChoices.includes(x),
+      ),
+      previous.attributes.pathAttribute && !next.attributes.pathAttribute
+        ? previous.attributes.pathAttribute
+        : "",
+      previous.profile.profilePenalty && !next.profile.profilePenalty
+        ? previous.profile.profilePenalty
+        : "",
+    ] as const)
+      if (k) lost.push("Attribut — " + ATTRIBUTE_LABELS[k]);
+    const oldBalance = remainingPhysicalCredits(previous),
+      newBalance = remainingPhysicalCredits(next);
+    if (lost.length || oldBalance !== newBalance) {
+      const summary = document.createElement("div");
+      for (const label of lost) {
+        const line = document.createElement("p");
+        line.textContent = "Retrait · " + label;
+        summary.append(line);
+      }
+      const totals = document.createElement("p");
+      totals.textContent =
+        "Solde " +
+        oldBalance +
+        " → " +
+        newBalance +
+        " crédits. Masse " +
+        equipmentPlan(previous).total.mass +
+        " → " +
+        equipmentPlan(next).total.mass +
+        " kg. Les achats indépendants sont conservés. En cas de dépassement, choisissez les retraits avant finalisation.";
+      summary.append(totals);
+      if (
+        !(await foundry.applications.api.DialogV2.confirm({
+          window: { title: "Confirmer les conséquences du changement" },
+          content: summary.outerHTML,
+          yes: { label: "Confirmer" },
+          no: { label: "Annuler" },
+          modal: true,
+          rejectClose: false,
+        }))
+      ) {
+        await this.render({ force: true });
+        return;
+      }
+    }
+    if (
+      this.draft !== previous ||
+      previous.revision !== revision ||
+      !this.element?.isConnected
+    )
+      throw Error("Le brouillon a changé. Vérifiez à nouveau vos choix.");
+    this.draft = next;
+    try {
+      await this.save();
+    } catch (error) {
+      if (this.draft === next) this.draft = previous;
+      await this.render({ force: true });
+      throw error;
+    }
+    await this.render({ force: true });
+  }
   private pendingSave: Promise<void> = Promise.resolve();
   private save(): Promise<void> {
     const next = this.pendingSave.then(() => this.persist());

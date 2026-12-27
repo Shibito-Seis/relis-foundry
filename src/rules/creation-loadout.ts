@@ -130,9 +130,7 @@ export function bundle(
           const shot = add(
             String(ammo),
             Number(n),
-            mag || (!j && !["WPN77", "WPN80"].includes(key))
-              ? parent
-              : undefined,
+            mag || (!j && key !== "WPN77") ? parent : undefined,
             mag ? "containerRef" : "internal",
           );
           if (key === "133")

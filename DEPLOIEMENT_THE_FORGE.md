@@ -1,29 +1,29 @@
 # Publication sur GitHub et The Forge
 
-RE:LiS - Origin's · version 0.9.7. Contenu 1.4.3, schéma Item 7.
+RE:LiS - Origin's · version 0.9.8. Contenu 1.4.4, schéma Item 7.
 
-## Mise à jour 0.9.7 depuis le navigateur uniquement
+## Mise à jour 0.9.8 depuis le navigateur uniquement
 
-Cette procédure part du dépôt `main` contenant déjà la v0.9.6. Utiliser un
+Cette procédure part du dépôt `main` contenant déjà la v0.9.7. Utiliser un
 Codespace, qui reste entièrement dans le navigateur et évite les limites du
 glisser-déposer GitHub :
 
 1. Sur la page du dépôt, choisir **Code → Codespaces → Create codespace on main**.
 2. Dans l’explorateur du Codespace, téléverser
-   `relis-foundry-update-v0.9.7.zip` à la racine du dépôt.
+   `relis-foundry-update-v0.9.8.zip` à la racine du dépôt.
 3. Ouvrir le terminal intégré et vérifier la cible avec `git rev-parse --show-toplevel`
    puis `git status --short`.
 4. Décompresser la mise à jour dans un répertoire temporaire avec
-   `mkdir -p /tmp/relis-update-097 && unzip -q relis-foundry-update-v0.9.7.zip -d /tmp/relis-update-097`.
+   `mkdir -p /tmp/relis-update-098 && unzip -q relis-foundry-update-v0.9.8.zip -d /tmp/relis-update-098`.
 5. Copier la racine fournie sur le dépôt avec
-   `rsync -a /tmp/relis-update-097/relis-foundry/ ./`.
+   `rsync -a /tmp/relis-update-098/relis-foundry/ ./`.
 6. Supprimer seulement l’archive téléversée avec
-   `rm relis-foundry-update-v0.9.7.zip`, puis contrôler `git status --short`.
+   `rm relis-foundry-update-v0.9.8.zip`, puis contrôler `git status --short`.
 7. Exécuter `npm ci && npm run package`, puis `git add -A`,
-   `git commit -m "Release 0.9.7 - finalisation du personnage"` et `git push origin main`.
+   `git commit -m "Release 0.9.8 - consolidation de la création"` et `git push origin main`.
 
-L’archive update contient uniquement la différence entre les sources v0.9.6 et
-v0.9.7, sous la racine `relis-foundry/`. Cette procédure évite les erreurs HTTP
+L’archive update contient uniquement la différence entre les sources v0.9.7 et
+v0.9.8, sous la racine `relis-foundry/`. Cette procédure évite les erreurs HTTP
 400/429 du téléversement fichier par fichier.
 
 ## 1. Créer le dépôt
@@ -44,7 +44,7 @@ formatage, les tests unitaires, le build et le manifeste.
 
 ## 3. Publier une nouvelle Release
 
-Contrôler le titre, le guide et l’entrée de version dans CHANGELOG.md avec la chaîne qualité. Après synchronisation sans forçage, attendre le succès de Qualité sur le commit exact de main. Vérifier que le tag et la Release sont absents. Créer le tag annoté v0.9.7 sur ce commit et pousser uniquement ce tag. Le workflow Publier une Release Foundry construit et joint relis-v0.9.7.zip. Vérifier le manifeste public et le paquet téléchargé. Ne jamais republier un tag existant.
+Contrôler le titre, le guide et l’entrée de version dans CHANGELOG.md avec la chaîne qualité. Après synchronisation sans forçage, attendre le succès de Qualité sur le commit exact de main. Vérifier que le tag et la Release sont absents. Créer le tag annoté v0.9.8 sur ce commit et pousser uniquement ce tag. Le workflow Publier une Release Foundry construit et joint relis-v0.9.8.zip. Vérifier le manifeste public et le paquet téléchargé. Ne jamais republier un tag existant.
 
 Ne pas créer manuellement une archive différente : le ZIP automatisé garantit que
 `system.json` se trouve à sa racine et que les sources de développement ne sont pas
@@ -58,22 +58,20 @@ Utiliser l’URL de manifeste suivante dans le gestionnaire de systèmes :
 
 Le manifeste téléchargera alors :
 
-`https://github.com/Shibito-Seis/relis-foundry/releases/download/v0.9.7/relis-v0.9.7.zip`
+`https://github.com/Shibito-Seis/relis-foundry/releases/download/v0.9.8/relis-v0.9.8.zip`
 
 ## 5. Recette 10-D3
 
 1. Créer un monde avec le système `RE:LiS - Origin's`.
 2. Ouvrir la console du navigateur et vérifier l’absence d’erreur rouge `relis`.
 3. Ouvrir l’ancien Personnage de recette 10-C et confirmer sa conservation.
-4. Suivre la recette `RE-LIS_Recette10_D3_v0.9.7.md` fournie avec les
+4. Suivre la recette `RE-LIS_Recette10_D3_v0.9.8.md` fournie avec les
    livrables de développement.
 5. Vérifier le chargement, la version, la conservation des inventaires, les 24 compendiums Item et le compendium de 26 Journaux d’Ascendance. Le pipeline, les comptes et les références strictes sont contrôlés par GitHub Actions.
 6. Actualiser le navigateur et confirmer la persistance. Le schéma reste 7 et aucune migration de monde n’est ajoutée. Effectuer la recette seul ; ne solliciter aucun autre participant avant la procédure finale.
 7. Signaler la version Foundry affichée, les erreurs de console et l’étape exacte
    du premier échec éventuel.
 
-## Recette 0.9.7
+## Recette 0.9.8
 
-Arrêter le monde avant de remplacer le système, puis le relancer après installation. Vérifier 0.9.7 dans le manifeste et les pieds de fiches Actor et Item. Conserver une sauvegarde du monde. L’archive update conserve la racine relis-foundry/ et contient uniquement les fichiers modifiés depuis la v0.9.6 ; l’archive installable construite par GitHub Actions a `system.json` à sa racine. Le schéma reste 7 et aucune migration n’est déclenchée. Ne pas utiliser un remplacement global de version sur package-lock.json.
-
-Exécuter `RE-LIS_Recette10_D3_v0.9.7.md`, reprise en E6 (7/9) puis E7 et F après contrôle de la version installée. Recette seul en MJ, aucune invitation d’un autre utilisateur et aucun contrôle visuel automatisé par navigateur. La clôture de 10-D3 attend la validation explicite.
+Sauvegarder et arrêter le monde. Contrôler la version après installation puis reprendre la recette indépendante en D3, seul en MJ. Le différentiel requiert la base complète 0.9.7. Le paquet installable commence par le manifeste à la racine.

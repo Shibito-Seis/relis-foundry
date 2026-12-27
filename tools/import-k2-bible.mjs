@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import fs from "node:fs";
 import path from "node:path";
 
+import ancestryCatalogs from "../src/rules/ancestry-catalogs.json" with { type: "json" };
 const argv = process.argv.slice(2);
 const bibleIndex = argv.indexOf("--bible");
 const biblePath = bibleIndex >= 0 ? argv[bibleIndex + 1] : "";
@@ -486,6 +487,8 @@ for (const row of ancestryRows) {
       `${description}\n<h3>Profil d’Ascendance</h3>\n<p><strong>Bonus d’Attribut :</strong> ${inlineHtml(row[1])}</p>\n<p><strong>Malus d’Attribut :</strong> ${inlineHtml(row[2])}</p>\n<p><strong>Logique :</strong> ${inlineHtml(row[3])}</p>\n${ancestryVitalsHtml(hitPointProfile, energyProfiles)}`,
       {
         kind: "ancestry",
+        talentCatalogs:
+          ancestryCatalogs[`CRE-ANC-${stableNumber}-${slug(name)}`],
         sourceSection: isDemiBeastkin ? "5.4, 5.16 et 43.9" : "5",
         attributeBonuses: row[1],
         attributePenalty: row[2],
@@ -504,7 +507,6 @@ for (const row of ancestryRows) {
               freeAttributeChoiceCount: 1,
               attributeChoicesMustBeDistinct: true,
               freeAttributeMayOffsetPenalty: true,
-              talentCatalogs: ["Humain", parentName, "Demi-Beastkin"],
             }
           : {}),
       },
@@ -2647,6 +2649,7 @@ add("material", {
     "<p>Crédit matériel porté. Les comptes bancaires, soldes virtuels et virements restent dans 10-J1 et l’application Banque du Datapad.</p>",
     { kind: "physical-currency", sourceSection: "10-E4-P / 10-J1" },
     {
+      physical: { ...physicalBase(), massEach: 0 },
       energyProfile: {
         kind: "",
         current: null,

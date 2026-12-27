@@ -37,7 +37,8 @@
           "selectedValue": -1
         }
       ],
-      "bodyNature": "biological"
+      "bodyNature": "biological",
+      "talentCatalogs": ["Humain"]
     }
   },
   "folder": ""

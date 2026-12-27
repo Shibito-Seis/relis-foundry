@@ -54,7 +54,12 @@
       "freeAttributeChoiceCount": 1,
       "attributeChoicesMustBeDistinct": true,
       "freeAttributeMayOffsetPenalty": true,
-      "talentCatalogs": ["Humain", "Beastkin Chat", "Demi-Beastkin"],
+      "talentCatalogs": [
+        "Humain",
+        "Beastkin universel",
+        "Demi-Beastkin",
+        "Beastkin Chat"
+      ],
       "parentAncestryRef": {
         "relisId": "CRE-ANC-004-BEASTKIN-CHAT",
         "uuid": "",

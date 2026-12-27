@@ -12,7 +12,7 @@
       "kind": "physical-currency",
       "sourceSection": "10-E4-P / 10-J1",
       "measure": {
-        "gParSupport": 5,
+        "gParSupport": 0,
         "crFacial": 1
       },
       "facets": {
@@ -28,7 +28,7 @@
     "physical": {
       "quantity": 1,
       "unit": "count",
-      "massEach": null,
+      "massEach": 0,
       "volumeEach": null,
       "bulkEach": null,
       "containerRef": {

@@ -348,7 +348,12 @@ describe("compendiums canoniques 10-K2-P", () => {
         attributeChoicesMustBeDistinct: true,
         freeAttributeMayOffsetPenalty: true,
         attributePenalty: penalty,
-        talentCatalogs: ["Humain", parentName, "Demi-Beastkin"],
+        talentCatalogs: [
+          "Humain",
+          "Beastkin universel",
+          "Demi-Beastkin",
+          parentName,
+        ],
         parentAncestryRef: {
           relisId: parent.relisId,
           state: "resolved",

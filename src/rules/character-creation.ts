@@ -1,4 +1,10 @@
-import { materialById, permittedPurchase } from "./creation-loadout";
+import ancestryAccess from "./ancestry-catalogs.json";
+import { reconcileSkills } from "./picker-state";
+import {
+  activeGrants,
+  materialById,
+  permittedPurchase,
+} from "./creation-loadout";
 import {
   ATTRIBUTE_LABELS,
   SKILL_DEFINITIONS,
@@ -111,6 +117,8 @@ export interface CharacterCreationDraft {
     secondarySpecializations: CatalogSelection[];
   };
   talents: {
+    ancestrySkill?: SkillKey | "";
+    institution?: string;
     ancestryTalent: CatalogSelection | null;
     profileTalent: CatalogSelection | null;
     primaryTalent: CatalogSelection | null;
@@ -422,14 +430,198 @@ function migrateLegacySkillChoices(draft: CharacterCreationDraft): void {
   draft.skills.freeChoices = remaining.filter((key) => !allocated.has(key));
 }
 
+const anySkill = Object.keys(SKILL_DEFINITIONS) as SkillKey[];
+const researchSkills: SkillKey[] = [
+  "channeling",
+  "medicine",
+  "science",
+  "technomagic",
+];
+// Droits explicites de qualification de niveau 1 uniquement. Une aptitude temporaire
+// ou un bonus de circonstance n'entre jamais dans cette liste.
+const ancestryTraining: Record<string, SkillKey[]> = {
+  "PRO-TAL-ANC-ELFE-062": anySkill,
+  "PRO-TAL-ANC-HUMAIN-002": anySkill,
+  "PRO-TAL-ANC-ELMAN-222": researchSkills,
+  "PRO-TAL-ANC-ESMAN-270": researchSkills,
+  "PRO-TAL-ANC-GNOME-164": [
+    "culture",
+    "computing",
+    "engineering",
+    "investigation",
+    "science",
+    "technomagic",
+  ],
+  "PRO-TAL-ANC-NAIN-114": ["engineering", "shipSystems", "technomagic"],
+  "PRO-TAL-ANC-HUMAIN-015": [
+    "command",
+    "commerce",
+    "culture",
+    "diplomacy",
+    "computing",
+    "engineering",
+    "investigation",
+    "medicine",
+    "science",
+    "shipSystems",
+    "technomagic",
+  ],
+};
+export function trainingOptions(d: CharacterCreationDraft) {
+  const t = d.talents.ancestryTalent;
+  return t && eligibleInitialTalent(d, t, "ancestry")
+    ? (ancestryTraining[t.relisId] ?? [])
+    : [];
+}
+function trainingSkill(d: CharacterCreationDraft) {
+  const k = d.talents.ancestrySkill;
+  if (
+    d.talents.ancestryTalent?.relisId === "PRO-TAL-ANC-HUMAIN-015" &&
+    !d.talents.institution?.trim()
+  )
+    return null;
+  return k && trainingOptions(d).includes(k) ? k : null;
+}
+
 export function qualifiedSkillKeys(draft: CharacterCreationDraft): SkillKey[] {
   const path = pathSkillKeys(draft);
+  const extra = trainingSkill(draft);
   return distinct([
+    ...(extra ? [extra] : []),
     ...draft.skills.profileChoices,
     ...path.required,
     ...draft.skills.pathChoices,
     ...draft.skills.freeChoices,
   ]);
+}
+
+export function ancestryTalentCatalogs(d: CharacterCreationDraft) {
+  const id = d.body.ancestry?.relisId;
+  const cats = id
+    ? (ancestryAccess as Record<string, string[]>)[id]
+    : undefined;
+  return new Set(cats ? [...cats, "Universel"] : []);
+}
+
+export function eligibleInitialTalent(
+  d: CharacterCreationDraft,
+  t: CatalogSelection,
+  source: "ancestry" | "profile" | "primary" | "secondary",
+) {
+  if (t.level !== 1 || t.type !== "talent") return false;
+  const c = t.catalog;
+  if (source === "profile") {
+    const k = skillKey(c.skill);
+    return (
+      c.kind === "talent-competence" &&
+      !!k &&
+      profileSkillKeys(d).includes(k) &&
+      qualifiedSkillKeys(d).includes(k)
+    );
+  }
+  if (source === "ancestry") {
+    if (
+      c.kind !== "talent-ascendance" ||
+      !ancestryTalentCatalogs(d).has(c.ancestry)
+    )
+      return false;
+    // Au niveau 1, un seul emplacement. Un Talent préalable ou une architecture
+    // non attestée ne peut être présumé acquis. La communication relève de l'usage.
+    switch (c.prerequisites ?? "") {
+      case "":
+      case "pouvoir communiquer avec l'allié":
+        return true;
+      case "Précepte de l'Humanité":
+        return d.profile.drawbacks.some(
+          (x) => x.relisId === "CRE-HCP-001-PRECEPTE-DE-L-HUMANITE",
+        );
+      case "une Voie principale et une Spécialisation Principale choisies":
+        return !!d.path.path && !!d.path.primarySpecialization;
+      default:
+        return false;
+    }
+  }
+  const branch = c.specializationRef?.relisId;
+  return (
+    c.kind === "talent-specialization" &&
+    !!branch &&
+    (source === "primary"
+      ? d.path.primarySpecialization?.relisId === branch
+      : d.path.secondarySpecializations.some((x) => x.relisId === branch))
+  );
+}
+
+// Travailler sur une copie. Les quotas excédentaires restent à départager par le joueur.
+export function reconcileCreationChoices(d: CharacterCreationDraft) {
+  const p = d.profile,
+    s = d.skills,
+    t = d.talents,
+    path = d.path;
+  const a = d.body.ancestry?.catalog;
+  if (
+    !a ||
+    !(
+      freeAttributeCount(a.attributeBonuses) +
+      Number(a.inheritedAttributeChoiceCount ?? 0)
+    )
+  )
+    d.body.ancestryAttributeChoices = [];
+  const c = p.profile?.catalog;
+  p.profileAttributeChoices = p.profileAttributeChoices.filter((k) =>
+    catalogChoiceLabels(c?.standardAttributes).map(attributeKey).includes(k),
+  );
+  if (
+    p.profilePenalty &&
+    !markedAttributes(c?.markedProfile, -1).includes(p.profilePenalty)
+  )
+    p.profilePenalty = "";
+  if (
+    d.attributes.pathAttribute &&
+    !catalogChoiceLabels(path.path?.catalog.keyAttributes)
+      .map(attributeKey)
+      .includes(d.attributes.pathAttribute)
+  )
+    d.attributes.pathAttribute = "";
+  if (
+    !path.path ||
+    path.primarySpecialization?.catalog.pathName !== path.path.name
+  )
+    path.primarySpecialization = null;
+  const allowed = profileSkillKeys(d),
+    v = pathSkillKeys(d);
+  s.profileChoices = s.profileChoices.filter((k) => allowed.includes(k));
+  Object.assign(
+    s,
+    reconcileSkills(
+      s.profileChoices,
+      v.required,
+      s.pathChoices.filter((k) => v.choices.includes(k)),
+      s.freeChoices,
+    ),
+  );
+  if (
+    t.ancestryTalent &&
+    !eligibleInitialTalent(d, t.ancestryTalent, "ancestry")
+  )
+    t.ancestryTalent = null;
+  if (t.ancestrySkill && !trainingOptions(d).includes(t.ancestrySkill))
+    t.ancestrySkill = "";
+  if (t.ancestryTalent?.relisId !== "PRO-TAL-ANC-HUMAIN-015")
+    t.institution = "";
+  s.qualified = qualifiedSkillKeys(d);
+  s.favorites = s.favorites.filter((k) => s.qualified.includes(k));
+  if (t.profileTalent && !eligibleInitialTalent(d, t.profileTalent, "profile"))
+    t.profileTalent = null;
+  if (t.primaryTalent && !eligibleInitialTalent(d, t.primaryTalent, "primary"))
+    t.primaryTalent = null;
+  t.secondaryTalents = t.secondaryTalents.filter((x) =>
+    eligibleInitialTalent(d, x, "secondary"),
+  );
+  const grants = activeGrants(d);
+  for (const [id, value] of Object.entries(d.resources.grantChoices ?? {}))
+    if (!grants.some((g) => g.id === id && g.options.includes(value)))
+      delete d.resources.grantChoices![id];
+  return d;
 }
 
 export function secondarySpecializationCount(
@@ -458,6 +650,7 @@ export function requiredQualifiedSkillCount(
     ? Math.max(
         0,
         pathTotal +
+          Number(trainingOptions(draft).length > 0) +
           2 +
           1 +
           Math.max(0, Math.trunc(intelligence)) +
@@ -795,6 +988,17 @@ export function deriveCharacterCreation(
       message: `Choisissez exactement ${freeExpected} compétence${freeExpected > 1 ? "s" : ""} Qualifiée${freeExpected > 1 ? "s" : ""} libre${freeExpected > 1 ? "s" : ""}, sans reprendre une compétence déjà accordée.`,
     });
 
+  const bonus = trainingSkill(draft);
+  if (
+    trainingOptions(draft).length &&
+    (!bonus || grantedBeforeFree.has(bonus) || freeChoices.includes(bonus))
+  )
+    diagnostics.push({
+      level: "error",
+      step: "talents",
+      message:
+        "Choisissez la qualification supplémentaire du Talent d’Ascendance parmi les compétences non acquises et précisez l’institution si nécessaire.",
+    });
   const qualified = qualifiedSkillKeys(draft);
   const required = requiredQualifiedSkillCount(draft, attributes.intelligence);
   if (required !== null && qualified.length !== required)
@@ -862,60 +1066,32 @@ export function deriveCharacterCreation(
       });
   }
 
-  const ancestryTalentCatalogs = new Set([
-    draft.body.ancestry?.name,
-    ...(draft.body.ancestry?.catalog.talentCatalogs ?? []),
-    "Universel",
-  ]);
-  if (
-    draft.talents.ancestryTalent &&
-    (draft.talents.ancestryTalent.level !== 1 ||
-      !ancestryTalentCatalogs.has(
-        String(draft.talents.ancestryTalent.catalog.ancestry),
-      ))
-  )
-    diagnostics.push({
-      level: "error",
-      step: "talents",
-      message:
-        "Le Talent d’Ascendance doit être de niveau 1 et appartenir à un catalogue autorisé par l’Ascendance.",
-    });
-  if (
-    draft.talents.profileTalent &&
-    (draft.talents.profileTalent.level !== 1 ||
-      !catalogChoiceLabels(
-        draft.profile.profile?.catalog.skillChoices,
-      ).includes(String(draft.talents.profileTalent.catalog.skill)))
-  )
-    diagnostics.push({
-      level: "error",
-      step: "talents",
-      message:
-        "Le Talent de Profil doit être de niveau 1 et relever d’une Compétence proposée par le Profil.",
-    });
-  if (
-    draft.talents.primaryTalent &&
-    (draft.talents.primaryTalent.level !== 1 ||
-      draft.talents.primaryTalent.catalog.specializationRef?.relisId !==
-        draft.path.primarySpecialization?.relisId)
-  )
-    diagnostics.push({
-      level: "error",
-      step: "talents",
-      message:
-        "Le Talent principal doit être de niveau 1 et provenir de la Spécialisation Principale.",
-    });
-  const secondaryIds = new Set(
-    draft.path.secondarySpecializations.map((entry) => entry.relisId),
-  );
+  for (const [source, talent, message] of [
+    [
+      "ancestry",
+      draft.talents.ancestryTalent,
+      "Vérifiez le catalogue et les prérequis du Talent d’Ascendance.",
+    ],
+    [
+      "profile",
+      draft.talents.profileTalent,
+      "Le Talent de Profil exige une compétence proposée par le Profil et effectivement Qualifiée.",
+    ],
+    [
+      "primary",
+      draft.talents.primaryTalent,
+      "Le Talent principal exige sa Spécialisation Principale.",
+    ],
+  ] as const) {
+    if (talent && !eligibleInitialTalent(draft, talent, source))
+      diagnostics.push({ level: "error", step: "talents", message });
+  }
   const secondaryTalentSources = draft.talents.secondaryTalents.map((talent) =>
     String(talent.catalog.specializationRef?.relisId ?? ""),
   );
   if (
     draft.talents.secondaryTalents.some(
-      (talent, index) =>
-        talent.level !== 1 ||
-        !secondaryIds.has(secondaryTalentSources[index] ?? ""),
+      (talent) => !eligibleInitialTalent(draft, talent, "secondary"),
     ) ||
     distinct(secondaryTalentSources).length !== secondaryTalentSources.length
   )
@@ -1197,6 +1373,8 @@ export function characterActorSource(
             pathAttribute: draft.attributes.pathAttribute,
             freeIncreases: draft.attributes.freeIncreases,
             qualifiedSkills: qualifiedKeys,
+            ancestryTalentSkill: trainingSkill(draft),
+            institution: draft.talents.institution ?? "",
             profileSkillChoices: draft.skills.profileChoices,
             pathSkillChoices: draft.skills.pathChoices,
             freeSkillChoices: draft.skills.freeChoices,

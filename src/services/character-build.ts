@@ -1240,16 +1240,18 @@ async function selectedItemSources(
     const host = items.get(line.link);
     if (!host) throw Error("Hôte manquant · " + data.name);
     if (line.relation === "internal") {
+      const chamber = host.system.weaponProfile?.feedKind === "chamber";
       const load = assertAmmunitionLoad(
         data as InventoryItemLike,
         host as InventoryItemLike,
         line.quantity,
         [],
+        chamber ? "chamber" : "magazine",
       );
       if (!load || load.sequence.length)
         throw Error("Magasin interne déjà chargé.");
       const ammo = data.system.ammunitionProfile;
-      host.system.weaponProfile.loadSequence = [
+      host.system.weaponProfile[load.sequenceKey] = [
         {
           ammunitionRef: {
             relisId: line.relisId,
@@ -1319,17 +1321,18 @@ export function verifyOccurrences(
       if (item.system.physical.massEach !== data.system.physical.massEach)
         throw Error("Masse incohérente · " + data.name);
     }
-    for (const [index, segment] of (
-      data.system.weaponProfile?.loadSequence ?? []
-    ).entries()) {
-      const observed = item.system.weaponProfile?.loadSequence?.[index];
-      if (
-        observed?.quantity !== segment.quantity ||
-        observed.massEach !== segment.massEach ||
-        observed.ammunitionRef?.relisId !== segment.ammunitionRef.relisId
-      )
-        throw Error("Charge interne incorrecte · " + data.name);
-    }
+    for (const location of ["chamberLoad", "loadSequence"])
+      for (const [index, segment] of (
+        data.system.weaponProfile?.[location] ?? []
+      ).entries()) {
+        const observed = item.system.weaponProfile?.[location]?.[index];
+        if (
+          observed?.quantity !== segment.quantity ||
+          observed.massEach !== segment.massEach ||
+          observed.ammunitionRef?.relisId !== segment.ammunitionRef.relisId
+        )
+          throw Error("Charge interne incorrecte · " + data.name);
+      }
   }
   return map;
 }

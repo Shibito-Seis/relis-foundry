@@ -587,6 +587,22 @@
               data-assistant-action="clear-selection"
               data-selection-path="talents.ancestryTalent"
             ><i class="fa-solid fa-trash-can"></i></button>{{/if}}</article>
+        {{#if trainingChoices.length}}<article><label>Qualification du Talent
+              d’Ascendance
+              <select data-draft-path="talents.ancestrySkill"><option
+                  value=""
+                >Choisir une compétence non acquise…</option>{{selectOptions
+                  trainingChoices
+                  selected=draft.talents.ancestrySkill
+                  valueAttr="key"
+                  labelAttr="label"
+                }}</select></label>
+            {{#if institutionNeeded}}<label>Institution justifiant cette
+                compétence<input
+                  type="text"
+                  data-draft-path="talents.institution"
+                  value="{{draft.talents.institution}}"
+                /></label>{{/if}}</article>{{/if}}
         <article><h3>Talent de Profil</h3><strong><img
               class="relis-choice-img"
               loading="lazy"

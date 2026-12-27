@@ -120,10 +120,16 @@ function check(lines) {
     if (l.relation === "hostRef") apply(x, equip(items, x, h));
     if (["containerRef", "internal"].includes(l.relation)) {
       expect(ammunitionCompatibility(x, h)).toEqual([]);
-      expect(l.quantity).toBeLessThanOrEqual(
-        h.system.magazineProfile?.capacity ??
-          h.system.weaponProfile.internalCapacity,
-      );
+      if (h.system.weaponProfile?.feedKind === "chamber") {
+        expect(l.quantity).toBe(1);
+        expect(
+          assertAmmunitionLoad(x, h, l.quantity, items, "chamber").sequenceKey,
+        ).toBe("chamberLoad");
+      } else
+        expect(l.quantity).toBeLessThanOrEqual(
+          h.system.magazineProfile?.capacity ??
+            h.system.weaponProfile.internalCapacity,
+        );
     }
   }
 }
@@ -174,7 +180,9 @@ it("vérifie les données des 955 fiches et les descriptions de création", () =
         : []),
     ])
       expect(f[n]?.length, k + n).toBeGreaterThan(0);
-    for (const v of [stock[k].price, stock[k].g]) expect(v, k).not.toBe(0);
+    expect(stock[k].price, k).not.toBe(0);
+    if (stock[k].relisId === "MAT-RES-CREDIT") expect(stock[k].g, k).toBe(0);
+    else expect(stock[k].g, k).not.toBe(0);
     if (/^MAT-D3-/.test(stock[k].relisId)) {
       expect(s.description.length, k).toBeGreaterThan(90);
       descriptions.add(s.description);

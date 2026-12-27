@@ -54,7 +54,12 @@
       "freeAttributeChoiceCount": 1,
       "attributeChoicesMustBeDistinct": true,
       "freeAttributeMayOffsetPenalty": true,
-      "talentCatalogs": ["Humain", "Beastkin Souris", "Demi-Beastkin"],
+      "talentCatalogs": [
+        "Humain",
+        "Beastkin universel",
+        "Demi-Beastkin",
+        "Beastkin Souris"
+      ],
       "parentAncestryRef": {
         "relisId": "CRE-ANC-010-BEASTKIN-SOURIS",
         "uuid": "",

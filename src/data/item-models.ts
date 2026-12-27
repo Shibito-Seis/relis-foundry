@@ -902,6 +902,18 @@ export class AmmunitionData extends PhysicalItemData {
 }
 
 export class ResourceData extends PhysicalItemData {
+  prepareDerivedData(): void {
+    // Anciennes piles sans masse : compléter la vue sans réécrire le monde.
+    const { physical, currencyProfile } = this as any;
+    if (
+      currencyProfile?.physicalCash &&
+      currencyProfile.currencyId === "credit" &&
+      physical
+    )
+      physical.massEach ??= 0;
+    super.prepareDerivedData();
+  }
+
   static defineSchema(): Record<string, any> {
     return {
       ...super.defineSchema(),

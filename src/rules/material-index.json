@@ -5936,7 +5936,7 @@
     "type": "resource",
     "packId": "relis.material-resources",
     "price": null,
-    "g": null,
+    "g": 0,
     "level": null,
     "sale": false,
     "packSize": 1

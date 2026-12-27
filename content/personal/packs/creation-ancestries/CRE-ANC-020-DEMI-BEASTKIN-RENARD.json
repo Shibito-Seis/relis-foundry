@@ -54,7 +54,12 @@
       "freeAttributeChoiceCount": 1,
       "attributeChoicesMustBeDistinct": true,
       "freeAttributeMayOffsetPenalty": true,
-      "talentCatalogs": ["Humain", "Beastkin Renard", "Demi-Beastkin"],
+      "talentCatalogs": [
+        "Humain",
+        "Beastkin universel",
+        "Demi-Beastkin",
+        "Beastkin Renard"
+      ],
       "parentAncestryRef": {
         "relisId": "CRE-ANC-003-BEASTKIN-RENARD",
         "uuid": "",

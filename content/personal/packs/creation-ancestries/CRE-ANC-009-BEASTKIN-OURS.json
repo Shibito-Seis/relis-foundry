@@ -30,7 +30,8 @@
       ],
       "energySelectionRequired": false,
       "energyComponentsRemainSeparate": true,
-      "bodyNature": "biological"
+      "bodyNature": "biological",
+      "talentCatalogs": ["Beastkin universel", "Beastkin Ours"]
     }
   },
   "folder": ""

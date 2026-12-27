@@ -1,8 +1,8 @@
 // src/config.ts
 var SYSTEM_ID = "relis";
-var PACKAGE_VERSION = "0.9.7";
+var PACKAGE_VERSION = "0.9.8";
 var RULES_VERSION = "1.0.0";
-var CONTENT_VERSION = "1.4.3";
+var CONTENT_VERSION = "1.4.4";
 var ACTOR_TYPES = [
 	"character",
 	"npc",
@@ -1244,7 +1244,7 @@ function normalizeItemSystem(value, physical, idFactory = createRelisId) {
 			...meta,
 			schemaVersion: "7",
 			rulesVersion: text(meta.rulesVersion, "1.0.0") || "1.0.0",
-			contentVersion: text(meta.contentVersion, "1.4.3") || "1.4.3",
+			contentVersion: text(meta.contentVersion, "1.4.4") || "1.4.4",
 			relisId: text(meta.relisId) || createWorldItemId(idFactory),
 			sourceRef: normalizeReference(meta.sourceRef),
 			sourceVersion: text(meta.sourceVersion),
@@ -2706,6 +2706,11 @@ var AmmunitionData = class extends PhysicalItemData {
 	}
 };
 var ResourceData = class extends PhysicalItemData {
+	prepareDerivedData() {
+		const { physical, currencyProfile } = this;
+		if (currencyProfile?.physicalCash && currencyProfile.currencyId === "credit" && physical) physical.massEach ??= 0;
+		super.prepareDerivedData();
+	}
 	static defineSchema() {
 		return {
 			...super.defineSchema(),
@@ -5275,6 +5280,87 @@ function illustration(document) {
 	const file = images[document?.flags?.relis?.canonicalId || document?.system?.meta?.sourceRef?.relisId || document?.relisId || document?.system?.meta?.relisId] ?? defaults[document?.type];
 	return file ? "systems/relis/assets/icons/" + file : current || "icons/svg/item-bag.svg";
 }
+// src/rules/ancestry-catalogs.json
+var ancestry_catalogs_default = {
+	"CRE-ANC-001-HUMAIN": ["Humain"],
+	"CRE-ANC-002-ELMAN": ["Elman"],
+	"CRE-ANC-003-BEASTKIN-RENARD": ["Beastkin universel", "Beastkin Renard"],
+	"CRE-ANC-004-BEASTKIN-CHAT": ["Beastkin universel", "Beastkin Chat"],
+	"CRE-ANC-005-BEASTKIN-FELIN": ["Beastkin universel", "Beastkin Félin"],
+	"CRE-ANC-006-BEASTKIN-CHIEN": ["Beastkin universel", "Beastkin Chien"],
+	"CRE-ANC-007-BEASTKIN-LOUP": ["Beastkin universel", "Beastkin Loup"],
+	"CRE-ANC-008-BEASTKIN-LEZARD": ["Beastkin universel", "Beastkin Lézard"],
+	"CRE-ANC-009-BEASTKIN-OURS": ["Beastkin universel", "Beastkin Ours"],
+	"CRE-ANC-010-BEASTKIN-SOURIS": ["Beastkin universel", "Beastkin Souris"],
+	"CRE-ANC-012-ELFE": ["Elfe"],
+	"CRE-ANC-013-DEMI-ELFE": [
+		"Humain",
+		"Elfe",
+		"Demi-Elfe"
+	],
+	"CRE-ANC-014-NAIN": ["Nain"],
+	"CRE-ANC-015-DEMI-NAIN": [
+		"Humain",
+		"Nain",
+		"Demi-Nain"
+	],
+	"CRE-ANC-016-GNOME": ["Gnome"],
+	"CRE-ANC-017-DEMI-GNOME": [
+		"Humain",
+		"Gnome",
+		"Demi-Gnome"
+	],
+	"CRE-ANC-018-IAA": ["IAA"],
+	"CRE-ANC-019-ESMAN": ["Esman"],
+	"CRE-ANC-020-DEMI-BEASTKIN-RENARD": [
+		"Humain",
+		"Beastkin universel",
+		"Demi-Beastkin",
+		"Beastkin Renard"
+	],
+	"CRE-ANC-021-DEMI-BEASTKIN-CHAT": [
+		"Humain",
+		"Beastkin universel",
+		"Demi-Beastkin",
+		"Beastkin Chat"
+	],
+	"CRE-ANC-022-DEMI-BEASTKIN-FELIN": [
+		"Humain",
+		"Beastkin universel",
+		"Demi-Beastkin",
+		"Beastkin Félin"
+	],
+	"CRE-ANC-023-DEMI-BEASTKIN-CHIEN": [
+		"Humain",
+		"Beastkin universel",
+		"Demi-Beastkin",
+		"Beastkin Chien"
+	],
+	"CRE-ANC-024-DEMI-BEASTKIN-LOUP": [
+		"Humain",
+		"Beastkin universel",
+		"Demi-Beastkin",
+		"Beastkin Loup"
+	],
+	"CRE-ANC-025-DEMI-BEASTKIN-LEZARD": [
+		"Humain",
+		"Beastkin universel",
+		"Demi-Beastkin",
+		"Beastkin Lézard"
+	],
+	"CRE-ANC-026-DEMI-BEASTKIN-OURS": [
+		"Humain",
+		"Beastkin universel",
+		"Demi-Beastkin",
+		"Beastkin Ours"
+	],
+	"CRE-ANC-027-DEMI-BEASTKIN-SOURIS": [
+		"Humain",
+		"Beastkin universel",
+		"Demi-Beastkin",
+		"Beastkin Souris"
+	]
+};
 var material_index_default = {
 	"1": {
 		"relisId": "MAT-D3-001",
@@ -11265,7 +11351,7 @@ var material_index_default = {
 		"type": "resource",
 		"packId": "relis.material-resources",
 		"price": null,
-		"g": null,
+		"g": 0,
 		"level": null,
 		"sale": false,
 		"packSize": 1
@@ -15919,7 +16005,7 @@ var material_index_default = {
 	}
 };
 // src/rules/creation-grants.json
-var creation_grants_default = /*#__PURE__*/ JSON.parse("[{\"id\":\"base\",\"role\":\"Commun\",\"label\":\"Réveil\",\"guidance\":\"Matériel personnel et deux rations. Le badge ne crée aucun droit.\",\"options\":[\"130 UTL55 ALM3*2 UTL57 229\"]},{\"id\":\"tenue\",\"role\":\"Commun\",\"label\":\"Tenue\",\"guidance\":\"Une tenue distincte de la combinaison de survie.\",\"options\":[\"UTL33\",\"136\"]},{\"id\":\"choix\",\"role\":\"Commun\",\"label\":\"Arme légère\",\"guidance\":\"Arme légère ou levier de bris comme outil dangereux improvisé avec accord explicite du MJ.\",\"options\":[\"WPN31\",\"WPN4\",\"127\",\"WPN5\",\"WPN83*3\",\"194\"]},{\"id\":\"CRE-PRO-001-CIVIL-ORDINAIRE::profil\",\"label\":\"Civil ordinaire\",\"role\":\"profil\",\"guidance\":\"Objet personnel, contact civil, souvenir utile\",\"options\":[\"@objet_personnel\",\"@contact_civil\",\"@souvenir_utile\"]},{\"id\":\"CRE-PRO-002-ELEVE-PRIMAIRE::profil\",\"label\":\"Élève primaire\",\"role\":\"profil\",\"guidance\":\"Mascotte sociale, petit objet caché\",\"options\":[\"@mascotte_sociale\",\"@petit_objet_caché\"]},{\"id\":\"CRE-PRO-003-COLLEGIEN::profil\",\"label\":\"Collégien\",\"role\":\"profil\",\"guidance\":\"Tablette scolaire, accès éducatif\",\"options\":[\"UTL55\",\"@accès_éducatif\"]},{\"id\":\"CRE-PRO-004-LYCEEN::profil\",\"label\":\"Lycéen\",\"role\":\"profil\",\"guidance\":\"Dossier scolaire, groupe d’amis\",\"options\":[\"@dossier_scolaire\",\"@groupe_amis\"]},{\"id\":\"CRE-PRO-005-ETUDIANT-SUPERIEUR::profil\",\"label\":\"Étudiant supérieur\",\"role\":\"profil\",\"guidance\":\"Spécialité universitaire, mentor\",\"options\":[\"@spécialité_universitaire\",\"@mentor\"]},{\"id\":\"CRE-PRO-006-JEUNE-PRODIGE::profil\",\"label\":\"Jeune prodige\",\"role\":\"profil\",\"guidance\":\"Réputation de génie, prototype\",\"options\":[\"@réputation\",\"@prototype\"]},{\"id\":\"CRE-PRO-007-PROFESSEUR-ENSEIGNANT::profil\",\"label\":\"Professeur / enseignant\",\"role\":\"profil\",\"guidance\":\"Réseau d’élèves ou de collègues\",\"options\":[\"@réseau_élèves\",\"@réseau_collègues\"]},{\"id\":\"CRE-PRO-008-APPRENTI-STAGIAIRE::profil\",\"label\":\"Apprenti / stagiaire\",\"role\":\"profil\",\"guidance\":\"Maître d’apprentissage, accès atelier\",\"options\":[\"@maître_apprentissage\",\"@accès_atelier\"]},{\"id\":\"CRE-PRO-009-ORPHELIN-D-EVACUATION::profil\",\"label\":\"Orphelin d’évacuation\",\"role\":\"profil\",\"guidance\":\"Sympathie de l’équipage, objet familial\",\"options\":[\"@sympathie_équipage\",\"@objet_familial\"]},{\"id\":\"CRE-PRO-010-PILOTE::profil\",\"label\":\"Pilote\",\"role\":\"profil\",\"guidance\":\"Licence, combinaison de vol\",\"options\":[\"@licence\",\"121\"]},{\"id\":\"CRE-PRO-011-NAVIGATEUR-SPATIAL::profil\",\"label\":\"Navigateur spatial\",\"role\":\"profil\",\"guidance\":\"Cartes stellaires\",\"options\":[\"@cartes_stellaires\"]},{\"id\":\"CRE-PRO-012-ASTRO-NAVIGATEUR::profil\",\"label\":\"Astro-navigateur\",\"role\":\"profil\",\"guidance\":\"Cartes anormales, intuition des flux\",\"options\":[\"@cartes_anormales\",\"@intuition_flux\"]},{\"id\":\"CRE-PRO-013-TECHNICIEN-DE-CRYOSTASE::profil\",\"label\":\"Technicien de cryostase\",\"role\":\"profil\",\"guidance\":\"Accès capsules, outils cryo\",\"options\":[\"@accès_capsules\",\"88\"]},{\"id\":\"CRE-PRO-014-OPERATEUR-SYSTEMES::profil\",\"label\":\"Opérateur systèmes\",\"role\":\"profil\",\"guidance\":\"Terminal personnel, codes mineurs\",\"options\":[\"UTL55\",\"@codes_mineurs\"]},{\"id\":\"CRE-PRO-015-RESPONSABLE-LOGISTIQUE::profil\",\"label\":\"Responsable logistique\",\"role\":\"profil\",\"guidance\":\"Accès soute, inventaire caché\",\"options\":[\"@accès_soute\",\"@inventaire_caché\"]},{\"id\":\"CRE-PRO-016-TRANSPORTEUR-CONVOYEUR::profil\",\"label\":\"Transporteur / convoyeur\",\"role\":\"profil\",\"guidance\":\"Ancienne cargaison, contacts de fret\",\"options\":[\"@ancienne_cargaison\",\"@contacts_fret\"]},{\"id\":\"CRE-PRO-017-MEDECIN::profil\",\"label\":\"Médecin\",\"role\":\"profil\",\"guidance\":\"Trousse avancée, accès dossiers médicaux\",\"options\":[\"UTL11 107 CLN9\",\"@accès_dossiers_médicaux\"]},{\"id\":\"CRE-PRO-018-CHIRURGIEN::profil\",\"label\":\"Chirurgien\",\"role\":\"profil\",\"guidance\":\"Outils chirurgicaux\",\"options\":[\"8\"]},{\"id\":\"CRE-PRO-019-INFIRMIER-SECOURISTE::profil\",\"label\":\"Infirmier / secouriste\",\"role\":\"profil\",\"guidance\":\"Kit de terrain\",\"options\":[\"UTL11\"]},{\"id\":\"CRE-PRO-020-BIOLOGISTE::profil\",\"label\":\"Biologiste\",\"role\":\"profil\",\"guidance\":\"Échantillonneur, notes de recherche\",\"options\":[\"UTL9\",\"@notes_recherche\"]},{\"id\":\"CRE-PRO-021-XENOBIOLOGISTE::profil\",\"label\":\"Xénobiologiste\",\"role\":\"profil\",\"guidance\":\"Base de données alien\",\"options\":[\"@base_alien\"]},{\"id\":\"CRE-PRO-022-BOTANISTE-AGRONOME::profil\",\"label\":\"Botaniste / agronome\",\"role\":\"profil\",\"guidance\":\"Graines, protocole agricole\",\"options\":[\"5\",\"@protocole_agricole\"]},{\"id\":\"CRE-PRO-023-COLONISATEUR::profil\",\"label\":\"Colonisateur\",\"role\":\"profil\",\"guidance\":\"Plan de colonie\",\"options\":[\"@plan_colonie\"]},{\"id\":\"CRE-PRO-024-PSYCHOLOGUE-PSYCHIATRE::profil\",\"label\":\"Psychologue / psychiatre\",\"role\":\"profil\",\"guidance\":\"Dossiers comportementaux, protocole de crise\",\"options\":[\"@dossiers_comportementaux\",\"@protocole_crise\"]},{\"id\":\"CRE-PRO-025-PATIENT-EXPERIMENTAL-COBAYE::profil\",\"label\":\"Patient expérimental / cobaye\",\"role\":\"profil\",\"guidance\":\"Dossier secret, anomalie corporelle mineure\",\"options\":[\"@dossier_secret\",\"@anomalie_mineure\"]},{\"id\":\"CRE-PRO-026-INGENIEUR::profil\",\"label\":\"Ingénieur\",\"role\":\"profil\",\"guidance\":\"Outils d’ingénieur\",\"options\":[\"UTL1\"]},{\"id\":\"CRE-PRO-027-MECANICIEN::profil\",\"label\":\"Mécanicien\",\"role\":\"profil\",\"guidance\":\"Caisse à outils, pièces\",\"options\":[\"UTL1\",\"197\"]},{\"id\":\"CRE-PRO-028-INFORMATICIEN-CYBERSECURITE::profil\",\"label\":\"Informaticien / cybersécurité\",\"role\":\"profil\",\"guidance\":\"Deck, accès réseau\",\"options\":[\"50\",\"@accès_réseau\"]},{\"id\":\"CRE-PRO-029-INTERFACEUR-IAA::profil\",\"label\":\"Interfaceur IAA\",\"role\":\"profil\",\"guidance\":\"Protocole de dialogue IAA\",\"options\":[\"@protocole_IAA\"]},{\"id\":\"CRE-PRO-030-ROBOTICIEN::profil\",\"label\":\"Roboticien\",\"role\":\"profil\",\"guidance\":\"Drone incomplet\",\"options\":[\"44\"]},{\"id\":\"CRE-PRO-031-CHERCHEUR-TECHNO-MAGIQUE::profil\",\"label\":\"Chercheur techno-magique\",\"role\":\"profil\",\"guidance\":\"Catalyseur expérimental\",\"options\":[\"35\"]},{\"id\":\"CRE-PRO-032-OUVRIER-INDUSTRIEL::profil\",\"label\":\"Ouvrier industriel\",\"role\":\"profil\",\"guidance\":\"Outils lourds, accès atelier\",\"options\":[\"195\",\"@accès_atelier\"]},{\"id\":\"CRE-PRO-033-MINEUR-FOREUR::profil\",\"label\":\"Mineur / foreur\",\"role\":\"profil\",\"guidance\":\"Foreuse, connaissance géologique\",\"options\":[\"165\",\"@connaissance_géologique\"]},{\"id\":\"CRE-PRO-034-SOLDAT::profil\",\"label\":\"Soldat\",\"role\":\"profil\",\"guidance\":\"Arme de service, contact militaire\",\"options\":[\"WPN32\",\"@contact_militaire\"]},{\"id\":\"CRE-PRO-035-AGENT-DE-SECURITE::profil\",\"label\":\"Agent de sécurité\",\"role\":\"profil\",\"guidance\":\"Badge, accès sécurité\",\"options\":[\"UTL57\",\"@accès_sécurité\"]},{\"id\":\"CRE-PRO-036-MERCENAIRE::profil\",\"label\":\"Mercenaire\",\"role\":\"profil\",\"guidance\":\"Ancien contrat, arme personnelle\",\"options\":[\"@ancien_contrat\",\"WPN31\",\"WPN32\",\"WPN4\",\"WPN5\",\"WPN13\"]},{\"id\":\"CRE-PRO-037-TUEUR-A-GAGES::profil\",\"label\":\"Tueur à gages\",\"role\":\"profil\",\"guidance\":\"Fausse identité, arme dissimulée\",\"options\":[\"@fausse_identité\",\"WPN31\"]},{\"id\":\"CRE-PRO-038-ANCIEN-CRIMINEL::profil\",\"label\":\"Ancien criminel\",\"role\":\"profil\",\"guidance\":\"Contact louche, cache personnelle\",\"options\":[\"@contact_louche\",\"@cache_personnelle\"]},{\"id\":\"CRE-PRO-039-SURVIVALISTE-CHASSEUR::profil\",\"label\":\"Survivaliste / chasseur\",\"role\":\"profil\",\"guidance\":\"Matériel de survie\",\"options\":[\"UTL23 UTL30\",\"UTL19\"]},{\"id\":\"CRE-PRO-040-POMPIER-SAUVETEUR::profil\",\"label\":\"Pompier / sauveteur\",\"role\":\"profil\",\"guidance\":\"Équipement de secours\",\"options\":[\"CLN48 UTL11\",\"UTL26\"]},{\"id\":\"CRE-PRO-041-ARTIFICIER-DEMOLISSEUR::profil\",\"label\":\"Artificier / démolisseur\",\"role\":\"profil\",\"guidance\":\"Charges contrôlées, kit de neutralisation\",\"options\":[\"43\",\"80\"]},{\"id\":\"CRE-PRO-042-SPORTIF-DE-HAUT-NIVEAU::profil\",\"label\":\"Sportif de haut niveau\",\"role\":\"profil\",\"guidance\":\"Réputation sportive, équipement adapté\",\"options\":[\"@réputation_sportive\",\"UTL26\"]},{\"id\":\"CRE-PRO-043-DIPLOMATE::profil\",\"label\":\"Diplomate\",\"role\":\"profil\",\"guidance\":\"Contact politique\",\"options\":[\"@contact_politique\"]},{\"id\":\"CRE-PRO-044-LINGUISTE::profil\",\"label\":\"Linguiste\",\"role\":\"profil\",\"guidance\":\"Traducteur avancé\",\"options\":[\"@Lexique_expert\"]},{\"id\":\"CRE-PRO-045-ARCHIVISTE-HISTORIEN::profil\",\"label\":\"Archiviste / historien\",\"role\":\"profil\",\"guidance\":\"Archives personnelles\",\"options\":[\"@archives_personnelles\"]},{\"id\":\"CRE-PRO-046-MARCHAND-ENTREPRENEUR::profil\",\"label\":\"Marchand / entrepreneur\",\"role\":\"profil\",\"guidance\":\"Contrat, stock privé, crédits modestes\",\"options\":[\"@contrat\",\"@stock_privé\",\"@crédits_modestes\"]},{\"id\":\"CRE-PRO-047-JOURNALISTE-ENQUETEUR::profil\",\"label\":\"Journaliste / enquêteur\",\"role\":\"profil\",\"guidance\":\"Source confidentielle\",\"options\":[\"@source_confidentielle\"]},{\"id\":\"CRE-PRO-048-ARTISTE-CELEBRITE::profil\",\"label\":\"Artiste / célébrité\",\"role\":\"profil\",\"guidance\":\"Réputation, fan survivant\",\"options\":[\"@réputation\",\"@fan_survivant\"]},{\"id\":\"CRE-PRO-049-CADRE-ADMINISTRATEUR::profil\",\"label\":\"Cadre / administrateur\",\"role\":\"profil\",\"guidance\":\"Autorité civile, accès administratif\",\"options\":[\"@autorité_civile\",\"@accès_administratif\"]},{\"id\":\"CRE-PRO-050-JURISTE-MAGISTRAT::profil\",\"label\":\"Juriste / magistrat\",\"role\":\"profil\",\"guidance\":\"Code légal, contact institutionnel\",\"options\":[\"@code_légal\",\"@contact_institutionnel\"]},{\"id\":\"CRE-PRO-051-PRETRE-GUIDE-SPIRITUEL::profil\",\"label\":\"Prêtre / guide spirituel\",\"role\":\"profil\",\"guidance\":\"Communauté de fidèles, symbole rituel\",\"options\":[\"@communauté\",\"@symbole_rituel\"]},{\"id\":\"CRE-PRO-052-HERITIER-PRIVILEGIE::profil\",\"label\":\"Héritier / privilégié\",\"role\":\"profil\",\"guidance\":\"Nom influent, accès ou biens personnels\",\"options\":[\"@nom_influent\",\"@accès\",\"@biens_personnels\"]},{\"id\":\"PRO-VOI-001-BRETTEUR::voie\",\"label\":\"Bretteur\",\"role\":\"voie\",\"guidance\":\"Arme de mêlée standard au choix, protection légère, kit d'entretien d'arme.\",\"options\":[\"WPN4 ARM11 UTL1\",\"WPN4 ARM1 UTL1\",\"WPN5 ARM11 UTL1\",\"WPN5 ARM1 UTL1\",\"WPN6 ARM11 UTL1\",\"WPN6 ARM1 UTL1\",\"WPN7 ARM11 UTL1\",\"WPN7 ARM1 UTL1\",\"WPN8 ARM11 UTL1\",\"WPN8 ARM1 UTL1\",\"WPN9 ARM11 UTL1\",\"WPN9 ARM1 UTL1\",\"WPN10 ARM11 UTL1\",\"WPN10 ARM1 UTL1\",\"WPN11 ARM11 UTL1\",\"WPN11 ARM1 UTL1\",\"WPN12 ARM11 UTL1\",\"WPN12 ARM1 UTL1\",\"WPN13 ARM11 UTL1\",\"WPN13 ARM1 UTL1\",\"WPN14 ARM11 UTL1\",\"WPN14 ARM1 UTL1\",\"WPN17 ARM11 UTL1\",\"WPN17 ARM1 UTL1\",\"WPN19 ARM11 UTL1\",\"WPN19 ARM1 UTL1\",\"WPN21 ARM11 UTL1\",\"WPN21 ARM1 UTL1\"]},{\"id\":\"PRO-VOI-002-BRISEUR::voie\",\"label\":\"Briseur\",\"role\":\"voie\",\"guidance\":\"Arme de mêlée lourde simple ou outil de bris, protection renforcée légère, gants ou harnais de manutention.\",\"options\":[\"WPN12 ARM13 169\",\"WPN12 ARM13 177\",\"WPN19 ARM13 169\",\"WPN19 ARM13 177\"]},{\"id\":\"PRO-VOI-003-TIREUR::voie\",\"label\":\"Tireur\",\"role\":\"voie\",\"guidance\":\"Arme à distance standard, 2 recharges, kit d'entretien ou accessoire de visée basique.\",\"options\":[\"WPN31 MOD1\",\"WPN31 MOD2\",\"WPN31 UTL1\",\"WPN32 MOD1\",\"WPN32 MOD2\",\"WPN32 UTL1\",\"WPN45 MOD1\",\"WPN45 MOD2\",\"WPN45 UTL1\",\"WPN46 MOD1\",\"WPN46 MOD2\",\"WPN46 UTL1\",\"WPN53 MOD1\",\"WPN53 MOD2\",\"WPN53 UTL1\",\"WPN77 UTL1\",\"WPN80 UTL1\",\"WPN83*3 UTL1\"]},{\"id\":\"PRO-VOI-004-SOLDAT::voie\",\"label\":\"Soldat\",\"role\":\"voie\",\"guidance\":\"Arme polyvalente, protection tactique légère, kit de combat simple.\",\"options\":[\"WPN46 ARM13 UTL47 UTL24\",\"WPN45 ARM13 UTL47 UTL24\",\"WPN32 ARM13 UTL47 UTL24\"]},{\"id\":\"PRO-VOI-005-MEDECIN::voie\",\"label\":\"Médecin\",\"role\":\"voie\",\"guidance\":\"Trousse médicale de terrain, scanner médical léger, consommables de soin de base.\",\"options\":[\"UTL11 107 PHA1 PHA2\"]},{\"id\":\"PRO-VOI-006-CHANNELER::voie\",\"label\":\"Channeler\",\"role\":\"voie\",\"guidance\":\"Focus ou catalyseur organique, bracelet ou stabilisateur de flux, objet rituel personnel.\",\"options\":[\"163 150 @objet_rituel\",\"163 207 @objet_rituel\",\"38 150 @objet_rituel\",\"38 207 @objet_rituel\"]},{\"id\":\"PRO-VOI-007-TECHNO-MAGE::voie\",\"label\":\"Techno-mage\",\"role\":\"voie\",\"guidance\":\"Catalyseur techno-magique basique, outil de calibration, composants mineurs.\",\"options\":[\"36 7 MYS65\"]},{\"id\":\"PRO-VOI-008-INGENIEUR::voie\",\"label\":\"Ingénieur\",\"role\":\"voie\",\"guidance\":\"Trousse d'ingénierie, outils de réparation, pièces ou patchs techniques.\",\"options\":[\"UTL1 197\",\"UTL1 196\"]},{\"id\":\"PRO-VOI-009-PILOTE::voie\",\"label\":\"Pilote\",\"role\":\"voie\",\"guidance\":\"Combinaison de vol légère, interface de navigation personnelle, licence ou accès de pilotage.\",\"options\":[\"121 71 @licence\",\"121 71 @accès_pilotage\"]},{\"id\":\"PRO-VOI-010-INTERFACEUR::voie\",\"label\":\"Interfaceur\",\"role\":\"voie\",\"guidance\":\"Terminal renforcé ou deck d'interface, clé de diagnostic, outils logiciels de base.\",\"options\":[\"208 45 @Suite_de_base\",\"50 45 @Suite_de_base\"]},{\"id\":\"PRO-VOI-011-EXPLORATEUR::voie\",\"label\":\"Explorateur\",\"role\":\"voie\",\"guidance\":\"Kit d'exploration, scanner portable, corde/harnais ou kit de prélèvement léger.\",\"options\":[\"UTL15 UTL23 UTL24 9 UTL27\",\"UTL15 UTL23 UTL24 9 UTL26\",\"UTL15 UTL23 UTL24 9 UTL9\"]},{\"id\":\"PRO-VOI-012-EMISSAIRE::voie\",\"label\":\"Émissaire\",\"role\":\"voie\",\"guidance\":\"Module de communication ou traducteur, tenue/accréditation protocolaire, dossier diplomatique basique.\",\"options\":[\"UTL49 UTL38 @dossier_diplomatique\",\"UTL49 @accréditation @dossier_diplomatique\",\"@Traducteur UTL38 @dossier_diplomatique\",\"@Traducteur @accréditation @dossier_diplomatique\"]},{\"id\":\"PRO-SPE-01-01-FORME-EQUILIBREE::principale\",\"label\":\"Bretteur — Forme équilibrée\",\"role\":\"principale\",\"guidance\":\"Lame polyvalente, sabre ou épée courte équilibrée ; protection légère adaptée au duel.\",\"options\":[\"WPN14 ARM11\",\"205 ARM11\",\"WPN13 ARM11\"]},{\"id\":\"PRO-SPE-01-01-FORME-EQUILIBREE::secondaire\",\"label\":\"Bretteur — Forme équilibrée\",\"role\":\"secondaire\",\"guidance\":\"Lame polyvalente, sabre ou épée courte équilibrée ; protection légère adaptée au duel.\",\"options\":[\"ARM65\"]},{\"id\":\"PRO-SPE-01-02-FORME-DEFENSIVE::principale\",\"label\":\"Bretteur — Forme défensive\",\"role\":\"principale\",\"guidance\":\"Lame de garde, bouclier léger ou gantelet de parade.\",\"options\":[\"WPN14\",\"WPN97\",\"167\"]},{\"id\":\"PRO-SPE-01-02-FORME-DEFENSIVE::secondaire\",\"label\":\"Bretteur — Forme défensive\",\"role\":\"secondaire\",\"guidance\":\"Lame de garde, bouclier léger ou gantelet de parade.\",\"options\":[\"ARM65\"]},{\"id\":\"PRO-SPE-01-03-FORME-AGRESSIVE::principale\",\"label\":\"Bretteur — Forme agressive\",\"role\":\"principale\",\"guidance\":\"Grande lame légère, hache courte, double lame ou arme à haut impact.\",\"options\":[\"WPN14\",\"WPN9\",\"161\",\"WPN19\"]},{\"id\":\"PRO-SPE-01-03-FORME-AGRESSIVE::secondaire\",\"label\":\"Bretteur — Forme agressive\",\"role\":\"secondaire\",\"guidance\":\"Grande lame légère, hache courte, double lame ou arme à haut impact.\",\"options\":[\"WPN4\"]},{\"id\":\"PRO-SPE-01-04-FORME-MOBILE::principale\",\"label\":\"Bretteur — Forme mobile\",\"role\":\"principale\",\"guidance\":\"Arme légère/agile, harnais de mobilité ou bottes d'adhérence.\",\"options\":[\"WPN4 178\",\"WPN4 147\"]},{\"id\":\"PRO-SPE-01-04-FORME-MOBILE::secondaire\",\"label\":\"Bretteur — Forme mobile\",\"role\":\"secondaire\",\"guidance\":\"Arme légère/agile, harnais de mobilité ou bottes d'adhérence.\",\"options\":[\"WPN4\"]},{\"id\":\"PRO-SPE-01-05-FORME-ANTI-TIR::principale\",\"label\":\"Bretteur — Forme anti-tir\",\"role\":\"principale\",\"guidance\":\"Lame renforcée, bouclier réactif léger ou module de déviation basique.\",\"options\":[\"185\",\"WPN97 148\",\"WPN14 160\"]},{\"id\":\"PRO-SPE-01-05-FORME-ANTI-TIR::secondaire\",\"label\":\"Bretteur — Forme anti-tir\",\"role\":\"secondaire\",\"guidance\":\"Lame renforcée, bouclier réactif léger ou module de déviation basique.\",\"options\":[\"ARM50\"]},{\"id\":\"PRO-SPE-01-06-FORME-TECHNO-LAME::principale\",\"label\":\"Bretteur — Forme techno-lame\",\"role\":\"principale\",\"guidance\":\"Lame énergétique simple ou arme vibrante avancée.\",\"options\":[\"184\",\"222\"]},{\"id\":\"PRO-SPE-01-06-FORME-TECHNO-LAME::secondaire\",\"label\":\"Bretteur — Forme techno-lame\",\"role\":\"secondaire\",\"guidance\":\"Lame énergétique simple ou arme vibrante avancée.\",\"options\":[\"221\"]},{\"id\":\"PRO-SPE-01-07-FORME-PRANA::principale\",\"label\":\"Bretteur — Forme Prana\",\"role\":\"principale\",\"guidance\":\"Focus corporel, bandelettes conductrices, catalyseur interne ou arme compatible Prana.\",\"options\":[\"164\",\"146\",\"@Catalyseur_interne\",\"142\"]},{\"id\":\"PRO-SPE-01-07-FORME-PRANA::secondaire\",\"label\":\"Bretteur — Forme Prana\",\"role\":\"secondaire\",\"guidance\":\"Focus corporel, bandelettes conductrices, catalyseur interne ou arme compatible Prana.\",\"options\":[\"213\"]},{\"id\":\"PRO-SPE-02-01-ARMES-LOURDES-DE-MELEE::principale\",\"label\":\"Briseur — Armes lourdes de mêlée\",\"role\":\"principale\",\"guidance\":\"Marteau, hache lourde, masse, grande lame ou arme de bris.\",\"options\":[\"WPN10\",\"174\",\"WPN19\",\"WPN14\",\"WPN12\"]},{\"id\":\"PRO-SPE-02-01-ARMES-LOURDES-DE-MELEE::secondaire\",\"label\":\"Briseur — Armes lourdes de mêlée\",\"role\":\"secondaire\",\"guidance\":\"Marteau, hache lourde, masse, grande lame ou arme de bris.\",\"options\":[\"ARM65\"]},{\"id\":\"PRO-SPE-02-02-REMPART-VIVANT::principale\",\"label\":\"Briseur — Rempart vivant\",\"role\":\"principale\",\"guidance\":\"Armure renforcée légère, grand bouclier ou module d'ancrage.\",\"options\":[\"ARM13\",\"WPN98\",\"138\"]},{\"id\":\"PRO-SPE-02-02-REMPART-VIVANT::secondaire\",\"label\":\"Briseur — Rempart vivant\",\"role\":\"secondaire\",\"guidance\":\"Armure renforcée légère, grand bouclier ou module d'ancrage.\",\"options\":[\"ARM50\"]},{\"id\":\"PRO-SPE-02-03-LUTTEUR::principale\",\"label\":\"Briseur — Lutteur\",\"role\":\"principale\",\"guidance\":\"Gants de saisie, harnais de lutte, entraves ou exosangle courte.\",\"options\":[\"170\",\"176\",\"UTL60\",\"162\"]},{\"id\":\"PRO-SPE-02-03-LUTTEUR::secondaire\",\"label\":\"Briseur — Lutteur\",\"role\":\"secondaire\",\"guidance\":\"Gants de saisie, harnais de lutte, entraves ou exosangle courte.\",\"options\":[\"ARM65\"]},{\"id\":\"PRO-SPE-02-04-BERSERKER-CONTROLE::principale\",\"label\":\"Briseur — Berserker contrôlé\",\"role\":\"principale\",\"guidance\":\"Injecteur de combat léger, capteurs de rythme corporel, arme brutale.\",\"options\":[\"64 CLN2 WPN19\"]},{\"id\":\"PRO-SPE-02-04-BERSERKER-CONTROLE::secondaire\",\"label\":\"Briseur — Berserker contrôlé\",\"role\":\"secondaire\",\"guidance\":\"Injecteur de combat léger, capteurs de rythme corporel, arme brutale.\",\"options\":[\"CLN2\"]},{\"id\":\"PRO-SPE-02-05-BRISEUR-D-ARMURE::principale\",\"label\":\"Briseur — Briseur d'armure\",\"role\":\"principale\",\"guidance\":\"Arme perforante, masse à impact ou outil anti-blindage.\",\"options\":[\"WPN11\",\"WPN19\",\"194\"]},{\"id\":\"PRO-SPE-02-05-BRISEUR-D-ARMURE::secondaire\",\"label\":\"Briseur — Briseur d'armure\",\"role\":\"secondaire\",\"guidance\":\"Arme perforante, masse à impact ou outil anti-blindage.\",\"options\":[\"WPN12\"]},{\"id\":\"PRO-SPE-02-06-COLOSSE::principale\",\"label\":\"Briseur — Colosse\",\"role\":\"principale\",\"guidance\":\"Harnais de portage, gants de force ou armure de manutention légère.\",\"options\":[\"177\",\"168\",\"145\"]},{\"id\":\"PRO-SPE-02-06-COLOSSE::secondaire\",\"label\":\"Briseur — Colosse\",\"role\":\"secondaire\",\"guidance\":\"Harnais de portage, gants de force ou armure de manutention légère.\",\"options\":[\"217\"]},{\"id\":\"PRO-SPE-02-07-ANTI-MONSTRE::principale\",\"label\":\"Briseur — Anti-monstre\",\"role\":\"principale\",\"guidance\":\"Arme lourde à allonge, grappin, charges d'arrêt ou kit de chasse lourde.\",\"options\":[\"WPN21\",\"172 UTL27\",\"EXP2*2\",\"WPN21 172 UTL27 97\"]},{\"id\":\"PRO-SPE-02-07-ANTI-MONSTRE::secondaire\",\"label\":\"Briseur — Anti-monstre\",\"role\":\"secondaire\",\"guidance\":\"Arme lourde à allonge, grappin, charges d'arrêt ou kit de chasse lourde.\",\"options\":[\"220\"]},{\"id\":\"PRO-SPE-03-01-SNIPER::principale\",\"label\":\"Tireur — Sniper\",\"role\":\"principale\",\"guidance\":\"Fusil de précision balistique, fusil de précision laser/énergétique ou fusil de précision électromagnétique.\",\"options\":[\"201\",\"203\",\"202\"]},{\"id\":\"PRO-SPE-03-01-SNIPER::secondaire\",\"label\":\"Tireur — Sniper\",\"role\":\"secondaire\",\"guidance\":\"Fusil de précision balistique, fusil de précision laser/énergétique ou fusil de précision électromagnétique.\",\"options\":[\"181\"]},{\"id\":\"PRO-SPE-03-02-PISTOLERO::principale\",\"label\":\"Tireur — Pistolero\",\"role\":\"principale\",\"guidance\":\"Paire de pistolets légers ou pistolet lourd avec holster tactique.\",\"options\":[\"WPN31*2\",\"198 62\"]},{\"id\":\"PRO-SPE-03-02-PISTOLERO::secondaire\",\"label\":\"Tireur — Pistolero\",\"role\":\"secondaire\",\"guidance\":\"Paire de pistolets légers ou pistolet lourd avec holster tactique.\",\"options\":[\"62\"]},{\"id\":\"PRO-SPE-03-03-TIREUR-DISCRET::principale\",\"label\":\"Tireur — Tireur discret\",\"role\":\"principale\",\"guidance\":\"Arme silencieuse, carabine compacte ou pistolet discret avec module furtif.\",\"options\":[\"132\",\"152\",\"WPN31 193\"]},{\"id\":\"PRO-SPE-03-03-TIREUR-DISCRET::secondaire\",\"label\":\"Tireur — Tireur discret\",\"role\":\"secondaire\",\"guidance\":\"Arme silencieuse, carabine compacte ou pistolet discret avec module furtif.\",\"options\":[\"218\"]},{\"id\":\"PRO-SPE-03-04-AKIMBO::principale\",\"label\":\"Tireur — Akimbo\",\"role\":\"principale\",\"guidance\":\"Deux armes de poing synchronisées, harnais de rechargement rapide.\",\"options\":[\"WPN31*2 119 61\"]},{\"id\":\"PRO-SPE-03-04-AKIMBO::secondaire\",\"label\":\"Tireur — Akimbo\",\"role\":\"secondaire\",\"guidance\":\"Deux armes de poing synchronisées, harnais de rechargement rapide.\",\"options\":[\"62\"]},{\"id\":\"PRO-SPE-03-05-AUTOMATIQUE::principale\",\"label\":\"Tireur — Automatique\",\"role\":\"principale\",\"guidance\":\"Fusil d'assaut, pistolet-mitrailleur ou arme à rafales.\",\"options\":[\"166\",\"190\",\"131\"]},{\"id\":\"PRO-SPE-03-05-AUTOMATIQUE::secondaire\",\"label\":\"Tireur — Automatique\",\"role\":\"secondaire\",\"guidance\":\"Fusil d'assaut, pistolet-mitrailleur ou arme à rafales.\",\"options\":[\"WPN31\"]},{\"id\":\"PRO-SPE-03-06-ARMES-LOURDES::principale\",\"label\":\"Tireur — Armes lourdes\",\"role\":\"principale\",\"guidance\":\"Lanceur léger, mitrailleuse portable, canon court ou arme anti-blindage simple.\",\"options\":[\"230\",\"191\",\"151\",\"139\"]},{\"id\":\"PRO-SPE-03-06-ARMES-LOURDES::secondaire\",\"label\":\"Tireur — Armes lourdes\",\"role\":\"secondaire\",\"guidance\":\"Lanceur léger, mitrailleuse portable, canon court ou arme anti-blindage simple.\",\"options\":[\"217\"]},{\"id\":\"PRO-SPE-03-07-TIR-TECHNO-MAGIQUE::principale\",\"label\":\"Tireur — Tir techno-magique\",\"role\":\"principale\",\"guidance\":\"Arme à munitions chargées, catalyseur de tir ou modulateur énergétique.\",\"options\":[\"WPN32 192\",\"WPN31 155\"]},{\"id\":\"PRO-SPE-03-07-TIR-TECHNO-MAGIQUE::secondaire\",\"label\":\"Tireur — Tir techno-magique\",\"role\":\"secondaire\",\"guidance\":\"Arme à munitions chargées, catalyseur de tir ou modulateur énergétique.\",\"options\":[\"212\"]},{\"id\":\"PRO-SPE-04-01-FANTASSIN-TACTIQUE::principale\",\"label\":\"Soldat — Fantassin tactique\",\"role\":\"principale\",\"guidance\":\"Fusil polyvalent, grenades utilitaires, kit de couverture.\",\"options\":[\"166 EXP3*2 UTL29\"]},{\"id\":\"PRO-SPE-04-01-FANTASSIN-TACTIQUE::secondaire\",\"label\":\"Soldat — Fantassin tactique\",\"role\":\"secondaire\",\"guidance\":\"Fusil polyvalent, grenades utilitaires, kit de couverture.\",\"options\":[\"EXP3\"]},{\"id\":\"PRO-SPE-04-02-COMMANDO::principale\",\"label\":\"Soldat — Commando\",\"role\":\"principale\",\"guidance\":\"Arme compacte, lame de combat, kit infiltration/assaut.\",\"options\":[\"WPN31 WPN13 31 24\",\"WPN31 WPN13 UTL47 62\"]},{\"id\":\"PRO-SPE-04-02-COMMANDO::secondaire\",\"label\":\"Soldat — Commando\",\"role\":\"secondaire\",\"guidance\":\"Arme compacte, lame de combat, kit infiltration/assaut.\",\"options\":[\"WPN4\"]},{\"id\":\"PRO-SPE-04-03-GRENADIER::principale\",\"label\":\"Soldat — Grenadier\",\"role\":\"principale\",\"guidance\":\"Lance-grenades léger, grenades d'entraînement ou charges contrôlées.\",\"options\":[\"186\",\"43 186\"]},{\"id\":\"PRO-SPE-04-03-GRENADIER::secondaire\",\"label\":\"Soldat — Grenadier\",\"role\":\"secondaire\",\"guidance\":\"Lance-grenades léger, grenades d'entraînement ou charges contrôlées.\",\"options\":[\"ARM50\"]},{\"id\":\"PRO-SPE-04-04-DEFENSEUR::principale\",\"label\":\"Soldat — Défenseur\",\"role\":\"principale\",\"guidance\":\"Bouclier tactique, armure légère renforcée ou module d'interception.\",\"options\":[\"WPN98\",\"ARM13\",\"WPN98 180\"]},{\"id\":\"PRO-SPE-04-04-DEFENSEUR::secondaire\",\"label\":\"Soldat — Défenseur\",\"role\":\"secondaire\",\"guidance\":\"Bouclier tactique, armure légère renforcée ou module d'interception.\",\"options\":[\"ARM65\"]},{\"id\":\"PRO-SPE-04-05-CHEF-D-ESCOUADE::principale\",\"label\":\"Soldat — Chef d'escouade\",\"role\":\"principale\",\"guidance\":\"Commlink tactique, balises d'ordre, interface de coordination.\",\"options\":[\"UTL49 UTL54*2 67\"]},{\"id\":\"PRO-SPE-04-05-CHEF-D-ESCOUADE::secondaire\",\"label\":\"Soldat — Chef d'escouade\",\"role\":\"secondaire\",\"guidance\":\"Commlink tactique, balises d'ordre, interface de coordination.\",\"options\":[\"UTL54\"]},{\"id\":\"PRO-SPE-04-06-COMBAT-MIXTE::principale\",\"label\":\"Soldat — Combat mixte\",\"role\":\"principale\",\"guidance\":\"Arme à distance et arme de mêlée secondaire améliorée.\",\"options\":[\"WPN31 WPN13 84\",\"WPN32 WPN13 84\",\"WPN45 WPN13 84\",\"WPN46 WPN13 84\"]},{\"id\":\"PRO-SPE-04-06-COMBAT-MIXTE::secondaire\",\"label\":\"Soldat — Combat mixte\",\"role\":\"secondaire\",\"guidance\":\"Arme à distance et arme de mêlée secondaire améliorée.\",\"options\":[\"WPN4\"]},{\"id\":\"PRO-SPE-04-07-ARMURE-LOURDE::principale\",\"label\":\"Soldat — Armure lourde\",\"role\":\"principale\",\"guidance\":\"Protection tactique renforcée, harnais d'armure ou plaques modulaires.\",\"options\":[\"ARM13\",\"175\",\"ARM11 MOD17\"]},{\"id\":\"PRO-SPE-04-07-ARMURE-LOURDE::secondaire\",\"label\":\"Soldat — Armure lourde\",\"role\":\"secondaire\",\"guidance\":\"Protection tactique renforcée, harnais d'armure ou plaques modulaires.\",\"options\":[\"ARM65\"]},{\"id\":\"PRO-SPE-05-01-MEDECINE-DE-TERRAIN::principale\",\"label\":\"Médecin — Médecine de terrain\",\"role\":\"principale\",\"guidance\":\"Kit de stabilisation rapide, injecteurs, pansements intelligents.\",\"options\":[\"UTL11 65 PHA2\"]},{\"id\":\"PRO-SPE-05-01-MEDECINE-DE-TERRAIN::secondaire\",\"label\":\"Médecin — Médecine de terrain\",\"role\":\"secondaire\",\"guidance\":\"Kit de stabilisation rapide, injecteurs, pansements intelligents.\",\"options\":[\"PHA3\"]},{\"id\":\"PRO-SPE-05-02-CHIRURGIEN::principale\",\"label\":\"Médecin — Chirurgien\",\"role\":\"principale\",\"guidance\":\"Outils chirurgicaux portables, scanner fin, module stérile.\",\"options\":[\"8 106 86\"]},{\"id\":\"PRO-SPE-05-02-CHIRURGIEN::secondaire\",\"label\":\"Médecin — Chirurgien\",\"role\":\"secondaire\",\"guidance\":\"Outils chirurgicaux portables, scanner fin, module stérile.\",\"options\":[\"UTL39\"]},{\"id\":\"PRO-SPE-05-03-XENOBIOLOGISTE::principale\",\"label\":\"Médecin — Xénobiologiste\",\"role\":\"principale\",\"guidance\":\"Échantillonneur, contenants scellés, analyseur biologique.\",\"options\":[\"UTL9 UTL42 15\"]},{\"id\":\"PRO-SPE-05-03-XENOBIOLOGISTE::secondaire\",\"label\":\"Médecin — Xénobiologiste\",\"role\":\"secondaire\",\"guidance\":\"Échantillonneur, contenants scellés, analyseur biologique.\",\"options\":[\"CLN9\"]},{\"id\":\"PRO-SPE-05-04-CRYOTECHNICIEN-MEDICAL::principale\",\"label\":\"Médecin — Cryotechnicien médical\",\"role\":\"principale\",\"guidance\":\"Interface cryo, outils de réveil, stabilisateur post-stase.\",\"options\":[\"69 88 117\"]},{\"id\":\"PRO-SPE-05-04-CRYOTECHNICIEN-MEDICAL::secondaire\",\"label\":\"Médecin — Cryotechnicien médical\",\"role\":\"secondaire\",\"guidance\":\"Interface cryo, outils de réveil, stabilisateur post-stase.\",\"options\":[\"CLN48\"]},{\"id\":\"PRO-SPE-05-05-ANTI-CONTAMINATION::principale\",\"label\":\"Médecin — Anti-contamination\",\"role\":\"principale\",\"guidance\":\"Kit de quarantaine, filtres, antidotes de base, scellés biologiques.\",\"options\":[\"CLN21 109 ARM6 21 109\"]},{\"id\":\"PRO-SPE-05-05-ANTI-CONTAMINATION::secondaire\",\"label\":\"Médecin — Anti-contamination\",\"role\":\"secondaire\",\"guidance\":\"Kit de quarantaine, filtres, antidotes de base, scellés biologiques.\",\"options\":[\"UTL39\"]},{\"id\":\"PRO-SPE-05-06-CYBERMEDECIN::principale\",\"label\":\"Médecin — Cybermédecin\",\"role\":\"principale\",\"guidance\":\"Outils prothétiques, connecteurs IAA/implants, sondes neuro-techniques.\",\"options\":[\"90 1 114\"]},{\"id\":\"PRO-SPE-05-06-CYBERMEDECIN::secondaire\",\"label\":\"Médecin — Cybermédecin\",\"role\":\"secondaire\",\"guidance\":\"Outils prothétiques, connecteurs IAA/implants, sondes neuro-techniques.\",\"options\":[\"1\"]},{\"id\":\"PRO-SPE-05-07-VITALISTE::principale\",\"label\":\"Médecin — Vitaliste\",\"role\":\"principale\",\"guidance\":\"Focus de soin énergétique, catalyseur vital, bandages conducteurs.\",\"options\":[\"3 42 25 MYS77\"]},{\"id\":\"PRO-SPE-05-07-VITALISTE::secondaire\",\"label\":\"Médecin — Vitaliste\",\"role\":\"secondaire\",\"guidance\":\"Focus de soin énergétique, catalyseur vital, bandages conducteurs.\",\"options\":[\"213\"]},{\"id\":\"PRO-SPE-06-01-EVOCATEUR::principale\",\"label\":\"Channeler — Évocateur\",\"role\":\"principale\",\"guidance\":\"Focus offensif, cristal de canalisation, catalyseur élémentaire ou matrice d’arsenal.\",\"options\":[\"MYS49 MYS67\",\"158\",\"153\",\"188\"]},{\"id\":\"PRO-SPE-06-01-EVOCATEUR::secondaire\",\"label\":\"Channeler — Évocateur\",\"role\":\"secondaire\",\"guidance\":\"Focus offensif, cristal de canalisation, catalyseur élémentaire ou matrice d’arsenal.\",\"options\":[\"212\"]},{\"id\":\"PRO-SPE-06-02-PRANISTE::principale\",\"label\":\"Channeler — Praniste\",\"role\":\"principale\",\"guidance\":\"Bracelets corporels, sceaux internes, catalyseur Prana.\",\"options\":[\"27 @Sceaux_internes 39\"]},{\"id\":\"PRO-SPE-06-02-PRANISTE::secondaire\",\"label\":\"Channeler — Praniste\",\"role\":\"secondaire\",\"guidance\":\"Bracelets corporels, sceaux internes, catalyseur Prana.\",\"options\":[\"213\"]},{\"id\":\"PRO-SPE-06-03-GARDIEN-DE-FLUX::principale\",\"label\":\"Channeler — Gardien de flux\",\"role\":\"principale\",\"guidance\":\"Focus défensif, talisman de barrière, stabilisateur de CAE.\",\"options\":[\"56 120 116\"]},{\"id\":\"PRO-SPE-06-03-GARDIEN-DE-FLUX::secondaire\",\"label\":\"Channeler — Gardien de flux\",\"role\":\"secondaire\",\"guidance\":\"Focus défensif, talisman de barrière, stabilisateur de CAE.\",\"options\":[\"212\"]},{\"id\":\"PRO-SPE-06-04-VITALISTE::principale\",\"label\":\"Channeler — Vitaliste\",\"role\":\"principale\",\"guidance\":\"Focus de soin, catalyseur organique, bandes de transfert énergétique.\",\"options\":[\"3 38 26\"]},{\"id\":\"PRO-SPE-06-04-VITALISTE::secondaire\",\"label\":\"Channeler — Vitaliste\",\"role\":\"secondaire\",\"guidance\":\"Focus de soin, catalyseur organique, bandes de transfert énergétique.\",\"options\":[\"MYS77\"]},{\"id\":\"PRO-SPE-06-05-DISSIPATEUR::principale\",\"label\":\"Channeler — Dissipateur\",\"role\":\"principale\",\"guidance\":\"Outil de rupture de flux, anneau de dissipation, jauge d'instabilité.\",\"options\":[\"105 20 76\"]},{\"id\":\"PRO-SPE-06-05-DISSIPATEUR::secondaire\",\"label\":\"Channeler — Dissipateur\",\"role\":\"secondaire\",\"guidance\":\"Outil de rupture de flux, anneau de dissipation, jauge d'instabilité.\",\"options\":[\"MYS70\"]},{\"id\":\"PRO-SPE-06-06-SURCHARGE::principale\",\"label\":\"Channeler — Surchargé\",\"role\":\"principale\",\"guidance\":\"Régulateur instable, limiteur d'urgence, catalyseur renforcé.\",\"options\":[\"100 81 40\"]},{\"id\":\"PRO-SPE-06-06-SURCHARGE::secondaire\",\"label\":\"Channeler — Surchargé\",\"role\":\"secondaire\",\"guidance\":\"Régulateur instable, limiteur d'urgence, catalyseur renforcé.\",\"options\":[\"215\"]},{\"id\":\"PRO-SPE-06-07-INVOCATEUR::principale\",\"label\":\"Channeler — Invocateur\",\"role\":\"principale\",\"guidance\":\"Relique d'ancrage, pacte scellé, matrice d'invocation mineure.\",\"options\":[\"102 @pacte_scellé 83\"]},{\"id\":\"PRO-SPE-06-07-INVOCATEUR::secondaire\",\"label\":\"Channeler — Invocateur\",\"role\":\"secondaire\",\"guidance\":\"Relique d'ancrage, pacte scellé, matrice d'invocation mineure.\",\"options\":[\"212\"]},{\"id\":\"PRO-SPE-07-01-CATALYSEURS::principale\",\"label\":\"Techno-mage — Catalyseurs\",\"role\":\"principale\",\"guidance\":\"Catalyseur modulable, batteries de charge, outils de conversion.\",\"options\":[\"37 BAT3 48 BAT3\"]},{\"id\":\"PRO-SPE-07-01-CATALYSEURS::secondaire\",\"label\":\"Techno-mage — Catalyseurs\",\"role\":\"secondaire\",\"guidance\":\"Catalyseur modulable, batteries de charge, outils de conversion.\",\"options\":[\"BAT1\"]},{\"id\":\"PRO-SPE-07-02-ARMEMENT-TECHNO-MAGIQUE::principale\",\"label\":\"Techno-mage — Armement techno-magique\",\"role\":\"principale\",\"guidance\":\"Arme hybride légère, modulateur de munitions ou amplificateur de lame.\",\"options\":[\"WPN13 137\",\"WPN32 192\",\"WPN14 137\"]},{\"id\":\"PRO-SPE-07-02-ARMEMENT-TECHNO-MAGIQUE::secondaire\",\"label\":\"Techno-mage — Armement techno-magique\",\"role\":\"secondaire\",\"guidance\":\"Arme hybride légère, modulateur de munitions ou amplificateur de lame.\",\"options\":[\"7\"]},{\"id\":\"PRO-SPE-07-03-CHAMPS-ET-BOUCLIERS::principale\",\"label\":\"Techno-mage — Champs et boucliers\",\"role\":\"principale\",\"guidance\":\"Projecteur de champ léger, générateur CAE ou plaques énergétiques.\",\"options\":[\"134\",\"171\",\"199\"]},{\"id\":\"PRO-SPE-07-03-CHAMPS-ET-BOUCLIERS::secondaire\",\"label\":\"Techno-mage — Champs et boucliers\",\"role\":\"secondaire\",\"guidance\":\"Projecteur de champ léger, générateur CAE ou plaques énergétiques.\",\"options\":[\"215\"]},{\"id\":\"PRO-SPE-07-04-ARTEFACTS::principale\",\"label\":\"Techno-mage — Artefacts\",\"role\":\"principale\",\"guidance\":\"Kit d'identification, gants isolants, boîtier de confinement.\",\"options\":[\"63 4 47\"]},{\"id\":\"PRO-SPE-07-04-ARTEFACTS::secondaire\",\"label\":\"Techno-mage — Artefacts\",\"role\":\"secondaire\",\"guidance\":\"Kit d'identification, gants isolants, boîtier de confinement.\",\"options\":[\"4\"]},{\"id\":\"PRO-SPE-07-05-MODULES-DE-VAISSEAU::principale\",\"label\":\"Techno-mage — Modules de vaisseau\",\"role\":\"principale\",\"guidance\":\"Interface module, outils d'énergie hybride, schémas de câblage.\",\"options\":[\"6 89 @schémas 211\"]},{\"id\":\"PRO-SPE-07-05-MODULES-DE-VAISSEAU::secondaire\",\"label\":\"Techno-mage — Modules de vaisseau\",\"role\":\"secondaire\",\"guidance\":\"Interface module, outils d'énergie hybride, schémas de câblage.\",\"options\":[\"211\"]},{\"id\":\"PRO-SPE-07-06-RITUELS-TECHNIQUES::principale\",\"label\":\"Techno-mage — Rituels techniques\",\"role\":\"principale\",\"guidance\":\"Craies conductrices, balises de cercle, stabilisateurs de procédure.\",\"options\":[\"MYS65 MYS79 MYS66\"]},{\"id\":\"PRO-SPE-07-06-RITUELS-TECHNIQUES::secondaire\",\"label\":\"Techno-mage — Rituels techniques\",\"role\":\"secondaire\",\"guidance\":\"Craies conductrices, balises de cercle, stabilisateurs de procédure.\",\"options\":[\"MYS65\"]},{\"id\":\"PRO-SPE-07-07-SURCHARGE-CONTROLEE::principale\",\"label\":\"Techno-mage — Surcharge contrôlée\",\"role\":\"principale\",\"guidance\":\"Régulateur de surcharge, dissipateur d'urgence, catalyseur à verrou.\",\"options\":[\"101 54 41\"]},{\"id\":\"PRO-SPE-07-07-SURCHARGE-CONTROLEE::secondaire\",\"label\":\"Techno-mage — Surcharge contrôlée\",\"role\":\"secondaire\",\"guidance\":\"Régulateur de surcharge, dissipateur d'urgence, catalyseur à verrou.\",\"options\":[\"215\"]},{\"id\":\"PRO-SPE-08-01-REPARATEUR-DE-CRISE::principale\",\"label\":\"Ingénieur — Réparateur de crise\",\"role\":\"principale\",\"guidance\":\"Outils rapides, mousse de colmatage, soudeur portable.\",\"options\":[\"UTL1 CLN46 115\"]},{\"id\":\"PRO-SPE-08-01-REPARATEUR-DE-CRISE::secondaire\",\"label\":\"Ingénieur — Réparateur de crise\",\"role\":\"secondaire\",\"guidance\":\"Outils rapides, mousse de colmatage, soudeur portable.\",\"options\":[\"CLN46\"]},{\"id\":\"PRO-SPE-08-02-MODULES-DE-VAISSEAU::principale\",\"label\":\"Ingénieur — Modules de vaisseau\",\"role\":\"principale\",\"guidance\":\"Kit module, câbles lourds, interface maintenance vaisseau.\",\"options\":[\"79 29 6 UTL1\"]},{\"id\":\"PRO-SPE-08-02-MODULES-DE-VAISSEAU::secondaire\",\"label\":\"Ingénieur — Modules de vaisseau\",\"role\":\"secondaire\",\"guidance\":\"Kit module, câbles lourds, interface maintenance vaisseau.\",\"options\":[\"211\"]},{\"id\":\"PRO-SPE-08-03-DRONES::principale\",\"label\":\"Ingénieur — Drones\",\"role\":\"principale\",\"guidance\":\"Mini-drone utilitaire ou châssis de drone incomplet.\",\"options\":[\"189\",\"44\"]},{\"id\":\"PRO-SPE-08-03-DRONES::secondaire\",\"label\":\"Ingénieur — Drones\",\"role\":\"secondaire\",\"guidance\":\"Mini-drone utilitaire ou châssis de drone incomplet.\",\"options\":[\"214\"]},{\"id\":\"PRO-SPE-08-04-ROBOTIQUE::principale\",\"label\":\"Ingénieur — Robotique\",\"role\":\"principale\",\"guidance\":\"Outils robotiques, pièces de servomoteur, interface corps IAA.\",\"options\":[\"91 112 68\"]},{\"id\":\"PRO-SPE-08-04-ROBOTIQUE::secondaire\",\"label\":\"Ingénieur — Robotique\",\"role\":\"secondaire\",\"guidance\":\"Outils robotiques, pièces de servomoteur, interface corps IAA.\",\"options\":[\"211\"]},{\"id\":\"PRO-SPE-08-05-SABOTEUR::principale\",\"label\":\"Ingénieur — Saboteur\",\"role\":\"principale\",\"guidance\":\"Charges contrôlées, outils de neutralisation, pièges mécaniques simples.\",\"options\":[\"43 80 UTL62\"]},{\"id\":\"PRO-SPE-08-05-SABOTEUR::secondaire\",\"label\":\"Ingénieur — Saboteur\",\"role\":\"secondaire\",\"guidance\":\"Charges contrôlées, outils de neutralisation, pièges mécaniques simples.\",\"options\":[\"214\"]},{\"id\":\"PRO-SPE-08-06-CONSTRUCTEUR-DE-TERRAIN::principale\",\"label\":\"Ingénieur — Constructeur de terrain\",\"role\":\"principale\",\"guidance\":\"Kit d'abri, ancrages, imprimante de terrain limitée ou plaques légères.\",\"options\":[\"UTL8 19 179\",\"UTL8 19 200\"]},{\"id\":\"PRO-SPE-08-06-CONSTRUCTEUR-DE-TERRAIN::secondaire\",\"label\":\"Ingénieur — Constructeur de terrain\",\"role\":\"secondaire\",\"guidance\":\"Kit d'abri, ancrages, imprimante de terrain limitée ou plaques légères.\",\"options\":[\"UTL29\"]},{\"id\":\"PRO-SPE-08-07-ARMURIER::principale\",\"label\":\"Ingénieur — Armurier\",\"role\":\"principale\",\"guidance\":\"Outils d'armurier, pièces d'armes, kit de modification simple.\",\"options\":[\"87 94 78\"]},{\"id\":\"PRO-SPE-08-07-ARMURIER::secondaire\",\"label\":\"Ingénieur — Armurier\",\"role\":\"secondaire\",\"guidance\":\"Outils d'armurier, pièces d'armes, kit de modification simple.\",\"options\":[\"UTL1\"]},{\"id\":\"PRO-SPE-09-01-PILOTE-DE-NAVETTE::principale\",\"label\":\"Pilote — Pilote de navette\",\"role\":\"principale\",\"guidance\":\"Interface navette, carte de procédures, combinaison de vol renforcée.\",\"options\":[\"70 @procédures_navette 129\"]},{\"id\":\"PRO-SPE-09-01-PILOTE-DE-NAVETTE::secondaire\",\"label\":\"Pilote — Pilote de navette\",\"role\":\"secondaire\",\"guidance\":\"Interface navette, carte de procédures, combinaison de vol renforcée.\",\"options\":[\"@procédures_navette\"]},{\"id\":\"PRO-SPE-09-02-PILOTE-DE-CHASSE::principale\",\"label\":\"Pilote — Pilote de chasse\",\"role\":\"principale\",\"guidance\":\"Interface réflexe, casque de visée, harnais anti-G.\",\"options\":[\"72 34 58\"]},{\"id\":\"PRO-SPE-09-02-PILOTE-DE-CHASSE::secondaire\",\"label\":\"Pilote — Pilote de chasse\",\"role\":\"secondaire\",\"guidance\":\"Interface réflexe, casque de visée, harnais anti-G.\",\"options\":[\"@procédures_chasse\"]},{\"id\":\"PRO-SPE-09-03-MAN-UVRES-D-EVASION::principale\",\"label\":\"Pilote — Manœuvres d'évasion\",\"role\":\"principale\",\"guidance\":\"Module d'alerte trajectoire, simulateur personnel, capteurs de collision.\",\"options\":[\"13 @Simulateur_de_trajectoire 32\"]},{\"id\":\"PRO-SPE-09-03-MAN-UVRES-D-EVASION::secondaire\",\"label\":\"Pilote — Manœuvres d'évasion\",\"role\":\"secondaire\",\"guidance\":\"Module d'alerte trajectoire, simulateur personnel, capteurs de collision.\",\"options\":[\"@procédures_évasion\"]},{\"id\":\"PRO-SPE-09-04-AS-DU-CRASH-CONTROLE::principale\",\"label\":\"Pilote — As du crash contrôlé\",\"role\":\"principale\",\"guidance\":\"Kit d'urgence cockpit, balises d'impact, harnais de survie crash.\",\"options\":[\"UTL11 UTL54 22 60\"]},{\"id\":\"PRO-SPE-09-04-AS-DU-CRASH-CONTROLE::secondaire\",\"label\":\"Pilote — As du crash contrôlé\",\"role\":\"secondaire\",\"guidance\":\"Kit d'urgence cockpit, balises d'impact, harnais de survie crash.\",\"options\":[\"@procédures_crash\"]},{\"id\":\"PRO-SPE-09-05-COMBAT-EMBARQUE::principale\",\"label\":\"Pilote — Combat embarqué\",\"role\":\"principale\",\"guidance\":\"Interface armement secondaire, viseur embarqué, protocole tourelles.\",\"options\":[\"66 125 @protocole_tourelles\"]},{\"id\":\"PRO-SPE-09-05-COMBAT-EMBARQUE::secondaire\",\"label\":\"Pilote — Combat embarqué\",\"role\":\"secondaire\",\"guidance\":\"Interface armement secondaire, viseur embarqué, protocole tourelles.\",\"options\":[\"@protocole_tourelles\"]},{\"id\":\"PRO-SPE-09-06-PILOTAGE-ASSISTE-PAR-XIREA::principale\",\"label\":\"Pilote — Pilotage assisté par Xirea\",\"role\":\"principale\",\"guidance\":\"Clé d'accès IA, module de dialogue cockpit, protocole assisté.\",\"options\":[\"@clé_IA @Dialogue_cockpit @protocole_assisté\"]},{\"id\":\"PRO-SPE-09-06-PILOTAGE-ASSISTE-PAR-XIREA::secondaire\",\"label\":\"Pilote — Pilotage assisté par Xirea\",\"role\":\"secondaire\",\"guidance\":\"Clé d'accès IA, module de dialogue cockpit, protocole assisté.\",\"options\":[\"@protocole_assisté\"]},{\"id\":\"PRO-SPE-09-07-VEHICULES-TERRESTRES::principale\",\"label\":\"Pilote — Véhicules terrestres\",\"role\":\"principale\",\"guidance\":\"Interface rover/moto, outils de terrain, harnais de conduite hostile.\",\"options\":[\"73 UTL1 59\"]},{\"id\":\"PRO-SPE-09-07-VEHICULES-TERRESTRES::secondaire\",\"label\":\"Pilote — Véhicules terrestres\",\"role\":\"secondaire\",\"guidance\":\"Interface rover/moto, outils de terrain, harnais de conduite hostile.\",\"options\":[\"@procédures_rover\"]},{\"id\":\"PRO-SPE-10-01-PIRATAGE-OFFENSIF::principale\",\"label\":\"Interfaceur — Piratage offensif\",\"role\":\"principale\",\"guidance\":\"Deck d'intrusion, scripts d'attaque, clés de forçage.\",\"options\":[\"50 @Scripts 46\"]},{\"id\":\"PRO-SPE-10-01-PIRATAGE-OFFENSIF::secondaire\",\"label\":\"Interfaceur — Piratage offensif\",\"role\":\"secondaire\",\"guidance\":\"Deck d'intrusion, scripts d'attaque, clés de forçage.\",\"options\":[\"211\"]},{\"id\":\"PRO-SPE-10-02-DEFENSE-NUMERIQUE::principale\",\"label\":\"Interfaceur — Défense numérique\",\"role\":\"principale\",\"guidance\":\"Pare-feu portable, routines de défense, analyseur d'intrusion.\",\"options\":[\"@Pare-feu_personnel @Routine_de_défense @Moniteur_d’intégrité\"]},{\"id\":\"PRO-SPE-10-02-DEFENSE-NUMERIQUE::secondaire\",\"label\":\"Interfaceur — Défense numérique\",\"role\":\"secondaire\",\"guidance\":\"Pare-feu portable, routines de défense, analyseur d'intrusion.\",\"options\":[\"@Routine_simple\"]},{\"id\":\"PRO-SPE-10-03-DIALOGUE-IAA::principale\",\"label\":\"Interfaceur — Dialogue IAA\",\"role\":\"principale\",\"guidance\":\"Interface sociale IAA, protocole de traduction émotionnelle, logs relationnels.\",\"options\":[\"@Module_social_IAA @traduction_émotionnelle @logs UTL55\"]},{\"id\":\"PRO-SPE-10-03-DIALOGUE-IAA::secondaire\",\"label\":\"Interfaceur — Dialogue IAA\",\"role\":\"secondaire\",\"guidance\":\"Interface sociale IAA, protocole de traduction émotionnelle, logs relationnels.\",\"options\":[\"@logs\"]},{\"id\":\"PRO-SPE-10-04-XIREA-PROFOND::principale\",\"label\":\"Interfaceur — Xirea profond\",\"role\":\"principale\",\"guidance\":\"Clé d'accès limitée, terminal sécurisé, protocole de dialogue Xirea.\",\"options\":[\"@clé_limitée 123 @protocole_Xirea\"]},{\"id\":\"PRO-SPE-10-04-XIREA-PROFOND::secondaire\",\"label\":\"Interfaceur — Xirea profond\",\"role\":\"secondaire\",\"guidance\":\"Clé d'accès limitée, terminal sécurisé, protocole de dialogue Xirea.\",\"options\":[\"@protocole_Xirea\"]},{\"id\":\"PRO-SPE-10-05-DRONES-LOGICIELS::principale\",\"label\":\"Interfaceur — Drones logiciels\",\"role\":\"principale\",\"guidance\":\"Agents logiciels, routines autonomes, espace de calcul personnel.\",\"options\":[\"@Agents_logiciels @Routine_autonome @Quota_de_calcul\"]},{\"id\":\"PRO-SPE-10-05-DRONES-LOGICIELS::secondaire\",\"label\":\"Interfaceur — Drones logiciels\",\"role\":\"secondaire\",\"guidance\":\"Agents logiciels, routines autonomes, espace de calcul personnel.\",\"options\":[\"@Routine_simple\"]},{\"id\":\"PRO-SPE-10-06-GUERRE-ELECTRONIQUE::principale\",\"label\":\"Interfaceur — Guerre électronique\",\"role\":\"principale\",\"guidance\":\"Brouilleur léger, capteurs passifs, analyseur de signal.\",\"options\":[\"28 33 17\"]},{\"id\":\"PRO-SPE-10-06-GUERRE-ELECTRONIQUE::secondaire\",\"label\":\"Interfaceur — Guerre électronique\",\"role\":\"secondaire\",\"guidance\":\"Brouilleur léger, capteurs passifs, analyseur de signal.\",\"options\":[\"214\"]},{\"id\":\"PRO-SPE-10-07-INTERFACE-TECHNO-MAGIQUE::principale\",\"label\":\"Interfaceur — Interface techno-magique\",\"role\":\"principale\",\"guidance\":\"Convertisseur signal/flux, sonde hybride, pare-feu techno-magique.\",\"options\":[\"49 10 @Pare-feu_hybride\"]},{\"id\":\"PRO-SPE-10-07-INTERFACE-TECHNO-MAGIQUE::secondaire\",\"label\":\"Interfaceur — Interface techno-magique\",\"role\":\"secondaire\",\"guidance\":\"Convertisseur signal/flux, sonde hybride, pare-feu techno-magique.\",\"options\":[\"10\"]},{\"id\":\"PRO-SPE-11-01-SURVIVALISTE-PLANETAIRE::principale\",\"label\":\"Explorateur — Survivaliste planétaire\",\"role\":\"principale\",\"guidance\":\"Kit de survie avancé, filtre, allume-feu, couverture thermique.\",\"options\":[\"UTL19 UTL23 UTL30 UTL23 UTL30 CLN48\"]},{\"id\":\"PRO-SPE-11-01-SURVIVALISTE-PLANETAIRE::secondaire\",\"label\":\"Explorateur — Survivaliste planétaire\",\"role\":\"secondaire\",\"guidance\":\"Kit de survie avancé, filtre, allume-feu, couverture thermique.\",\"options\":[\"UTL23\"]},{\"id\":\"PRO-SPE-11-02-RECONNAISSANCE::principale\",\"label\":\"Explorateur — Reconnaissance\",\"role\":\"principale\",\"guidance\":\"Camouflage léger, jumelles/scanner discret, balises silencieuses.\",\"options\":[\"31 181 24\",\"31 206 24\"]},{\"id\":\"PRO-SPE-11-02-RECONNAISSANCE::secondaire\",\"label\":\"Explorateur — Reconnaissance\",\"role\":\"secondaire\",\"guidance\":\"Camouflage léger, jumelles/scanner discret, balises silencieuses.\",\"options\":[\"UTL54\"]},{\"id\":\"PRO-SPE-11-03-CARTOGRAPHE::principale\",\"label\":\"Explorateur — Cartographe\",\"role\":\"principale\",\"guidance\":\"Drone cartographique simple, balises de route, module de carte.\",\"options\":[\"55 UTL54 UTL15\"]},{\"id\":\"PRO-SPE-11-03-CARTOGRAPHE::secondaire\",\"label\":\"Explorateur — Cartographe\",\"role\":\"secondaire\",\"guidance\":\"Drone cartographique simple, balises de route, module de carte.\",\"options\":[\"UTL54\"]},{\"id\":\"PRO-SPE-11-04-XENOPISTE::principale\",\"label\":\"Explorateur — Xénopiste\",\"role\":\"principale\",\"guidance\":\"Kit de pistage, pièges non létaux, analyseur de traces.\",\"options\":[\"97 96 18\"]},{\"id\":\"PRO-SPE-11-04-XENOPISTE::secondaire\",\"label\":\"Explorateur — Xénopiste\",\"role\":\"secondaire\",\"guidance\":\"Kit de pistage, pièges non létaux, analyseur de traces.\",\"options\":[\"220\"]},{\"id\":\"PRO-SPE-11-05-PRELEVEUR-SCIENTIFIQUE::principale\",\"label\":\"Explorateur — Préleveur scientifique\",\"role\":\"principale\",\"guidance\":\"Kit d'échantillons, contenants stériles, scanner de terrain.\",\"options\":[\"UTL9 CLN9 9\"]},{\"id\":\"PRO-SPE-11-05-PRELEVEUR-SCIENTIFIQUE::secondaire\",\"label\":\"Explorateur — Préleveur scientifique\",\"role\":\"secondaire\",\"guidance\":\"Kit d'échantillons, contenants stériles, scanner de terrain.\",\"options\":[\"CLN9\"]},{\"id\":\"PRO-SPE-11-06-SCANNEUR-D-ANOMALIES::principale\",\"label\":\"Explorateur — Scanneur d'anomalies\",\"role\":\"principale\",\"guidance\":\"Détecteur d'anomalie, jauge de flux, balises de mesure.\",\"options\":[\"51 75 23\"]},{\"id\":\"PRO-SPE-11-06-SCANNEUR-D-ANOMALIES::secondaire\",\"label\":\"Explorateur — Scanneur d'anomalies\",\"role\":\"secondaire\",\"guidance\":\"Détecteur d'anomalie, jauge de flux, balises de mesure.\",\"options\":[\"MYS71\"]},{\"id\":\"PRO-SPE-11-07-COLONISATION-AVANCEE::principale\",\"label\":\"Explorateur — Colonisation avancée\",\"role\":\"principale\",\"guidance\":\"Kit d'analyse sol/eau, graines tests, module d'habitabilité.\",\"options\":[\"14 5 @Contrôle_d’habitabilité UTL9\"]},{\"id\":\"PRO-SPE-11-07-COLONISATION-AVANCEE::secondaire\",\"label\":\"Explorateur — Colonisation avancée\",\"role\":\"secondaire\",\"guidance\":\"Kit d'analyse sol/eau, graines tests, module d'habitabilité.\",\"options\":[\"5\"]},{\"id\":\"PRO-SPE-12-01-COMMANDANT::principale\",\"label\":\"Émissaire — Commandant\",\"role\":\"principale\",\"guidance\":\"Interface de commandement, codes d'ordre, insigne ou accréditation d'autorité.\",\"options\":[\"67 @codes_ordre @insigne\",\"67 @codes_ordre @accréditation\"]},{\"id\":\"PRO-SPE-12-01-COMMANDANT::secondaire\",\"label\":\"Émissaire — Commandant\",\"role\":\"secondaire\",\"guidance\":\"Interface de commandement, codes d'ordre, insigne ou accréditation d'autorité.\",\"options\":[\"@accréditation_mineure\"]},{\"id\":\"PRO-SPE-12-02-NEGOCIATEUR::principale\",\"label\":\"Émissaire — Négociateur\",\"role\":\"principale\",\"guidance\":\"Traducteur avancé, dossier diplomatique, tenue protocolaire.\",\"options\":[\"@Lexique_expert @dossier_diplomatique UTL38\"]},{\"id\":\"PRO-SPE-12-02-NEGOCIATEUR::secondaire\",\"label\":\"Émissaire — Négociateur\",\"role\":\"secondaire\",\"guidance\":\"Traducteur avancé, dossier diplomatique, tenue protocolaire.\",\"options\":[\"@dossier_diplomatique\"]},{\"id\":\"PRO-SPE-12-03-MARCHAND::principale\",\"label\":\"Émissaire — Marchand\",\"role\":\"principale\",\"guidance\":\"Terminal commercial, contrats vierges, base de prix et troc.\",\"options\":[\"UTL55 @contrats @base_prix\"]},{\"id\":\"PRO-SPE-12-03-MARCHAND::secondaire\",\"label\":\"Émissaire — Marchand\",\"role\":\"secondaire\",\"guidance\":\"Terminal commercial, contrats vierges, base de prix et troc.\",\"options\":[\"@base_prix\"]},{\"id\":\"PRO-SPE-12-04-MANIPULATEUR::principale\",\"label\":\"Émissaire — Manipulateur\",\"role\":\"principale\",\"guidance\":\"Faux dossiers, module de voix, outils de discrétion sociale.\",\"options\":[\"@faux_dossiers 126 53\"]},{\"id\":\"PRO-SPE-12-04-MANIPULATEUR::secondaire\",\"label\":\"Émissaire — Manipulateur\",\"role\":\"secondaire\",\"guidance\":\"Faux dossiers, module de voix, outils de discrétion sociale.\",\"options\":[\"@dossier_couverture\"]},{\"id\":\"PRO-SPE-12-05-MENEUR-INSPIRANT::principale\",\"label\":\"Émissaire — Meneur inspirant\",\"role\":\"principale\",\"guidance\":\"Commlink de groupe, symbole fédérateur, module de moral.\",\"options\":[\"UTL49 @symbole @Coordination_morale\"]},{\"id\":\"PRO-SPE-12-05-MENEUR-INSPIRANT::secondaire\",\"label\":\"Émissaire — Meneur inspirant\",\"role\":\"secondaire\",\"guidance\":\"Commlink de groupe, symbole fédérateur, module de moral.\",\"options\":[\"@symbole\"]},{\"id\":\"PRO-SPE-12-06-PREMIER-CONTACT::principale\",\"label\":\"Émissaire — Premier contact\",\"role\":\"principale\",\"guidance\":\"Traducteur culturel, protocole non-humain, kit d'offrandes ou d'échantillons.\",\"options\":[\"@Guide_culturel @protocole_non_humain @offrandes\",\"@Guide_culturel @protocole_non_humain UTL9\"]},{\"id\":\"PRO-SPE-12-06-PREMIER-CONTACT::secondaire\",\"label\":\"Émissaire — Premier contact\",\"role\":\"secondaire\",\"guidance\":\"Traducteur culturel, protocole non-humain, kit d'offrandes ou d'échantillons.\",\"options\":[\"@protocole_non_humain\"]},{\"id\":\"PRO-SPE-12-07-AGENT-POLITIQUE::principale\",\"label\":\"Émissaire — Agent politique\",\"role\":\"principale\",\"guidance\":\"Dossiers de faction, sceaux administratifs, outils de propagande.\",\"options\":[\"@dossiers_faction @sceaux @Dossier_de_campagne\"]},{\"id\":\"PRO-SPE-12-07-AGENT-POLITIQUE::secondaire\",\"label\":\"Émissaire — Agent politique\",\"role\":\"secondaire\",\"guidance\":\"Dossiers de faction, sceaux administratifs, outils de propagande.\",\"options\":[\"@dossier_faction\"]}]");
+var creation_grants_default = /*#__PURE__*/ JSON.parse("[{\"id\":\"base\",\"role\":\"Commun\",\"label\":\"Réveil\",\"guidance\":\"Matériel personnel et deux rations. Le badge ne crée aucun droit.\",\"options\":[\"130 UTL55 ALM3*2 UTL57 229\"]},{\"id\":\"tenue\",\"role\":\"Commun\",\"label\":\"Tenue\",\"guidance\":\"Une tenue distincte de la combinaison de survie.\",\"options\":[\"UTL33\",\"136\"]},{\"id\":\"choix\",\"role\":\"Commun\",\"label\":\"Arme légère\",\"guidance\":\"Arme légère ou levier de bris comme outil dangereux improvisé avec accord explicite du MJ.\",\"options\":[\"WPN31\",\"WPN4\",\"127\",\"WPN5\",\"WPN83*3\",\"194\"]},{\"id\":\"CRE-PRO-001-CIVIL-ORDINAIRE::profil\",\"label\":\"Civil ordinaire\",\"role\":\"profil\",\"guidance\":\"Objet personnel, contact civil, souvenir utile\",\"options\":[\"@objet_personnel\",\"@contact_civil\",\"@souvenir_utile\"]},{\"id\":\"CRE-PRO-002-ELEVE-PRIMAIRE::profil\",\"label\":\"Élève primaire\",\"role\":\"profil\",\"guidance\":\"Mascotte sociale, petit objet caché\",\"options\":[\"@mascotte_sociale\",\"@petit_objet_caché\"]},{\"id\":\"CRE-PRO-003-COLLEGIEN::profil\",\"label\":\"Collégien\",\"role\":\"profil\",\"guidance\":\"Tablette scolaire, accès éducatif\",\"options\":[\"UTL55\",\"@accès_éducatif\"]},{\"id\":\"CRE-PRO-004-LYCEEN::profil\",\"label\":\"Lycéen\",\"role\":\"profil\",\"guidance\":\"Dossier scolaire, groupe d’amis\",\"options\":[\"@dossier_scolaire\",\"@groupe_amis\"]},{\"id\":\"CRE-PRO-005-ETUDIANT-SUPERIEUR::profil\",\"label\":\"Étudiant supérieur\",\"role\":\"profil\",\"guidance\":\"Spécialité universitaire, mentor\",\"options\":[\"@spécialité_universitaire\",\"@mentor\"]},{\"id\":\"CRE-PRO-006-JEUNE-PRODIGE::profil\",\"label\":\"Jeune prodige\",\"role\":\"profil\",\"guidance\":\"Réputation de génie, prototype\",\"options\":[\"@réputation\",\"@prototype\"]},{\"id\":\"CRE-PRO-007-PROFESSEUR-ENSEIGNANT::profil\",\"label\":\"Professeur / enseignant\",\"role\":\"profil\",\"guidance\":\"Réseau d’élèves ou de collègues\",\"options\":[\"@réseau_élèves\",\"@réseau_collègues\"]},{\"id\":\"CRE-PRO-008-APPRENTI-STAGIAIRE::profil\",\"label\":\"Apprenti / stagiaire\",\"role\":\"profil\",\"guidance\":\"Maître d’apprentissage, accès atelier\",\"options\":[\"@maître_apprentissage\",\"@accès_atelier\"]},{\"id\":\"CRE-PRO-009-ORPHELIN-D-EVACUATION::profil\",\"label\":\"Orphelin d’évacuation\",\"role\":\"profil\",\"guidance\":\"Sympathie de l’équipage, objet familial\",\"options\":[\"@sympathie_équipage\",\"@objet_familial\"]},{\"id\":\"CRE-PRO-010-PILOTE::profil\",\"label\":\"Pilote\",\"role\":\"profil\",\"guidance\":\"Licence, combinaison de vol\",\"options\":[\"@licence\",\"121\"]},{\"id\":\"CRE-PRO-011-NAVIGATEUR-SPATIAL::profil\",\"label\":\"Navigateur spatial\",\"role\":\"profil\",\"guidance\":\"Cartes stellaires\",\"options\":[\"@cartes_stellaires\"]},{\"id\":\"CRE-PRO-012-ASTRO-NAVIGATEUR::profil\",\"label\":\"Astro-navigateur\",\"role\":\"profil\",\"guidance\":\"Cartes anormales, intuition des flux\",\"options\":[\"@cartes_anormales\",\"@intuition_flux\"]},{\"id\":\"CRE-PRO-013-TECHNICIEN-DE-CRYOSTASE::profil\",\"label\":\"Technicien de cryostase\",\"role\":\"profil\",\"guidance\":\"Accès capsules, outils cryo\",\"options\":[\"@accès_capsules\",\"88\"]},{\"id\":\"CRE-PRO-014-OPERATEUR-SYSTEMES::profil\",\"label\":\"Opérateur systèmes\",\"role\":\"profil\",\"guidance\":\"Terminal personnel, codes mineurs\",\"options\":[\"UTL55\",\"@codes_mineurs\"]},{\"id\":\"CRE-PRO-015-RESPONSABLE-LOGISTIQUE::profil\",\"label\":\"Responsable logistique\",\"role\":\"profil\",\"guidance\":\"Accès soute, inventaire caché\",\"options\":[\"@accès_soute\",\"@inventaire_caché\"]},{\"id\":\"CRE-PRO-016-TRANSPORTEUR-CONVOYEUR::profil\",\"label\":\"Transporteur / convoyeur\",\"role\":\"profil\",\"guidance\":\"Ancienne cargaison, contacts de fret\",\"options\":[\"@ancienne_cargaison\",\"@contacts_fret\"]},{\"id\":\"CRE-PRO-017-MEDECIN::profil\",\"label\":\"Médecin\",\"role\":\"profil\",\"guidance\":\"Trousse avancée, accès dossiers médicaux\",\"options\":[\"UTL11 107 CLN9\",\"@accès_dossiers_médicaux\"]},{\"id\":\"CRE-PRO-018-CHIRURGIEN::profil\",\"label\":\"Chirurgien\",\"role\":\"profil\",\"guidance\":\"Outils chirurgicaux\",\"options\":[\"8\"]},{\"id\":\"CRE-PRO-019-INFIRMIER-SECOURISTE::profil\",\"label\":\"Infirmier / secouriste\",\"role\":\"profil\",\"guidance\":\"Kit de terrain\",\"options\":[\"UTL11\"]},{\"id\":\"CRE-PRO-020-BIOLOGISTE::profil\",\"label\":\"Biologiste\",\"role\":\"profil\",\"guidance\":\"Échantillonneur, notes de recherche\",\"options\":[\"UTL9\",\"@notes_recherche\"]},{\"id\":\"CRE-PRO-021-XENOBIOLOGISTE::profil\",\"label\":\"Xénobiologiste\",\"role\":\"profil\",\"guidance\":\"Base de données alien\",\"options\":[\"@base_alien\"]},{\"id\":\"CRE-PRO-022-BOTANISTE-AGRONOME::profil\",\"label\":\"Botaniste / agronome\",\"role\":\"profil\",\"guidance\":\"Graines, protocole agricole\",\"options\":[\"5\",\"@protocole_agricole\"]},{\"id\":\"CRE-PRO-023-COLONISATEUR::profil\",\"label\":\"Colonisateur\",\"role\":\"profil\",\"guidance\":\"Plan de colonie\",\"options\":[\"@plan_colonie\"]},{\"id\":\"CRE-PRO-024-PSYCHOLOGUE-PSYCHIATRE::profil\",\"label\":\"Psychologue / psychiatre\",\"role\":\"profil\",\"guidance\":\"Dossiers comportementaux, protocole de crise\",\"options\":[\"@dossiers_comportementaux\",\"@protocole_crise\"]},{\"id\":\"CRE-PRO-025-PATIENT-EXPERIMENTAL-COBAYE::profil\",\"label\":\"Patient expérimental / cobaye\",\"role\":\"profil\",\"guidance\":\"Dossier secret, anomalie corporelle mineure\",\"options\":[\"@dossier_secret\",\"@anomalie_mineure\"]},{\"id\":\"CRE-PRO-026-INGENIEUR::profil\",\"label\":\"Ingénieur\",\"role\":\"profil\",\"guidance\":\"Outils d’ingénieur\",\"options\":[\"UTL1\"]},{\"id\":\"CRE-PRO-027-MECANICIEN::profil\",\"label\":\"Mécanicien\",\"role\":\"profil\",\"guidance\":\"Caisse à outils, pièces\",\"options\":[\"UTL1\",\"197\"]},{\"id\":\"CRE-PRO-028-INFORMATICIEN-CYBERSECURITE::profil\",\"label\":\"Informaticien / cybersécurité\",\"role\":\"profil\",\"guidance\":\"Deck, accès réseau\",\"options\":[\"50\",\"@accès_réseau\"]},{\"id\":\"CRE-PRO-029-INTERFACEUR-IAA::profil\",\"label\":\"Interfaceur IAA\",\"role\":\"profil\",\"guidance\":\"Protocole de dialogue IAA\",\"options\":[\"@protocole_IAA\"]},{\"id\":\"CRE-PRO-030-ROBOTICIEN::profil\",\"label\":\"Roboticien\",\"role\":\"profil\",\"guidance\":\"Drone incomplet\",\"options\":[\"44\"]},{\"id\":\"CRE-PRO-031-CHERCHEUR-TECHNO-MAGIQUE::profil\",\"label\":\"Chercheur techno-magique\",\"role\":\"profil\",\"guidance\":\"Catalyseur expérimental\",\"options\":[\"35\"]},{\"id\":\"CRE-PRO-032-OUVRIER-INDUSTRIEL::profil\",\"label\":\"Ouvrier industriel\",\"role\":\"profil\",\"guidance\":\"Outils lourds, accès atelier\",\"options\":[\"195\",\"@accès_atelier\"]},{\"id\":\"CRE-PRO-033-MINEUR-FOREUR::profil\",\"label\":\"Mineur / foreur\",\"role\":\"profil\",\"guidance\":\"Foreuse, connaissance géologique\",\"options\":[\"165\",\"@connaissance_géologique\"]},{\"id\":\"CRE-PRO-034-SOLDAT::profil\",\"label\":\"Soldat\",\"role\":\"profil\",\"guidance\":\"Arme de service, contact militaire\",\"options\":[\"WPN32\",\"@contact_militaire\"]},{\"id\":\"CRE-PRO-035-AGENT-DE-SECURITE::profil\",\"label\":\"Agent de sécurité\",\"role\":\"profil\",\"guidance\":\"Badge, accès sécurité\",\"options\":[\"UTL57\",\"@accès_sécurité\"]},{\"id\":\"CRE-PRO-036-MERCENAIRE::profil\",\"label\":\"Mercenaire\",\"role\":\"profil\",\"guidance\":\"Ancien contrat, arme personnelle\",\"options\":[\"@ancien_contrat\",\"WPN31\",\"WPN32\",\"WPN4\",\"WPN5\",\"WPN13\"]},{\"id\":\"CRE-PRO-037-TUEUR-A-GAGES::profil\",\"label\":\"Tueur à gages\",\"role\":\"profil\",\"guidance\":\"Fausse identité, arme dissimulée\",\"options\":[\"@fausse_identité\",\"WPN31\"]},{\"id\":\"CRE-PRO-038-ANCIEN-CRIMINEL::profil\",\"label\":\"Ancien criminel\",\"role\":\"profil\",\"guidance\":\"Contact louche, cache personnelle\",\"options\":[\"@contact_louche\",\"@cache_personnelle\"]},{\"id\":\"CRE-PRO-039-SURVIVALISTE-CHASSEUR::profil\",\"label\":\"Survivaliste / chasseur\",\"role\":\"profil\",\"guidance\":\"Matériel de survie\",\"options\":[\"UTL23 UTL30\",\"UTL19\"]},{\"id\":\"CRE-PRO-040-POMPIER-SAUVETEUR::profil\",\"label\":\"Pompier / sauveteur\",\"role\":\"profil\",\"guidance\":\"Équipement de secours\",\"options\":[\"CLN48 UTL11\",\"UTL26\"]},{\"id\":\"CRE-PRO-041-ARTIFICIER-DEMOLISSEUR::profil\",\"label\":\"Artificier / démolisseur\",\"role\":\"profil\",\"guidance\":\"Charges contrôlées, kit de neutralisation\",\"options\":[\"43\",\"80\"]},{\"id\":\"CRE-PRO-042-SPORTIF-DE-HAUT-NIVEAU::profil\",\"label\":\"Sportif de haut niveau\",\"role\":\"profil\",\"guidance\":\"Réputation sportive, équipement adapté\",\"options\":[\"@réputation_sportive\",\"UTL26\"]},{\"id\":\"CRE-PRO-043-DIPLOMATE::profil\",\"label\":\"Diplomate\",\"role\":\"profil\",\"guidance\":\"Contact politique\",\"options\":[\"@contact_politique\"]},{\"id\":\"CRE-PRO-044-LINGUISTE::profil\",\"label\":\"Linguiste\",\"role\":\"profil\",\"guidance\":\"Traducteur avancé\",\"options\":[\"@Lexique_expert\"]},{\"id\":\"CRE-PRO-045-ARCHIVISTE-HISTORIEN::profil\",\"label\":\"Archiviste / historien\",\"role\":\"profil\",\"guidance\":\"Archives personnelles\",\"options\":[\"@archives_personnelles\"]},{\"id\":\"CRE-PRO-046-MARCHAND-ENTREPRENEUR::profil\",\"label\":\"Marchand / entrepreneur\",\"role\":\"profil\",\"guidance\":\"Contrat, stock privé, crédits modestes\",\"options\":[\"@contrat\",\"@stock_privé\",\"@crédits_modestes\"]},{\"id\":\"CRE-PRO-047-JOURNALISTE-ENQUETEUR::profil\",\"label\":\"Journaliste / enquêteur\",\"role\":\"profil\",\"guidance\":\"Source confidentielle\",\"options\":[\"@source_confidentielle\"]},{\"id\":\"CRE-PRO-048-ARTISTE-CELEBRITE::profil\",\"label\":\"Artiste / célébrité\",\"role\":\"profil\",\"guidance\":\"Réputation, fan survivant\",\"options\":[\"@réputation\",\"@fan_survivant\"]},{\"id\":\"CRE-PRO-049-CADRE-ADMINISTRATEUR::profil\",\"label\":\"Cadre / administrateur\",\"role\":\"profil\",\"guidance\":\"Autorité civile, accès administratif\",\"options\":[\"@autorité_civile\",\"@accès_administratif\"]},{\"id\":\"CRE-PRO-050-JURISTE-MAGISTRAT::profil\",\"label\":\"Juriste / magistrat\",\"role\":\"profil\",\"guidance\":\"Code légal, contact institutionnel\",\"options\":[\"@code_légal\",\"@contact_institutionnel\"]},{\"id\":\"CRE-PRO-051-PRETRE-GUIDE-SPIRITUEL::profil\",\"label\":\"Prêtre / guide spirituel\",\"role\":\"profil\",\"guidance\":\"Communauté de fidèles, symbole rituel\",\"options\":[\"@communauté\",\"@symbole_rituel\"]},{\"id\":\"CRE-PRO-052-HERITIER-PRIVILEGIE::profil\",\"label\":\"Héritier / privilégié\",\"role\":\"profil\",\"guidance\":\"Nom influent, accès ou biens personnels\",\"options\":[\"@nom_influent\",\"@accès\",\"@biens_personnels\"]},{\"id\":\"PRO-VOI-001-BRETTEUR::voie\",\"label\":\"Bretteur\",\"role\":\"voie\",\"guidance\":\"Arme de mêlée standard au choix, protection légère, kit d'entretien d'arme.\",\"options\":[\"WPN4 ARM11 UTL1\",\"WPN4 ARM1 UTL1\",\"WPN5 ARM11 UTL1\",\"WPN5 ARM1 UTL1\",\"WPN6 ARM11 UTL1\",\"WPN6 ARM1 UTL1\",\"WPN7 ARM11 UTL1\",\"WPN7 ARM1 UTL1\",\"WPN8 ARM11 UTL1\",\"WPN8 ARM1 UTL1\",\"WPN9 ARM11 UTL1\",\"WPN9 ARM1 UTL1\",\"WPN10 ARM11 UTL1\",\"WPN10 ARM1 UTL1\",\"WPN11 ARM11 UTL1\",\"WPN11 ARM1 UTL1\",\"WPN12 ARM11 UTL1\",\"WPN12 ARM1 UTL1\",\"WPN13 ARM11 UTL1\",\"WPN13 ARM1 UTL1\",\"WPN14 ARM11 UTL1\",\"WPN14 ARM1 UTL1\",\"WPN17 ARM11 UTL1\",\"WPN17 ARM1 UTL1\",\"WPN19 ARM11 UTL1\",\"WPN19 ARM1 UTL1\",\"WPN21 ARM11 UTL1\",\"WPN21 ARM1 UTL1\"]},{\"id\":\"PRO-VOI-002-BRISEUR::voie\",\"label\":\"Briseur\",\"role\":\"voie\",\"guidance\":\"Arme de mêlée lourde simple ou outil de bris, protection renforcée légère, gants ou harnais de manutention.\",\"options\":[\"WPN12 ARM13 169\",\"WPN12 ARM13 177\",\"WPN19 ARM13 169\",\"WPN19 ARM13 177\"]},{\"id\":\"PRO-VOI-003-TIREUR::voie\",\"label\":\"Tireur\",\"role\":\"voie\",\"guidance\":\"Arme à distance standard, 2 recharges, kit d'entretien ou accessoire de visée basique.\",\"options\":[\"WPN31 MOD1\",\"WPN31 MOD2\",\"WPN31 UTL1\",\"WPN32 MOD1\",\"WPN32 MOD2\",\"WPN32 UTL1\",\"WPN45 MOD1\",\"WPN45 MOD2\",\"WPN45 UTL1\",\"WPN46 MOD1\",\"WPN46 MOD2\",\"WPN46 UTL1\",\"WPN53 MOD1\",\"WPN53 MOD2\",\"WPN53 UTL1\",\"WPN77 UTL1\",\"WPN80 UTL1\",\"WPN83*3 UTL1\"]},{\"id\":\"PRO-VOI-004-SOLDAT::voie\",\"label\":\"Soldat\",\"role\":\"voie\",\"guidance\":\"Arme polyvalente, protection tactique légère, kit de combat simple.\",\"options\":[\"WPN46 ARM13 UTL47 UTL24\",\"WPN45 ARM13 UTL47 UTL24\",\"WPN32 ARM13 UTL47 UTL24\"]},{\"id\":\"PRO-VOI-005-MEDECIN::voie\",\"label\":\"Médecin\",\"role\":\"voie\",\"guidance\":\"Trousse médicale de terrain, scanner médical léger, consommables de soin de base.\",\"options\":[\"UTL11 107 PHA1 PHA2\"]},{\"id\":\"PRO-VOI-006-CHANNELER::voie\",\"label\":\"Channeler\",\"role\":\"voie\",\"guidance\":\"Focus ou catalyseur organique, bracelet ou stabilisateur de flux, objet rituel personnel.\",\"options\":[\"163 150 @objet_rituel\",\"163 207 @objet_rituel\",\"38 150 @objet_rituel\",\"38 207 @objet_rituel\"]},{\"id\":\"PRO-VOI-007-TECHNO-MAGE::voie\",\"label\":\"Techno-mage\",\"role\":\"voie\",\"guidance\":\"Catalyseur techno-magique basique, outil de calibration, composants mineurs.\",\"options\":[\"36 7 MYS65\"]},{\"id\":\"PRO-VOI-008-INGENIEUR::voie\",\"label\":\"Ingénieur\",\"role\":\"voie\",\"guidance\":\"Trousse d'ingénierie, outils de réparation, pièces ou patchs techniques.\",\"options\":[\"UTL1 197\",\"UTL1 196\"]},{\"id\":\"PRO-VOI-009-PILOTE::voie\",\"label\":\"Pilote\",\"role\":\"voie\",\"guidance\":\"Combinaison de vol légère, interface de navigation personnelle, licence ou accès de pilotage.\",\"options\":[\"121 71 @licence\",\"121 71 @accès_pilotage\"]},{\"id\":\"PRO-VOI-010-INTERFACEUR::voie\",\"label\":\"Interfaceur\",\"role\":\"voie\",\"guidance\":\"Terminal renforcé ou deck d'interface, clé de diagnostic, outils logiciels de base.\",\"options\":[\"208 45 @Suite_de_base\",\"50 45 @Suite_de_base\"]},{\"id\":\"PRO-VOI-011-EXPLORATEUR::voie\",\"label\":\"Explorateur\",\"role\":\"voie\",\"guidance\":\"Kit d'exploration, scanner portable, corde/harnais ou kit de prélèvement léger.\",\"options\":[\"UTL15 UTL23 UTL24 9 UTL27\",\"UTL15 UTL23 UTL24 9 UTL26\",\"UTL15 UTL23 UTL24 9 UTL9\"]},{\"id\":\"PRO-VOI-012-EMISSAIRE::voie\",\"label\":\"Émissaire\",\"role\":\"voie\",\"guidance\":\"Module de communication ou traducteur, tenue/accréditation protocolaire, dossier diplomatique basique.\",\"options\":[\"UTL49 UTL38 @dossier_diplomatique\",\"UTL49 @accréditation @dossier_diplomatique\",\"@Traducteur UTL38 @dossier_diplomatique\",\"@Traducteur @accréditation @dossier_diplomatique\"]},{\"id\":\"PRO-SPE-01-01-FORME-EQUILIBREE::principale\",\"label\":\"Bretteur — Forme équilibrée\",\"role\":\"principale\",\"guidance\":\"Lame polyvalente, sabre ou épée courte équilibrée ; protection légère adaptée au duel.\",\"options\":[\"WPN14 ARM11\",\"205 ARM11\",\"WPN13 ARM11\"]},{\"id\":\"PRO-SPE-01-01-FORME-EQUILIBREE::secondaire\",\"label\":\"Bretteur — Forme équilibrée\",\"role\":\"secondaire\",\"guidance\":\"Lame polyvalente, sabre ou épée courte équilibrée ; protection légère adaptée au duel.\",\"options\":[\"ARM65\"]},{\"id\":\"PRO-SPE-01-02-FORME-DEFENSIVE::principale\",\"label\":\"Bretteur — Forme défensive\",\"role\":\"principale\",\"guidance\":\"Lame de garde, bouclier léger ou gantelet de parade.\",\"options\":[\"WPN14\",\"WPN97\",\"167\"]},{\"id\":\"PRO-SPE-01-02-FORME-DEFENSIVE::secondaire\",\"label\":\"Bretteur — Forme défensive\",\"role\":\"secondaire\",\"guidance\":\"Lame de garde, bouclier léger ou gantelet de parade.\",\"options\":[\"ARM65\"]},{\"id\":\"PRO-SPE-01-03-FORME-AGRESSIVE::principale\",\"label\":\"Bretteur — Forme agressive\",\"role\":\"principale\",\"guidance\":\"Grande lame légère, hache courte, double lame ou arme à haut impact.\",\"options\":[\"WPN14\",\"WPN9\",\"161\",\"WPN19\"]},{\"id\":\"PRO-SPE-01-03-FORME-AGRESSIVE::secondaire\",\"label\":\"Bretteur — Forme agressive\",\"role\":\"secondaire\",\"guidance\":\"Grande lame légère, hache courte, double lame ou arme à haut impact.\",\"options\":[\"WPN4\"]},{\"id\":\"PRO-SPE-01-04-FORME-MOBILE::principale\",\"label\":\"Bretteur — Forme mobile\",\"role\":\"principale\",\"guidance\":\"Arme légère/agile, harnais de mobilité ou bottes d'adhérence.\",\"options\":[\"WPN4 178\",\"WPN4 147\"]},{\"id\":\"PRO-SPE-01-04-FORME-MOBILE::secondaire\",\"label\":\"Bretteur — Forme mobile\",\"role\":\"secondaire\",\"guidance\":\"Arme légère/agile, harnais de mobilité ou bottes d'adhérence.\",\"options\":[\"WPN4\"]},{\"id\":\"PRO-SPE-01-05-FORME-ANTI-TIR::principale\",\"label\":\"Bretteur — Forme anti-tir\",\"role\":\"principale\",\"guidance\":\"Lame renforcée, bouclier réactif léger ou module de déviation basique.\",\"options\":[\"185\",\"WPN97 148\",\"WPN14 160\"]},{\"id\":\"PRO-SPE-01-05-FORME-ANTI-TIR::secondaire\",\"label\":\"Bretteur — Forme anti-tir\",\"role\":\"secondaire\",\"guidance\":\"Lame renforcée, bouclier réactif léger ou module de déviation basique.\",\"options\":[\"ARM50\"]},{\"id\":\"PRO-SPE-01-06-FORME-TECHNO-LAME::principale\",\"label\":\"Bretteur — Forme techno-lame\",\"role\":\"principale\",\"guidance\":\"Lame énergétique simple ou arme vibrante avancée.\",\"options\":[\"184\",\"222\"]},{\"id\":\"PRO-SPE-01-06-FORME-TECHNO-LAME::secondaire\",\"label\":\"Bretteur — Forme techno-lame\",\"role\":\"secondaire\",\"guidance\":\"Lame énergétique simple ou arme vibrante avancée.\",\"options\":[\"221\"]},{\"id\":\"PRO-SPE-01-07-FORME-PRANA::principale\",\"label\":\"Bretteur — Forme Prana\",\"role\":\"principale\",\"guidance\":\"Focus corporel, bandelettes conductrices, catalyseur interne ou arme compatible Prana.\",\"options\":[\"164\",\"146\",\"@Catalyseur_interne\",\"142\"]},{\"id\":\"PRO-SPE-01-07-FORME-PRANA::secondaire\",\"label\":\"Bretteur — Forme Prana\",\"role\":\"secondaire\",\"guidance\":\"Focus corporel, bandelettes conductrices, catalyseur interne ou arme compatible Prana.\",\"options\":[\"213\"]},{\"id\":\"PRO-SPE-02-01-ARMES-LOURDES-DE-MELEE::principale\",\"label\":\"Briseur — Armes lourdes de mêlée\",\"role\":\"principale\",\"guidance\":\"Marteau, hache lourde, masse, grande lame ou arme de bris.\",\"options\":[\"WPN10\",\"174\",\"WPN19\",\"WPN14\",\"WPN12\"]},{\"id\":\"PRO-SPE-02-01-ARMES-LOURDES-DE-MELEE::secondaire\",\"label\":\"Briseur — Armes lourdes de mêlée\",\"role\":\"secondaire\",\"guidance\":\"Marteau, hache lourde, masse, grande lame ou arme de bris.\",\"options\":[\"ARM65\"]},{\"id\":\"PRO-SPE-02-02-REMPART-VIVANT::principale\",\"label\":\"Briseur — Rempart vivant\",\"role\":\"principale\",\"guidance\":\"Armure renforcée légère, grand bouclier ou module d'ancrage.\",\"options\":[\"ARM13\",\"WPN98\",\"138\"]},{\"id\":\"PRO-SPE-02-02-REMPART-VIVANT::secondaire\",\"label\":\"Briseur — Rempart vivant\",\"role\":\"secondaire\",\"guidance\":\"Armure renforcée légère, grand bouclier ou module d'ancrage.\",\"options\":[\"ARM50\"]},{\"id\":\"PRO-SPE-02-03-LUTTEUR::principale\",\"label\":\"Briseur — Lutteur\",\"role\":\"principale\",\"guidance\":\"Gants de saisie, harnais de lutte, entraves ou exosangle courte.\",\"options\":[\"170\",\"176\",\"UTL60\",\"162\"]},{\"id\":\"PRO-SPE-02-03-LUTTEUR::secondaire\",\"label\":\"Briseur — Lutteur\",\"role\":\"secondaire\",\"guidance\":\"Gants de saisie, harnais de lutte, entraves ou exosangle courte.\",\"options\":[\"ARM65\"]},{\"id\":\"PRO-SPE-02-04-BERSERKER-CONTROLE::principale\",\"label\":\"Briseur — Berserker contrôlé\",\"role\":\"principale\",\"guidance\":\"Injecteur de combat léger, capteurs de rythme corporel, arme brutale.\",\"options\":[\"64 CLN2 WPN19\"]},{\"id\":\"PRO-SPE-02-04-BERSERKER-CONTROLE::secondaire\",\"label\":\"Briseur — Berserker contrôlé\",\"role\":\"secondaire\",\"guidance\":\"Injecteur de combat léger, capteurs de rythme corporel, arme brutale.\",\"options\":[\"CLN2\"]},{\"id\":\"PRO-SPE-02-05-BRISEUR-D-ARMURE::principale\",\"label\":\"Briseur — Briseur d'armure\",\"role\":\"principale\",\"guidance\":\"Arme perforante, masse à impact ou outil anti-blindage.\",\"options\":[\"WPN11\",\"WPN19\",\"194\"]},{\"id\":\"PRO-SPE-02-05-BRISEUR-D-ARMURE::secondaire\",\"label\":\"Briseur — Briseur d'armure\",\"role\":\"secondaire\",\"guidance\":\"Arme perforante, masse à impact ou outil anti-blindage.\",\"options\":[\"WPN12\"]},{\"id\":\"PRO-SPE-02-06-COLOSSE::principale\",\"label\":\"Briseur — Colosse\",\"role\":\"principale\",\"guidance\":\"Harnais de portage, gants de force ou armure de manutention légère.\",\"options\":[\"177\",\"168\",\"145\"]},{\"id\":\"PRO-SPE-02-06-COLOSSE::secondaire\",\"label\":\"Briseur — Colosse\",\"role\":\"secondaire\",\"guidance\":\"Harnais de portage, gants de force ou armure de manutention légère.\",\"options\":[\"217\"]},{\"id\":\"PRO-SPE-02-07-ANTI-MONSTRE::principale\",\"label\":\"Briseur — Anti-monstre\",\"role\":\"principale\",\"guidance\":\"Arme lourde à allonge, grappin, charges d'arrêt ou kit de chasse lourde.\",\"options\":[\"WPN21\",\"172 UTL27\",\"EXP2*2\",\"WPN21 172 UTL27 97\"]},{\"id\":\"PRO-SPE-02-07-ANTI-MONSTRE::secondaire\",\"label\":\"Briseur — Anti-monstre\",\"role\":\"secondaire\",\"guidance\":\"Arme lourde à allonge, grappin, charges d'arrêt ou kit de chasse lourde.\",\"options\":[\"220\"]},{\"id\":\"PRO-SPE-03-01-SNIPER::principale\",\"label\":\"Tireur — Sniper\",\"role\":\"principale\",\"guidance\":\"Fusil de précision balistique, fusil de précision laser/énergétique ou fusil de précision électromagnétique.\",\"options\":[\"201\",\"203\",\"202\"]},{\"id\":\"PRO-SPE-03-01-SNIPER::secondaire\",\"label\":\"Tireur — Sniper\",\"role\":\"secondaire\",\"guidance\":\"Fusil de précision balistique, fusil de précision laser/énergétique ou fusil de précision électromagnétique.\",\"options\":[\"181\"]},{\"id\":\"PRO-SPE-03-02-PISTOLERO::principale\",\"label\":\"Tireur — Pistolero\",\"role\":\"principale\",\"guidance\":\"Paire de pistolets légers ou pistolet lourd avec holster tactique.\",\"options\":[\"WPN31*2\",\"198 62\"]},{\"id\":\"PRO-SPE-03-02-PISTOLERO::secondaire\",\"label\":\"Tireur — Pistolero\",\"role\":\"secondaire\",\"guidance\":\"Paire de pistolets légers ou pistolet lourd avec holster tactique.\",\"options\":[\"62\"]},{\"id\":\"PRO-SPE-03-03-TIREUR-DISCRET::principale\",\"label\":\"Tireur — Tireur discret\",\"role\":\"principale\",\"guidance\":\"Arme silencieuse, carabine compacte ou pistolet discret avec module furtif.\",\"options\":[\"132\",\"152\",\"WPN31 193\"]},{\"id\":\"PRO-SPE-03-03-TIREUR-DISCRET::secondaire\",\"label\":\"Tireur — Tireur discret\",\"role\":\"secondaire\",\"guidance\":\"Arme silencieuse, carabine compacte ou pistolet discret avec module furtif.\",\"options\":[\"218\"]},{\"id\":\"PRO-SPE-03-04-AKIMBO::principale\",\"label\":\"Tireur — Akimbo\",\"role\":\"principale\",\"guidance\":\"Deux armes de poing synchronisées, harnais de rechargement rapide.\",\"options\":[\"WPN31*2 119 61\"]},{\"id\":\"PRO-SPE-03-04-AKIMBO::secondaire\",\"label\":\"Tireur — Akimbo\",\"role\":\"secondaire\",\"guidance\":\"Deux armes de poing synchronisées, harnais de rechargement rapide.\",\"options\":[\"62\"]},{\"id\":\"PRO-SPE-03-05-AUTOMATIQUE::principale\",\"label\":\"Tireur — Automatique\",\"role\":\"principale\",\"guidance\":\"Fusil d'assaut, pistolet-mitrailleur ou arme à rafales.\",\"options\":[\"166\",\"190\",\"131\"]},{\"id\":\"PRO-SPE-03-05-AUTOMATIQUE::secondaire\",\"label\":\"Tireur — Automatique\",\"role\":\"secondaire\",\"guidance\":\"Fusil d'assaut, pistolet-mitrailleur ou arme à rafales.\",\"options\":[\"131\"]},{\"id\":\"PRO-SPE-03-06-ARMES-LOURDES::principale\",\"label\":\"Tireur — Armes lourdes\",\"role\":\"principale\",\"guidance\":\"Lanceur léger, mitrailleuse portable, canon court ou arme anti-blindage simple.\",\"options\":[\"230\",\"191\",\"151\",\"139\"]},{\"id\":\"PRO-SPE-03-06-ARMES-LOURDES::secondaire\",\"label\":\"Tireur — Armes lourdes\",\"role\":\"secondaire\",\"guidance\":\"Lanceur léger, mitrailleuse portable, canon court ou arme anti-blindage simple.\",\"options\":[\"217\"]},{\"id\":\"PRO-SPE-03-07-TIR-TECHNO-MAGIQUE::principale\",\"label\":\"Tireur — Tir techno-magique\",\"role\":\"principale\",\"guidance\":\"Arme à munitions chargées, catalyseur de tir ou modulateur énergétique.\",\"options\":[\"WPN32 192\",\"WPN31 155\"]},{\"id\":\"PRO-SPE-03-07-TIR-TECHNO-MAGIQUE::secondaire\",\"label\":\"Tireur — Tir techno-magique\",\"role\":\"secondaire\",\"guidance\":\"Arme à munitions chargées, catalyseur de tir ou modulateur énergétique.\",\"options\":[\"212\"]},{\"id\":\"PRO-SPE-04-01-FANTASSIN-TACTIQUE::principale\",\"label\":\"Soldat — Fantassin tactique\",\"role\":\"principale\",\"guidance\":\"Fusil polyvalent, grenades utilitaires, kit de couverture.\",\"options\":[\"166 EXP3*2 UTL29\"]},{\"id\":\"PRO-SPE-04-01-FANTASSIN-TACTIQUE::secondaire\",\"label\":\"Soldat — Fantassin tactique\",\"role\":\"secondaire\",\"guidance\":\"Fusil polyvalent, grenades utilitaires, kit de couverture.\",\"options\":[\"EXP3\"]},{\"id\":\"PRO-SPE-04-02-COMMANDO::principale\",\"label\":\"Soldat — Commando\",\"role\":\"principale\",\"guidance\":\"Arme compacte, lame de combat, kit infiltration/assaut.\",\"options\":[\"WPN31 WPN13 31 24\",\"WPN31 WPN13 UTL47 62\"]},{\"id\":\"PRO-SPE-04-02-COMMANDO::secondaire\",\"label\":\"Soldat — Commando\",\"role\":\"secondaire\",\"guidance\":\"Arme compacte, lame de combat, kit infiltration/assaut.\",\"options\":[\"WPN4\"]},{\"id\":\"PRO-SPE-04-03-GRENADIER::principale\",\"label\":\"Soldat — Grenadier\",\"role\":\"principale\",\"guidance\":\"Lance-grenades léger, grenades d'entraînement ou charges contrôlées.\",\"options\":[\"186\",\"43 186\"]},{\"id\":\"PRO-SPE-04-03-GRENADIER::secondaire\",\"label\":\"Soldat — Grenadier\",\"role\":\"secondaire\",\"guidance\":\"Lance-grenades léger, grenades d'entraînement ou charges contrôlées.\",\"options\":[\"ARM50\"]},{\"id\":\"PRO-SPE-04-04-DEFENSEUR::principale\",\"label\":\"Soldat — Défenseur\",\"role\":\"principale\",\"guidance\":\"Bouclier tactique, armure légère renforcée ou module d'interception.\",\"options\":[\"WPN98\",\"ARM13\",\"WPN98 180\"]},{\"id\":\"PRO-SPE-04-04-DEFENSEUR::secondaire\",\"label\":\"Soldat — Défenseur\",\"role\":\"secondaire\",\"guidance\":\"Bouclier tactique, armure légère renforcée ou module d'interception.\",\"options\":[\"ARM65\"]},{\"id\":\"PRO-SPE-04-05-CHEF-D-ESCOUADE::principale\",\"label\":\"Soldat — Chef d'escouade\",\"role\":\"principale\",\"guidance\":\"Commlink tactique, balises d'ordre, interface de coordination.\",\"options\":[\"UTL49 UTL54*2 67\"]},{\"id\":\"PRO-SPE-04-05-CHEF-D-ESCOUADE::secondaire\",\"label\":\"Soldat — Chef d'escouade\",\"role\":\"secondaire\",\"guidance\":\"Commlink tactique, balises d'ordre, interface de coordination.\",\"options\":[\"UTL54\"]},{\"id\":\"PRO-SPE-04-06-COMBAT-MIXTE::principale\",\"label\":\"Soldat — Combat mixte\",\"role\":\"principale\",\"guidance\":\"Arme à distance et arme de mêlée secondaire améliorée.\",\"options\":[\"WPN31 WPN13 84\",\"WPN32 WPN13 84\",\"WPN45 WPN13 84\",\"WPN46 WPN13 84\"]},{\"id\":\"PRO-SPE-04-06-COMBAT-MIXTE::secondaire\",\"label\":\"Soldat — Combat mixte\",\"role\":\"secondaire\",\"guidance\":\"Arme à distance et arme de mêlée secondaire améliorée.\",\"options\":[\"WPN4\"]},{\"id\":\"PRO-SPE-04-07-ARMURE-LOURDE::principale\",\"label\":\"Soldat — Armure lourde\",\"role\":\"principale\",\"guidance\":\"Protection tactique renforcée, harnais d'armure ou plaques modulaires.\",\"options\":[\"ARM13\",\"175\",\"ARM11 MOD17\"]},{\"id\":\"PRO-SPE-04-07-ARMURE-LOURDE::secondaire\",\"label\":\"Soldat — Armure lourde\",\"role\":\"secondaire\",\"guidance\":\"Protection tactique renforcée, harnais d'armure ou plaques modulaires.\",\"options\":[\"ARM65\"]},{\"id\":\"PRO-SPE-05-01-MEDECINE-DE-TERRAIN::principale\",\"label\":\"Médecin — Médecine de terrain\",\"role\":\"principale\",\"guidance\":\"Kit de stabilisation rapide, injecteurs, pansements intelligents.\",\"options\":[\"UTL11 65 PHA2 PHA14 227\"]},{\"id\":\"PRO-SPE-05-01-MEDECINE-DE-TERRAIN::secondaire\",\"label\":\"Médecin — Médecine de terrain\",\"role\":\"secondaire\",\"guidance\":\"Kit de stabilisation rapide, injecteurs, pansements intelligents.\",\"options\":[\"PHA3\"]},{\"id\":\"PRO-SPE-05-02-CHIRURGIEN::principale\",\"label\":\"Médecin — Chirurgien\",\"role\":\"principale\",\"guidance\":\"Outils chirurgicaux portables, scanner fin, module stérile.\",\"options\":[\"8 106 86\"]},{\"id\":\"PRO-SPE-05-02-CHIRURGIEN::secondaire\",\"label\":\"Médecin — Chirurgien\",\"role\":\"secondaire\",\"guidance\":\"Outils chirurgicaux portables, scanner fin, module stérile.\",\"options\":[\"UTL39\"]},{\"id\":\"PRO-SPE-05-03-XENOBIOLOGISTE::principale\",\"label\":\"Médecin — Xénobiologiste\",\"role\":\"principale\",\"guidance\":\"Échantillonneur, contenants scellés, analyseur biologique.\",\"options\":[\"UTL9 UTL42 15\"]},{\"id\":\"PRO-SPE-05-03-XENOBIOLOGISTE::secondaire\",\"label\":\"Médecin — Xénobiologiste\",\"role\":\"secondaire\",\"guidance\":\"Échantillonneur, contenants scellés, analyseur biologique.\",\"options\":[\"CLN9\"]},{\"id\":\"PRO-SPE-05-04-CRYOTECHNICIEN-MEDICAL::principale\",\"label\":\"Médecin — Cryotechnicien médical\",\"role\":\"principale\",\"guidance\":\"Interface cryo, outils de réveil, stabilisateur post-stase.\",\"options\":[\"69 88 117\"]},{\"id\":\"PRO-SPE-05-04-CRYOTECHNICIEN-MEDICAL::secondaire\",\"label\":\"Médecin — Cryotechnicien médical\",\"role\":\"secondaire\",\"guidance\":\"Interface cryo, outils de réveil, stabilisateur post-stase.\",\"options\":[\"CLN48\"]},{\"id\":\"PRO-SPE-05-05-ANTI-CONTAMINATION::principale\",\"label\":\"Médecin — Anti-contamination\",\"role\":\"principale\",\"guidance\":\"Kit de quarantaine, filtres, antidotes de base, scellés biologiques.\",\"options\":[\"CLN21 109 ARM6 21 109\"]},{\"id\":\"PRO-SPE-05-05-ANTI-CONTAMINATION::secondaire\",\"label\":\"Médecin — Anti-contamination\",\"role\":\"secondaire\",\"guidance\":\"Kit de quarantaine, filtres, antidotes de base, scellés biologiques.\",\"options\":[\"UTL39\"]},{\"id\":\"PRO-SPE-05-06-CYBERMEDECIN::principale\",\"label\":\"Médecin — Cybermédecin\",\"role\":\"principale\",\"guidance\":\"Outils prothétiques, connecteurs IAA/implants, sondes neuro-techniques.\",\"options\":[\"90 1 114\"]},{\"id\":\"PRO-SPE-05-06-CYBERMEDECIN::secondaire\",\"label\":\"Médecin — Cybermédecin\",\"role\":\"secondaire\",\"guidance\":\"Outils prothétiques, connecteurs IAA/implants, sondes neuro-techniques.\",\"options\":[\"1\"]},{\"id\":\"PRO-SPE-05-07-VITALISTE::principale\",\"label\":\"Médecin — Vitaliste\",\"role\":\"principale\",\"guidance\":\"Focus de soin énergétique, catalyseur vital, bandages conducteurs.\",\"options\":[\"3 42 25 MYS77\"]},{\"id\":\"PRO-SPE-05-07-VITALISTE::secondaire\",\"label\":\"Médecin — Vitaliste\",\"role\":\"secondaire\",\"guidance\":\"Focus de soin énergétique, catalyseur vital, bandages conducteurs.\",\"options\":[\"213\"]},{\"id\":\"PRO-SPE-06-01-EVOCATEUR::principale\",\"label\":\"Channeler — Évocateur\",\"role\":\"principale\",\"guidance\":\"Focus offensif, cristal de canalisation, catalyseur élémentaire ou matrice d’arsenal.\",\"options\":[\"MYS49 MYS67\",\"158\",\"153\",\"188\"]},{\"id\":\"PRO-SPE-06-01-EVOCATEUR::secondaire\",\"label\":\"Channeler — Évocateur\",\"role\":\"secondaire\",\"guidance\":\"Focus offensif, cristal de canalisation, catalyseur élémentaire ou matrice d’arsenal.\",\"options\":[\"212\"]},{\"id\":\"PRO-SPE-06-02-PRANISTE::principale\",\"label\":\"Channeler — Praniste\",\"role\":\"principale\",\"guidance\":\"Bracelets corporels, sceaux internes, catalyseur Prana.\",\"options\":[\"27 @Sceaux_internes 39\"]},{\"id\":\"PRO-SPE-06-02-PRANISTE::secondaire\",\"label\":\"Channeler — Praniste\",\"role\":\"secondaire\",\"guidance\":\"Bracelets corporels, sceaux internes, catalyseur Prana.\",\"options\":[\"213\"]},{\"id\":\"PRO-SPE-06-03-GARDIEN-DE-FLUX::principale\",\"label\":\"Channeler — Gardien de flux\",\"role\":\"principale\",\"guidance\":\"Focus défensif, talisman de barrière, stabilisateur de CAE.\",\"options\":[\"56 120 116\"]},{\"id\":\"PRO-SPE-06-03-GARDIEN-DE-FLUX::secondaire\",\"label\":\"Channeler — Gardien de flux\",\"role\":\"secondaire\",\"guidance\":\"Focus défensif, talisman de barrière, stabilisateur de CAE.\",\"options\":[\"212\"]},{\"id\":\"PRO-SPE-06-04-VITALISTE::principale\",\"label\":\"Channeler — Vitaliste\",\"role\":\"principale\",\"guidance\":\"Focus de soin, catalyseur organique, bandes de transfert énergétique.\",\"options\":[\"3 38 26\"]},{\"id\":\"PRO-SPE-06-04-VITALISTE::secondaire\",\"label\":\"Channeler — Vitaliste\",\"role\":\"secondaire\",\"guidance\":\"Focus de soin, catalyseur organique, bandes de transfert énergétique.\",\"options\":[\"MYS77\"]},{\"id\":\"PRO-SPE-06-05-DISSIPATEUR::principale\",\"label\":\"Channeler — Dissipateur\",\"role\":\"principale\",\"guidance\":\"Outil de rupture de flux, anneau de dissipation, jauge d'instabilité.\",\"options\":[\"105 20 76\"]},{\"id\":\"PRO-SPE-06-05-DISSIPATEUR::secondaire\",\"label\":\"Channeler — Dissipateur\",\"role\":\"secondaire\",\"guidance\":\"Outil de rupture de flux, anneau de dissipation, jauge d'instabilité.\",\"options\":[\"MYS70\"]},{\"id\":\"PRO-SPE-06-06-SURCHARGE::principale\",\"label\":\"Channeler — Surchargé\",\"role\":\"principale\",\"guidance\":\"Régulateur instable, limiteur d'urgence, catalyseur renforcé.\",\"options\":[\"100 81 40\"]},{\"id\":\"PRO-SPE-06-06-SURCHARGE::secondaire\",\"label\":\"Channeler — Surchargé\",\"role\":\"secondaire\",\"guidance\":\"Régulateur instable, limiteur d'urgence, catalyseur renforcé.\",\"options\":[\"215\"]},{\"id\":\"PRO-SPE-06-07-INVOCATEUR::principale\",\"label\":\"Channeler — Invocateur\",\"role\":\"principale\",\"guidance\":\"Relique d'ancrage, pacte scellé, matrice d'invocation mineure.\",\"options\":[\"102 @pacte_scellé 83\"]},{\"id\":\"PRO-SPE-06-07-INVOCATEUR::secondaire\",\"label\":\"Channeler — Invocateur\",\"role\":\"secondaire\",\"guidance\":\"Relique d'ancrage, pacte scellé, matrice d'invocation mineure.\",\"options\":[\"212\"]},{\"id\":\"PRO-SPE-07-01-CATALYSEURS::principale\",\"label\":\"Techno-mage — Catalyseurs\",\"role\":\"principale\",\"guidance\":\"Catalyseur modulable, batteries de charge, outils de conversion.\",\"options\":[\"37 BAT3 48 BAT3\"]},{\"id\":\"PRO-SPE-07-01-CATALYSEURS::secondaire\",\"label\":\"Techno-mage — Catalyseurs\",\"role\":\"secondaire\",\"guidance\":\"Catalyseur modulable, batteries de charge, outils de conversion.\",\"options\":[\"BAT1\"]},{\"id\":\"PRO-SPE-07-02-ARMEMENT-TECHNO-MAGIQUE::principale\",\"label\":\"Techno-mage — Armement techno-magique\",\"role\":\"principale\",\"guidance\":\"Arme hybride légère, modulateur de munitions ou amplificateur de lame.\",\"options\":[\"WPN13 137\",\"WPN32 192\",\"WPN14 137\"]},{\"id\":\"PRO-SPE-07-02-ARMEMENT-TECHNO-MAGIQUE::secondaire\",\"label\":\"Techno-mage — Armement techno-magique\",\"role\":\"secondaire\",\"guidance\":\"Arme hybride légère, modulateur de munitions ou amplificateur de lame.\",\"options\":[\"7\"]},{\"id\":\"PRO-SPE-07-03-CHAMPS-ET-BOUCLIERS::principale\",\"label\":\"Techno-mage — Champs et boucliers\",\"role\":\"principale\",\"guidance\":\"Projecteur de champ léger, générateur CAE ou plaques énergétiques.\",\"options\":[\"134\",\"171\",\"199\"]},{\"id\":\"PRO-SPE-07-03-CHAMPS-ET-BOUCLIERS::secondaire\",\"label\":\"Techno-mage — Champs et boucliers\",\"role\":\"secondaire\",\"guidance\":\"Projecteur de champ léger, générateur CAE ou plaques énergétiques.\",\"options\":[\"215\"]},{\"id\":\"PRO-SPE-07-04-ARTEFACTS::principale\",\"label\":\"Techno-mage — Artefacts\",\"role\":\"principale\",\"guidance\":\"Kit d'identification, gants isolants, boîtier de confinement.\",\"options\":[\"63 4 47\"]},{\"id\":\"PRO-SPE-07-04-ARTEFACTS::secondaire\",\"label\":\"Techno-mage — Artefacts\",\"role\":\"secondaire\",\"guidance\":\"Kit d'identification, gants isolants, boîtier de confinement.\",\"options\":[\"4\"]},{\"id\":\"PRO-SPE-07-05-MODULES-DE-VAISSEAU::principale\",\"label\":\"Techno-mage — Modules de vaisseau\",\"role\":\"principale\",\"guidance\":\"Interface module, outils d'énergie hybride, schémas de câblage.\",\"options\":[\"6 89 @schémas 211\"]},{\"id\":\"PRO-SPE-07-05-MODULES-DE-VAISSEAU::secondaire\",\"label\":\"Techno-mage — Modules de vaisseau\",\"role\":\"secondaire\",\"guidance\":\"Interface module, outils d'énergie hybride, schémas de câblage.\",\"options\":[\"211\"]},{\"id\":\"PRO-SPE-07-06-RITUELS-TECHNIQUES::principale\",\"label\":\"Techno-mage — Rituels techniques\",\"role\":\"principale\",\"guidance\":\"Craies conductrices, balises de cercle, stabilisateurs de procédure.\",\"options\":[\"MYS65 MYS79 MYS66\"]},{\"id\":\"PRO-SPE-07-06-RITUELS-TECHNIQUES::secondaire\",\"label\":\"Techno-mage — Rituels techniques\",\"role\":\"secondaire\",\"guidance\":\"Craies conductrices, balises de cercle, stabilisateurs de procédure.\",\"options\":[\"MYS65\"]},{\"id\":\"PRO-SPE-07-07-SURCHARGE-CONTROLEE::principale\",\"label\":\"Techno-mage — Surcharge contrôlée\",\"role\":\"principale\",\"guidance\":\"Régulateur de surcharge, dissipateur d'urgence, catalyseur à verrou.\",\"options\":[\"101 54 41\"]},{\"id\":\"PRO-SPE-07-07-SURCHARGE-CONTROLEE::secondaire\",\"label\":\"Techno-mage — Surcharge contrôlée\",\"role\":\"secondaire\",\"guidance\":\"Régulateur de surcharge, dissipateur d'urgence, catalyseur à verrou.\",\"options\":[\"215\"]},{\"id\":\"PRO-SPE-08-01-REPARATEUR-DE-CRISE::principale\",\"label\":\"Ingénieur — Réparateur de crise\",\"role\":\"principale\",\"guidance\":\"Outils rapides, mousse de colmatage, soudeur portable.\",\"options\":[\"UTL1 CLN46 115\"]},{\"id\":\"PRO-SPE-08-01-REPARATEUR-DE-CRISE::secondaire\",\"label\":\"Ingénieur — Réparateur de crise\",\"role\":\"secondaire\",\"guidance\":\"Outils rapides, mousse de colmatage, soudeur portable.\",\"options\":[\"CLN46\"]},{\"id\":\"PRO-SPE-08-02-MODULES-DE-VAISSEAU::principale\",\"label\":\"Ingénieur — Modules de vaisseau\",\"role\":\"principale\",\"guidance\":\"Kit module, câbles lourds, interface maintenance vaisseau.\",\"options\":[\"79 29 6 UTL1\"]},{\"id\":\"PRO-SPE-08-02-MODULES-DE-VAISSEAU::secondaire\",\"label\":\"Ingénieur — Modules de vaisseau\",\"role\":\"secondaire\",\"guidance\":\"Kit module, câbles lourds, interface maintenance vaisseau.\",\"options\":[\"211\"]},{\"id\":\"PRO-SPE-08-03-DRONES::principale\",\"label\":\"Ingénieur — Drones\",\"role\":\"principale\",\"guidance\":\"Mini-drone utilitaire ou châssis de drone incomplet.\",\"options\":[\"189\",\"44\"]},{\"id\":\"PRO-SPE-08-03-DRONES::secondaire\",\"label\":\"Ingénieur — Drones\",\"role\":\"secondaire\",\"guidance\":\"Mini-drone utilitaire ou châssis de drone incomplet.\",\"options\":[\"214\"]},{\"id\":\"PRO-SPE-08-04-ROBOTIQUE::principale\",\"label\":\"Ingénieur — Robotique\",\"role\":\"principale\",\"guidance\":\"Outils robotiques, pièces de servomoteur, interface corps IAA.\",\"options\":[\"91 112 68\"]},{\"id\":\"PRO-SPE-08-04-ROBOTIQUE::secondaire\",\"label\":\"Ingénieur — Robotique\",\"role\":\"secondaire\",\"guidance\":\"Outils robotiques, pièces de servomoteur, interface corps IAA.\",\"options\":[\"211\"]},{\"id\":\"PRO-SPE-08-05-SABOTEUR::principale\",\"label\":\"Ingénieur — Saboteur\",\"role\":\"principale\",\"guidance\":\"Charges contrôlées, outils de neutralisation, pièges mécaniques simples.\",\"options\":[\"43 80 UTL62\"]},{\"id\":\"PRO-SPE-08-05-SABOTEUR::secondaire\",\"label\":\"Ingénieur — Saboteur\",\"role\":\"secondaire\",\"guidance\":\"Charges contrôlées, outils de neutralisation, pièges mécaniques simples.\",\"options\":[\"214\"]},{\"id\":\"PRO-SPE-08-06-CONSTRUCTEUR-DE-TERRAIN::principale\",\"label\":\"Ingénieur — Constructeur de terrain\",\"role\":\"principale\",\"guidance\":\"Kit d'abri, ancrages, imprimante de terrain limitée ou plaques légères.\",\"options\":[\"UTL8 19 179\",\"UTL8 19 200\"]},{\"id\":\"PRO-SPE-08-06-CONSTRUCTEUR-DE-TERRAIN::secondaire\",\"label\":\"Ingénieur — Constructeur de terrain\",\"role\":\"secondaire\",\"guidance\":\"Kit d'abri, ancrages, imprimante de terrain limitée ou plaques légères.\",\"options\":[\"UTL29\"]},{\"id\":\"PRO-SPE-08-07-ARMURIER::principale\",\"label\":\"Ingénieur — Armurier\",\"role\":\"principale\",\"guidance\":\"Outils d'armurier, pièces d'armes, kit de modification simple.\",\"options\":[\"87 94 78\"]},{\"id\":\"PRO-SPE-08-07-ARMURIER::secondaire\",\"label\":\"Ingénieur — Armurier\",\"role\":\"secondaire\",\"guidance\":\"Outils d'armurier, pièces d'armes, kit de modification simple.\",\"options\":[\"UTL1\"]},{\"id\":\"PRO-SPE-09-01-PILOTE-DE-NAVETTE::principale\",\"label\":\"Pilote — Pilote de navette\",\"role\":\"principale\",\"guidance\":\"Interface navette, carte de procédures, combinaison de vol renforcée.\",\"options\":[\"70 @procédures_navette 129\"]},{\"id\":\"PRO-SPE-09-01-PILOTE-DE-NAVETTE::secondaire\",\"label\":\"Pilote — Pilote de navette\",\"role\":\"secondaire\",\"guidance\":\"Interface navette, carte de procédures, combinaison de vol renforcée.\",\"options\":[\"@procédures_navette\"]},{\"id\":\"PRO-SPE-09-02-PILOTE-DE-CHASSE::principale\",\"label\":\"Pilote — Pilote de chasse\",\"role\":\"principale\",\"guidance\":\"Interface réflexe, casque de visée, harnais anti-G.\",\"options\":[\"72 34 58\"]},{\"id\":\"PRO-SPE-09-02-PILOTE-DE-CHASSE::secondaire\",\"label\":\"Pilote — Pilote de chasse\",\"role\":\"secondaire\",\"guidance\":\"Interface réflexe, casque de visée, harnais anti-G.\",\"options\":[\"@procédures_chasse\"]},{\"id\":\"PRO-SPE-09-03-MAN-UVRES-D-EVASION::principale\",\"label\":\"Pilote — Manœuvres d'évasion\",\"role\":\"principale\",\"guidance\":\"Module d'alerte trajectoire, simulateur personnel, capteurs de collision.\",\"options\":[\"13 @Simulateur_de_trajectoire 32\"]},{\"id\":\"PRO-SPE-09-03-MAN-UVRES-D-EVASION::secondaire\",\"label\":\"Pilote — Manœuvres d'évasion\",\"role\":\"secondaire\",\"guidance\":\"Module d'alerte trajectoire, simulateur personnel, capteurs de collision.\",\"options\":[\"@procédures_évasion\"]},{\"id\":\"PRO-SPE-09-04-AS-DU-CRASH-CONTROLE::principale\",\"label\":\"Pilote — As du crash contrôlé\",\"role\":\"principale\",\"guidance\":\"Kit d'urgence cockpit, balises d'impact, harnais de survie crash.\",\"options\":[\"UTL11 UTL54 22 60\"]},{\"id\":\"PRO-SPE-09-04-AS-DU-CRASH-CONTROLE::secondaire\",\"label\":\"Pilote — As du crash contrôlé\",\"role\":\"secondaire\",\"guidance\":\"Kit d'urgence cockpit, balises d'impact, harnais de survie crash.\",\"options\":[\"@procédures_crash\"]},{\"id\":\"PRO-SPE-09-05-COMBAT-EMBARQUE::principale\",\"label\":\"Pilote — Combat embarqué\",\"role\":\"principale\",\"guidance\":\"Interface armement secondaire, viseur embarqué, protocole tourelles.\",\"options\":[\"66 125 @protocole_tourelles\"]},{\"id\":\"PRO-SPE-09-05-COMBAT-EMBARQUE::secondaire\",\"label\":\"Pilote — Combat embarqué\",\"role\":\"secondaire\",\"guidance\":\"Interface armement secondaire, viseur embarqué, protocole tourelles.\",\"options\":[\"@protocole_tourelles\"]},{\"id\":\"PRO-SPE-09-06-PILOTAGE-ASSISTE-PAR-XIREA::principale\",\"label\":\"Pilote — Pilotage assisté par Xirea\",\"role\":\"principale\",\"guidance\":\"Clé d'accès IA, module de dialogue cockpit, protocole assisté.\",\"options\":[\"@clé_IA @Dialogue_cockpit @protocole_assisté\"]},{\"id\":\"PRO-SPE-09-06-PILOTAGE-ASSISTE-PAR-XIREA::secondaire\",\"label\":\"Pilote — Pilotage assisté par Xirea\",\"role\":\"secondaire\",\"guidance\":\"Clé d'accès IA, module de dialogue cockpit, protocole assisté.\",\"options\":[\"@protocole_assisté\"]},{\"id\":\"PRO-SPE-09-07-VEHICULES-TERRESTRES::principale\",\"label\":\"Pilote — Véhicules terrestres\",\"role\":\"principale\",\"guidance\":\"Interface rover/moto, outils de terrain, harnais de conduite hostile.\",\"options\":[\"73 UTL1 59\"]},{\"id\":\"PRO-SPE-09-07-VEHICULES-TERRESTRES::secondaire\",\"label\":\"Pilote — Véhicules terrestres\",\"role\":\"secondaire\",\"guidance\":\"Interface rover/moto, outils de terrain, harnais de conduite hostile.\",\"options\":[\"@procédures_rover\"]},{\"id\":\"PRO-SPE-10-01-PIRATAGE-OFFENSIF::principale\",\"label\":\"Interfaceur — Piratage offensif\",\"role\":\"principale\",\"guidance\":\"Deck d'intrusion, scripts d'attaque, clés de forçage.\",\"options\":[\"50 @Scripts 46\"]},{\"id\":\"PRO-SPE-10-01-PIRATAGE-OFFENSIF::secondaire\",\"label\":\"Interfaceur — Piratage offensif\",\"role\":\"secondaire\",\"guidance\":\"Deck d'intrusion, scripts d'attaque, clés de forçage.\",\"options\":[\"211\"]},{\"id\":\"PRO-SPE-10-02-DEFENSE-NUMERIQUE::principale\",\"label\":\"Interfaceur — Défense numérique\",\"role\":\"principale\",\"guidance\":\"Pare-feu portable, routines de défense, analyseur d'intrusion.\",\"options\":[\"@Pare-feu_personnel @Routine_de_défense @Moniteur_d’intégrité\"]},{\"id\":\"PRO-SPE-10-02-DEFENSE-NUMERIQUE::secondaire\",\"label\":\"Interfaceur — Défense numérique\",\"role\":\"secondaire\",\"guidance\":\"Pare-feu portable, routines de défense, analyseur d'intrusion.\",\"options\":[\"@Routine_simple\"]},{\"id\":\"PRO-SPE-10-03-DIALOGUE-IAA::principale\",\"label\":\"Interfaceur — Dialogue IAA\",\"role\":\"principale\",\"guidance\":\"Interface sociale IAA, protocole de traduction émotionnelle, logs relationnels.\",\"options\":[\"@Module_social_IAA @traduction_émotionnelle @logs UTL55\"]},{\"id\":\"PRO-SPE-10-03-DIALOGUE-IAA::secondaire\",\"label\":\"Interfaceur — Dialogue IAA\",\"role\":\"secondaire\",\"guidance\":\"Interface sociale IAA, protocole de traduction émotionnelle, logs relationnels.\",\"options\":[\"@logs\"]},{\"id\":\"PRO-SPE-10-04-XIREA-PROFOND::principale\",\"label\":\"Interfaceur — Xirea profond\",\"role\":\"principale\",\"guidance\":\"Clé d'accès limitée, terminal sécurisé, protocole de dialogue Xirea.\",\"options\":[\"@clé_limitée 123 @protocole_Xirea\"]},{\"id\":\"PRO-SPE-10-04-XIREA-PROFOND::secondaire\",\"label\":\"Interfaceur — Xirea profond\",\"role\":\"secondaire\",\"guidance\":\"Clé d'accès limitée, terminal sécurisé, protocole de dialogue Xirea.\",\"options\":[\"@protocole_Xirea\"]},{\"id\":\"PRO-SPE-10-05-DRONES-LOGICIELS::principale\",\"label\":\"Interfaceur — Drones logiciels\",\"role\":\"principale\",\"guidance\":\"Agents logiciels, routines autonomes, espace de calcul personnel.\",\"options\":[\"@Agents_logiciels @Routine_autonome @Quota_de_calcul\"]},{\"id\":\"PRO-SPE-10-05-DRONES-LOGICIELS::secondaire\",\"label\":\"Interfaceur — Drones logiciels\",\"role\":\"secondaire\",\"guidance\":\"Agents logiciels, routines autonomes, espace de calcul personnel.\",\"options\":[\"@Routine_simple\"]},{\"id\":\"PRO-SPE-10-06-GUERRE-ELECTRONIQUE::principale\",\"label\":\"Interfaceur — Guerre électronique\",\"role\":\"principale\",\"guidance\":\"Brouilleur léger, capteurs passifs, analyseur de signal.\",\"options\":[\"28 33 17\"]},{\"id\":\"PRO-SPE-10-06-GUERRE-ELECTRONIQUE::secondaire\",\"label\":\"Interfaceur — Guerre électronique\",\"role\":\"secondaire\",\"guidance\":\"Brouilleur léger, capteurs passifs, analyseur de signal.\",\"options\":[\"214\"]},{\"id\":\"PRO-SPE-10-07-INTERFACE-TECHNO-MAGIQUE::principale\",\"label\":\"Interfaceur — Interface techno-magique\",\"role\":\"principale\",\"guidance\":\"Convertisseur signal/flux, sonde hybride, pare-feu techno-magique.\",\"options\":[\"49 10 @Pare-feu_hybride\"]},{\"id\":\"PRO-SPE-10-07-INTERFACE-TECHNO-MAGIQUE::secondaire\",\"label\":\"Interfaceur — Interface techno-magique\",\"role\":\"secondaire\",\"guidance\":\"Convertisseur signal/flux, sonde hybride, pare-feu techno-magique.\",\"options\":[\"10\"]},{\"id\":\"PRO-SPE-11-01-SURVIVALISTE-PLANETAIRE::principale\",\"label\":\"Explorateur — Survivaliste planétaire\",\"role\":\"principale\",\"guidance\":\"Kit de survie avancé, filtre, allume-feu, couverture thermique.\",\"options\":[\"UTL19 UTL23 UTL30 UTL23 UTL30 CLN48\"]},{\"id\":\"PRO-SPE-11-01-SURVIVALISTE-PLANETAIRE::secondaire\",\"label\":\"Explorateur — Survivaliste planétaire\",\"role\":\"secondaire\",\"guidance\":\"Kit de survie avancé, filtre, allume-feu, couverture thermique.\",\"options\":[\"UTL23\"]},{\"id\":\"PRO-SPE-11-02-RECONNAISSANCE::principale\",\"label\":\"Explorateur — Reconnaissance\",\"role\":\"principale\",\"guidance\":\"Camouflage léger, jumelles/scanner discret, balises silencieuses.\",\"options\":[\"31 181 24\",\"31 206 24\"]},{\"id\":\"PRO-SPE-11-02-RECONNAISSANCE::secondaire\",\"label\":\"Explorateur — Reconnaissance\",\"role\":\"secondaire\",\"guidance\":\"Camouflage léger, jumelles/scanner discret, balises silencieuses.\",\"options\":[\"UTL54\"]},{\"id\":\"PRO-SPE-11-03-CARTOGRAPHE::principale\",\"label\":\"Explorateur — Cartographe\",\"role\":\"principale\",\"guidance\":\"Drone cartographique simple, balises de route, module de carte.\",\"options\":[\"55 UTL54 UTL15\"]},{\"id\":\"PRO-SPE-11-03-CARTOGRAPHE::secondaire\",\"label\":\"Explorateur — Cartographe\",\"role\":\"secondaire\",\"guidance\":\"Drone cartographique simple, balises de route, module de carte.\",\"options\":[\"UTL54\"]},{\"id\":\"PRO-SPE-11-04-XENOPISTE::principale\",\"label\":\"Explorateur — Xénopiste\",\"role\":\"principale\",\"guidance\":\"Kit de pistage, pièges non létaux, analyseur de traces.\",\"options\":[\"97 96 18\"]},{\"id\":\"PRO-SPE-11-04-XENOPISTE::secondaire\",\"label\":\"Explorateur — Xénopiste\",\"role\":\"secondaire\",\"guidance\":\"Kit de pistage, pièges non létaux, analyseur de traces.\",\"options\":[\"220\"]},{\"id\":\"PRO-SPE-11-05-PRELEVEUR-SCIENTIFIQUE::principale\",\"label\":\"Explorateur — Préleveur scientifique\",\"role\":\"principale\",\"guidance\":\"Kit d'échantillons, contenants stériles, scanner de terrain.\",\"options\":[\"UTL9 CLN9 9\"]},{\"id\":\"PRO-SPE-11-05-PRELEVEUR-SCIENTIFIQUE::secondaire\",\"label\":\"Explorateur — Préleveur scientifique\",\"role\":\"secondaire\",\"guidance\":\"Kit d'échantillons, contenants stériles, scanner de terrain.\",\"options\":[\"CLN9\"]},{\"id\":\"PRO-SPE-11-06-SCANNEUR-D-ANOMALIES::principale\",\"label\":\"Explorateur — Scanneur d'anomalies\",\"role\":\"principale\",\"guidance\":\"Détecteur d'anomalie, jauge de flux, balises de mesure.\",\"options\":[\"51 75 23\"]},{\"id\":\"PRO-SPE-11-06-SCANNEUR-D-ANOMALIES::secondaire\",\"label\":\"Explorateur — Scanneur d'anomalies\",\"role\":\"secondaire\",\"guidance\":\"Détecteur d'anomalie, jauge de flux, balises de mesure.\",\"options\":[\"MYS71\"]},{\"id\":\"PRO-SPE-11-07-COLONISATION-AVANCEE::principale\",\"label\":\"Explorateur — Colonisation avancée\",\"role\":\"principale\",\"guidance\":\"Kit d'analyse sol/eau, graines tests, module d'habitabilité.\",\"options\":[\"14 5 @Contrôle_d’habitabilité UTL9\"]},{\"id\":\"PRO-SPE-11-07-COLONISATION-AVANCEE::secondaire\",\"label\":\"Explorateur — Colonisation avancée\",\"role\":\"secondaire\",\"guidance\":\"Kit d'analyse sol/eau, graines tests, module d'habitabilité.\",\"options\":[\"5\"]},{\"id\":\"PRO-SPE-12-01-COMMANDANT::principale\",\"label\":\"Émissaire — Commandant\",\"role\":\"principale\",\"guidance\":\"Interface de commandement, codes d'ordre, insigne ou accréditation d'autorité.\",\"options\":[\"67 @codes_ordre @insigne\",\"67 @codes_ordre @accréditation\"]},{\"id\":\"PRO-SPE-12-01-COMMANDANT::secondaire\",\"label\":\"Émissaire — Commandant\",\"role\":\"secondaire\",\"guidance\":\"Interface de commandement, codes d'ordre, insigne ou accréditation d'autorité.\",\"options\":[\"@accréditation_mineure\"]},{\"id\":\"PRO-SPE-12-02-NEGOCIATEUR::principale\",\"label\":\"Émissaire — Négociateur\",\"role\":\"principale\",\"guidance\":\"Traducteur avancé, dossier diplomatique, tenue protocolaire.\",\"options\":[\"@Lexique_expert @dossier_diplomatique UTL38\"]},{\"id\":\"PRO-SPE-12-02-NEGOCIATEUR::secondaire\",\"label\":\"Émissaire — Négociateur\",\"role\":\"secondaire\",\"guidance\":\"Traducteur avancé, dossier diplomatique, tenue protocolaire.\",\"options\":[\"@dossier_diplomatique\"]},{\"id\":\"PRO-SPE-12-03-MARCHAND::principale\",\"label\":\"Émissaire — Marchand\",\"role\":\"principale\",\"guidance\":\"Terminal commercial, contrats vierges, base de prix et troc.\",\"options\":[\"UTL55 @contrats @base_prix\"]},{\"id\":\"PRO-SPE-12-03-MARCHAND::secondaire\",\"label\":\"Émissaire — Marchand\",\"role\":\"secondaire\",\"guidance\":\"Terminal commercial, contrats vierges, base de prix et troc.\",\"options\":[\"@base_prix\"]},{\"id\":\"PRO-SPE-12-04-MANIPULATEUR::principale\",\"label\":\"Émissaire — Manipulateur\",\"role\":\"principale\",\"guidance\":\"Faux dossiers, module de voix, outils de discrétion sociale.\",\"options\":[\"@faux_dossiers 126 53\"]},{\"id\":\"PRO-SPE-12-04-MANIPULATEUR::secondaire\",\"label\":\"Émissaire — Manipulateur\",\"role\":\"secondaire\",\"guidance\":\"Faux dossiers, module de voix, outils de discrétion sociale.\",\"options\":[\"@dossier_couverture\"]},{\"id\":\"PRO-SPE-12-05-MENEUR-INSPIRANT::principale\",\"label\":\"Émissaire — Meneur inspirant\",\"role\":\"principale\",\"guidance\":\"Commlink de groupe, symbole fédérateur, module de moral.\",\"options\":[\"UTL49 @symbole @Coordination_morale\"]},{\"id\":\"PRO-SPE-12-05-MENEUR-INSPIRANT::secondaire\",\"label\":\"Émissaire — Meneur inspirant\",\"role\":\"secondaire\",\"guidance\":\"Commlink de groupe, symbole fédérateur, module de moral.\",\"options\":[\"@symbole\"]},{\"id\":\"PRO-SPE-12-06-PREMIER-CONTACT::principale\",\"label\":\"Émissaire — Premier contact\",\"role\":\"principale\",\"guidance\":\"Traducteur culturel, protocole non-humain, kit d'offrandes ou d'échantillons.\",\"options\":[\"@Guide_culturel @protocole_non_humain @offrandes\",\"@Guide_culturel @protocole_non_humain UTL9\"]},{\"id\":\"PRO-SPE-12-06-PREMIER-CONTACT::secondaire\",\"label\":\"Émissaire — Premier contact\",\"role\":\"secondaire\",\"guidance\":\"Traducteur culturel, protocole non-humain, kit d'offrandes ou d'échantillons.\",\"options\":[\"@protocole_non_humain\"]},{\"id\":\"PRO-SPE-12-07-AGENT-POLITIQUE::principale\",\"label\":\"Émissaire — Agent politique\",\"role\":\"principale\",\"guidance\":\"Dossiers de faction, sceaux administratifs, outils de propagande.\",\"options\":[\"@dossiers_faction @sceaux @Dossier_de_campagne\"]},{\"id\":\"PRO-SPE-12-07-AGENT-POLITIQUE::secondaire\",\"label\":\"Émissaire — Agent politique\",\"role\":\"secondaire\",\"guidance\":\"Dossiers de faction, sceaux administratifs, outils de propagande.\",\"options\":[\"@dossier_faction\"]}]");
 // src/rules/creation-loadout.ts
 var medicalAgents = [
 	"PHA14",
@@ -15992,7 +16078,7 @@ function bundle(spec, origin, sets = 2) {
 				const [mag, ammo, n] = row.feed;
 				for (let j = 0; j < total; j++) {
 					const parent = mag ? add(String(mag), 1, j ? void 0 : item, "hostRef") : item;
-					const shot = add(String(ammo), Number(n), mag || !j && !["WPN77", "WPN80"].includes(key) ? parent : void 0, mag ? "containerRef" : "internal");
+					const shot = add(String(ammo), Number(n), mag || !j && key !== "WPN77" ? parent : void 0, mag ? "containerRef" : "internal");
 					if (key === "133") for (const agent of medicalAgents) add(agent, 1, shot, "agent");
 				}
 			}
@@ -16162,66 +16248,6 @@ function paintSelection(rows, selected) {
 		row.querySelector("[data-catalog-select-index]")?.setAttribute("aria-pressed", String(active));
 	});
 }
-// src/services/creation-approval.ts
-var requested = "improvisedRequest", granted = "improvisedGrants";
-var users = () => Array.from(game.users ?? []);
-function needsImprovised(d) {
-	return d.resources.grantChoices?.choix === "194";
-}
-function matches(r, d) {
-	return r?.tool === "MAT-D3-194" && r.player === game.user?.id && r.draft === d.id && r.owner === d.frame.ownerId && r.id === d.resources.toolRequest && !!r.id;
-}
-function toolAuthorized(d) {
-	if (!needsImprovised(d)) return true;
-	return [...users(), game.user].some((u) => u?.isGM && u.getFlag?.("relis", granted)?.some((r) => matches(r, d)));
-}
-function pendingTools() {
-	if (!game.user?.isGM) return [];
-	return users().flatMap((u) => {
-		const r = u.getFlag?.(SYSTEM_ID, requested);
-		if (!r?.id || r.player !== u.id || r.tool !== "MAT-D3-194" || users().some((g) => g.isGM && g.getFlag?.("relis", granted)?.some((v) => v.id === r.id && v.player === r.player))) return [];
-		return [{
-			id: r.id,
-			player: u.id,
-			name: u.name,
-			draft: r.draft
-		}];
-	});
-}
-async function authorize(r) {
-	if (!game.user?.isGM) throw Error("Seul le MJ peut valider cet outil.");
-	const prior = game.user.getFlag("relis", granted) ?? [];
-	await game.user.setFlag(SYSTEM_ID, granted, [...prior.filter((v) => v.player !== r.player || v.draft !== r.draft), {
-		id: r.id,
-		player: r.player,
-		draft: r.draft,
-		owner: r.owner,
-		tool: "MAT-D3-194"
-	}]);
-}
-async function approveTool(player, id) {
-	const r = users().find((u) => u.id === player)?.getFlag?.(SYSTEM_ID, requested);
-	if (!r || !pendingTools().some((v) => v.player === player && v.id === id)) throw Error("Demande périmée.");
-	await authorize(r);
-}
-async function requestTool(d) {
-	if (!needsImprovised(d)) throw Error("Choisissez le levier de bris dans le socle commun.");
-	const r = {
-		id: crypto.randomUUID(),
-		player: game.user.id,
-		draft: d.id,
-		owner: d.frame.ownerId,
-		tool: "MAT-D3-194"
-	};
-	d.resources.toolRequest = r.id;
-	if (game.user.isGM) await authorize(r);
-	else await game.user.setFlag(SYSTEM_ID, requested, r);
-}
-async function withdrawTool(d) {
-	if (!d.resources.toolRequest) return;
-	if (game.user?.getFlag?.("relis", requested)?.id === d.resources.toolRequest) await game.user.unsetFlag(SYSTEM_ID, requested);
-	delete d.resources.toolRequest;
-}
 var STARTING_EQUIPMENT_PACKAGES = [
 	[
 		"civil-prudent",
@@ -16284,222 +16310,6 @@ var STARTING_EQUIPMENT_PACKAGES = [
 });
 function startingEquipmentPackage(id) {
 	return STARTING_EQUIPMENT_PACKAGES.find((row) => row.id === id);
-}
-// src/rules/creation-plan.ts
-function purchaseBundle(id, n) {
-	const row = materialById.get(id);
-	if (!row || !permittedPurchase(id)) throw Error("Objet non commercialisable à la création.");
-	return bundle(row.key + "*" + n, "achat-" + row.key, "article");
-}
-function equipmentPlan(d, body = { id: "primary" }) {
-	const grants = activeGrants(d), errors = [], warnings = [], rights = [];
-	const free = [], paid = [];
-	if (d.resources.initialEquipment.length) errors.push("Réviser les anciennes dotations libres avant de créer.");
-	for (const g of grants) {
-		if (!g.chosen) {
-			errors.push("Choisir la dotation · " + g.label);
-			continue;
-		}
-		free.push(...g.chosen.lines);
-		for (const label of g.chosen.rights) rights.push({
-			source: g.id,
-			label
-		});
-	}
-	for (const [v, role] of [
-		[d.profile.profile, "profil"],
-		[d.path.path, "voie"],
-		[d.path.primarySpecialization, "principale"],
-		...d.path.secondarySpecializations.map((x) => [x, "secondaire"])
-	]) if (v && !grants.some((x) => x.id === v.relisId + "::" + role)) errors.push("Source sans correspondance · " + v.name);
-	const bought = /* @__PURE__ */ new Set();
-	let price = 0;
-	for (const item of d.resources.purchasedEquipment) {
-		if (bought.has(item.relisId) || !permittedPurchase(item.relisId) || !Number.isSafeInteger(item.catalog.creationPurchaseQuantity ?? 1) || (item.catalog.creationPurchaseQuantity ?? 1) < 1 || (item.catalog.creationPurchaseQuantity ?? 1) > 999) {
-			errors.push("Achat à retirer ou à corriger · " + item.name);
-			continue;
-		}
-		bought.add(item.relisId);
-		const purchase = purchaseBundle(item.relisId, item.catalog.creationPurchaseQuantity ?? 1);
-		price += purchase.price;
-		paid.push(...purchase.lines);
-	}
-	for (const id of d.resources.purchasedPackageIds) {
-		const kit = startingEquipmentPackage(id);
-		if (!kit || bought.has(id)) {
-			errors.push("Paquetage invalide ou sélectionné plusieurs fois.");
-			continue;
-		}
-		bought.add(id);
-		price += kit.cost;
-		paid.push(...kit.contents);
-	}
-	const all = [...free, ...paid], seen = /* @__PURE__ */ new Map();
-	for (const line of all) {
-		const before = seen.get(line.key), item = stock[line.key];
-		if (before && before.origin !== line.origin && !line.link && ![
-			"consumable",
-			"ammunition",
-			"resource"
-		].includes(item.type)) {
-			const source = grants.find((g) => g.id === line.origin);
-			const alternative = source?.opts.find((x) => !x.lines.some((y) => y.key === line.key));
-			const msg = item.name + " · " + (source?.label || "achat personnel") + " déjà présent. " + (alternative ? "Autre choix de la même source disponible · " + alternative.summary : "Occurrences distinctes conservées.");
-			if (line.key === "229") errors.push(msg);
-			else warnings.push(msg);
-		}
-		seen.set(line.key, line);
-	}
-	function project(lines) {
-		return carriedMass(lines.map((x) => {
-			const row = stock[x.key];
-			return {
-				id: x.occurrence,
-				name: row.name,
-				type: row.type,
-				system: { physical: {
-					massEach: row.g === null ? null : row.g / 1e3,
-					quantity: x.quantity,
-					unit: "count"
-				} }
-			};
-		}), body);
-	}
-	return {
-		price,
-		free,
-		paid,
-		all,
-		grants,
-		errors,
-		warnings,
-		rights,
-		freeMass: project(free).mass,
-		paidMass: project(paid).mass,
-		total: project(all),
-		overloaded: project(all).status === "Surchargé"
-	};
-}
-// src/rules/optional-purchases.ts
-function atCreation(entry) {
-	const ref = materialById.get(entry.relisId);
-	return !!ref && permittedPurchase(entry.relisId) && entry.type === ref.type && entry.packId === ref.packId && entry.catalog.selectable !== false && entry.catalog.saleAtCreation === true && (entry.level === 0 || entry.level === 1) && entry.referencePrice?.amount === ref.price;
-}
-function compatibleAccessories(host, offers) {
-	const result = [], targets = [host];
-	const add = (id, group) => {
-		if (id !== host.id && !result.some((r) => r.id === id)) result.push({
-			id,
-			group
-		});
-	};
-	for (const part of offers) {
-		if (part.id === host.id || !equipmentStates(part).includes("installed")) continue;
-		const profile = part.system.physical?.equipmentProfile;
-		if (profile?.installable && !part.system.energyProfile?.kind && !part.system.magazineProfile && ![
-			profile.hostTypes,
-			profile.compatibleInterfaces,
-			profile.compatibleSizes,
-			profile.compatibleFamilies
-		].some((x) => x?.length) && !Object.keys(profile.requiredSlots ?? {}).length) continue;
-		if (equipmentPlan$1([host, part], {
-			id: "primary",
-			carrying: { hands: 2 }
-		}, {
-			state: "installed",
-			hostId: host.id,
-			itemId: part.id
-		}).errors.length) continue;
-		if (part.type === "container" && part.system.containerKind === "magazine") {
-			add(part.id, "Chargeurs et cassettes");
-			targets.push(part);
-		} else if (["battery", "pranaCrystal"].includes(part.system.energyProfile?.kind)) add(part.id, "Alimentations");
-		else add(part.id, "Modules et accessoires");
-	}
-	for (const part of offers) {
-		if (part.type !== "ammunition" || part.id === host.id) continue;
-		if (targets.some((t) => !ammunitionCompatibility(part, t).length)) add(part.id, "Munitions et projectiles");
-	}
-	const dart = stock["DARD-9"].relisId;
-	if (host.id === dart || result.some((r) => r.id === dart)) for (const key of medicalAgents) {
-		const id = stock[key].relisId;
-		if (offers.some((p) => p.id === id)) add(id, "Agents pour les dards médicaux");
-	}
-	return result;
-}
-function quoteOrder(main, n, extras, compatible, catalog, previous, budget) {
-	const rows = [];
-	let price = 0, grams = 0;
-	function add(s, q) {
-		if (!atCreation(s) || catalog.get(s.relisId)?.uuid !== s.uuid) throw Error("Article indisponible à la création.");
-		if (!purchaseAllowed(q, 0, 0, previous.get(s.relisId) ?? 0)) throw Error("Quantité invalide · " + s.name + " (limite cumulée de 999 unités).");
-		const part = purchaseBundle(s.relisId, q);
-		price += part.price;
-		grams += part.grams;
-		rows.push({
-			selection: s,
-			quantity: q
-		});
-	}
-	add(main, n);
-	for (const [id, q] of extras) {
-		if (q === 0) continue;
-		const entry = catalog.get(id);
-		if (id === main.relisId || !entry || !compatible.some((x) => x.id === id)) throw Error("Accessoire incompatible ou indisponible.");
-		add(entry, q);
-	}
-	const balance = budget - price;
-	if (!Number.isFinite(balance)) throw Error("Budget indisponible.");
-	const required = materialById.get(main.relisId);
-	const warnings = [];
-	const includes = (group) => compatible.some((c) => c.group === group && (extras.get(c.id) ?? 0) > 0);
-	if (required.feed?.[0] && !includes("Chargeurs et cassettes")) warnings.push("chargeur ou cassette");
-	if ((required.feed || compatible.some((c) => c.group === "Munitions et projectiles")) && !includes("Munitions et projectiles")) warnings.push("munitions");
-	if ((required.battery || compatible.some((c) => c.group === "Alimentations")) && !includes("Alimentations")) warnings.push("alimentation");
-	if (compatible.some((c) => c.group === "Agents pour les dards médicaux") && !includes("Agents pour les dards médicaux")) warnings.push("agent médical");
-	return {
-		rows,
-		price,
-		grams,
-		balance,
-		warnings
-	};
-}
-function mergeOrder(current, rows, budget) {
-	const next = current.slice();
-	let total = 0;
-	for (const { selection, quantity } of rows) {
-		const id = selection.relisId;
-		if (!atCreation(selection)) throw Error("Article devenu indisponible.");
-		const i = next.findIndex((x) => x.relisId === id);
-		const count = quantity + (i < 0 ? 0 : next[i].catalog.creationPurchaseQuantity ?? 1);
-		if (!purchaseAllowed(quantity, 0, 0, count - quantity)) throw Error("Quantité cumulée invalide.");
-		total += purchaseBundle(id, quantity).price;
-		const item = {
-			...selection,
-			catalog: {
-				...selection.catalog,
-				creationPurchaseQuantity: count,
-				creationPurchaseUnitPrice: materialById.get(id).price
-			}
-		};
-		if (i < 0) next.push(item);
-		else next[i] = item;
-	}
-	if (!Number.isFinite(budget) || total > budget) throw Error("Solde insuffisant.");
-	return next;
-}
-function repriceCart(items) {
-	const changed = [];
-	for (const item of items) {
-		const ref = materialById.get(item.relisId);
-		if (!ref || !permittedPurchase(item.relisId)) continue;
-		if (item.catalog.creationPurchaseUnitPrice !== ref.price) {
-			changed.push(item.name);
-			item.catalog.creationPurchaseUnitPrice = ref.price;
-		}
-	}
-	return changed;
 }
 var CHARACTER_CREATION_STEPS = [
 	{
@@ -16776,14 +16586,113 @@ function migrateLegacySkillChoices(draft) {
 	]);
 	draft.skills.freeChoices = remaining.filter((key) => !allocated.has(key));
 }
+var anySkill = Object.keys(SKILL_DEFINITIONS);
+var researchSkills = [
+	"channeling",
+	"medicine",
+	"science",
+	"technomagic"
+];
+var ancestryTraining = {
+	"PRO-TAL-ANC-ELFE-062": anySkill,
+	"PRO-TAL-ANC-HUMAIN-002": anySkill,
+	"PRO-TAL-ANC-ELMAN-222": researchSkills,
+	"PRO-TAL-ANC-ESMAN-270": researchSkills,
+	"PRO-TAL-ANC-GNOME-164": [
+		"culture",
+		"computing",
+		"engineering",
+		"investigation",
+		"science",
+		"technomagic"
+	],
+	"PRO-TAL-ANC-NAIN-114": [
+		"engineering",
+		"shipSystems",
+		"technomagic"
+	],
+	"PRO-TAL-ANC-HUMAIN-015": [
+		"command",
+		"commerce",
+		"culture",
+		"diplomacy",
+		"computing",
+		"engineering",
+		"investigation",
+		"medicine",
+		"science",
+		"shipSystems",
+		"technomagic"
+	]
+};
+function trainingOptions(d) {
+	const t = d.talents.ancestryTalent;
+	return t && eligibleInitialTalent(d, t, "ancestry") ? ancestryTraining[t.relisId] ?? [] : [];
+}
+function trainingSkill(d) {
+	const k = d.talents.ancestrySkill;
+	if (d.talents.ancestryTalent?.relisId === "PRO-TAL-ANC-HUMAIN-015" && !d.talents.institution?.trim()) return null;
+	return k && trainingOptions(d).includes(k) ? k : null;
+}
 function qualifiedSkillKeys(draft) {
 	const path = pathSkillKeys(draft);
+	const extra = trainingSkill(draft);
 	return distinct([
+		...extra ? [extra] : [],
 		...draft.skills.profileChoices,
 		...path.required,
 		...draft.skills.pathChoices,
 		...draft.skills.freeChoices
 	]);
+}
+function ancestryTalentCatalogs(d) {
+	const id = d.body.ancestry?.relisId;
+	const cats = id ? ancestry_catalogs_default[id] : void 0;
+	return new Set(cats ? [...cats, "Universel"] : []);
+}
+function eligibleInitialTalent(d, t, source) {
+	if (t.level !== 1 || t.type !== "talent") return false;
+	const c = t.catalog;
+	if (source === "profile") {
+		const k = skillKey(c.skill);
+		return c.kind === "talent-competence" && !!k && profileSkillKeys(d).includes(k) && qualifiedSkillKeys(d).includes(k);
+	}
+	if (source === "ancestry") {
+		if (c.kind !== "talent-ascendance" || !ancestryTalentCatalogs(d).has(c.ancestry)) return false;
+		switch (c.prerequisites ?? "") {
+			case "":
+			case "pouvoir communiquer avec l'allié": return true;
+			case "Précepte de l'Humanité": return d.profile.drawbacks.some((x) => x.relisId === "CRE-HCP-001-PRECEPTE-DE-L-HUMANITE");
+			case "une Voie principale et une Spécialisation Principale choisies": return !!d.path.path && !!d.path.primarySpecialization;
+			default: return false;
+		}
+	}
+	const branch = c.specializationRef?.relisId;
+	return c.kind === "talent-specialization" && !!branch && (source === "primary" ? d.path.primarySpecialization?.relisId === branch : d.path.secondarySpecializations.some((x) => x.relisId === branch));
+}
+function reconcileCreationChoices(d) {
+	const p = d.profile, s = d.skills, t = d.talents, path = d.path;
+	const a = d.body.ancestry?.catalog;
+	if (!a || !(freeAttributeCount(a.attributeBonuses) + Number(a.inheritedAttributeChoiceCount ?? 0))) d.body.ancestryAttributeChoices = [];
+	const c = p.profile?.catalog;
+	p.profileAttributeChoices = p.profileAttributeChoices.filter((k) => catalogChoiceLabels(c?.standardAttributes).map(attributeKey).includes(k));
+	if (p.profilePenalty && !markedAttributes(c?.markedProfile, -1).includes(p.profilePenalty)) p.profilePenalty = "";
+	if (d.attributes.pathAttribute && !catalogChoiceLabels(path.path?.catalog.keyAttributes).map(attributeKey).includes(d.attributes.pathAttribute)) d.attributes.pathAttribute = "";
+	if (!path.path || path.primarySpecialization?.catalog.pathName !== path.path.name) path.primarySpecialization = null;
+	const allowed = profileSkillKeys(d), v = pathSkillKeys(d);
+	s.profileChoices = s.profileChoices.filter((k) => allowed.includes(k));
+	Object.assign(s, reconcileSkills(s.profileChoices, v.required, s.pathChoices.filter((k) => v.choices.includes(k)), s.freeChoices));
+	if (t.ancestryTalent && !eligibleInitialTalent(d, t.ancestryTalent, "ancestry")) t.ancestryTalent = null;
+	if (t.ancestrySkill && !trainingOptions(d).includes(t.ancestrySkill)) t.ancestrySkill = "";
+	if (t.ancestryTalent?.relisId !== "PRO-TAL-ANC-HUMAIN-015") t.institution = "";
+	s.qualified = qualifiedSkillKeys(d);
+	s.favorites = s.favorites.filter((k) => s.qualified.includes(k));
+	if (t.profileTalent && !eligibleInitialTalent(d, t.profileTalent, "profile")) t.profileTalent = null;
+	if (t.primaryTalent && !eligibleInitialTalent(d, t.primaryTalent, "primary")) t.primaryTalent = null;
+	t.secondaryTalents = t.secondaryTalents.filter((x) => eligibleInitialTalent(d, x, "secondary"));
+	const grants = activeGrants(d);
+	for (const [id, value] of Object.entries(d.resources.grantChoices ?? {})) if (!grants.some((g) => g.id === id && g.options.includes(value))) delete d.resources.grantChoices[id];
+	return d;
 }
 function secondarySpecializationCount(scheme) {
 	return scheme === "duo" ? 2 : scheme === "trio" ? 3 : 4;
@@ -16791,7 +16700,7 @@ function secondarySpecializationCount(scheme) {
 function requiredQualifiedSkillCount(draft, intelligence) {
 	const pathTotal = Number(draft.path.path?.catalog.qualifiedSkillTotal);
 	const advantageSkills = draft.profile.advantages.reduce((total, advantage) => total + Math.max(0, Math.trunc(Number(advantage.catalog.creationEffects?.qualifiedSkills) || 0)), 0);
-	return Number.isFinite(pathTotal) ? Math.max(0, pathTotal + 2 + 1 + Math.max(0, Math.trunc(intelligence)) + advantageSkills) : null;
+	return Number.isFinite(pathTotal) ? Math.max(0, pathTotal + Number(trainingOptions(draft).length > 0) + 2 + 1 + Math.max(0, Math.trunc(intelligence)) + advantageSkills) : null;
 }
 function freeQualifiedSkillCount(draft, intelligence) {
 	return Math.max(0, 1 + Math.max(0, Math.trunc(intelligence)) + draft.profile.advantages.reduce((total, advantage) => total + Math.max(0, Math.trunc(Number(advantage.catalog.creationEffects?.qualifiedSkills) || 0)), 0));
@@ -16981,6 +16890,12 @@ function deriveCharacterCreation(draft) {
 		step: "skills",
 		message: `Choisissez exactement ${freeExpected} compétence${freeExpected > 1 ? "s" : ""} Qualifiée${freeExpected > 1 ? "s" : ""} libre${freeExpected > 1 ? "s" : ""}, sans reprendre une compétence déjà accordée.`
 	});
+	const bonus = trainingSkill(draft);
+	if (trainingOptions(draft).length && (!bonus || grantedBeforeFree.has(bonus) || freeChoices.includes(bonus))) diagnostics.push({
+		level: "error",
+		step: "talents",
+		message: "Choisissez la qualification supplémentaire du Talent d’Ascendance parmi les compétences non acquises et précisez l’institution si nécessaire."
+	});
 	const qualified = qualifiedSkillKeys(draft);
 	const required = requiredQualifiedSkillCount(draft, attributes.intelligence);
 	if (required !== null && qualified.length !== required) diagnostics.push({
@@ -17018,29 +16933,29 @@ function deriveCharacterCreation(draft) {
 			message: "La Spécialisation Principale doit appartenir à la Voie principale."
 		});
 	}
-	const ancestryTalentCatalogs = /* @__PURE__ */ new Set([
-		draft.body.ancestry?.name,
-		...draft.body.ancestry?.catalog.talentCatalogs ?? [],
-		"Universel"
-	]);
-	if (draft.talents.ancestryTalent && (draft.talents.ancestryTalent.level !== 1 || !ancestryTalentCatalogs.has(String(draft.talents.ancestryTalent.catalog.ancestry)))) diagnostics.push({
+	for (const [source, talent, message] of [
+		[
+			"ancestry",
+			draft.talents.ancestryTalent,
+			"Vérifiez le catalogue et les prérequis du Talent d’Ascendance."
+		],
+		[
+			"profile",
+			draft.talents.profileTalent,
+			"Le Talent de Profil exige une compétence proposée par le Profil et effectivement Qualifiée."
+		],
+		[
+			"primary",
+			draft.talents.primaryTalent,
+			"Le Talent principal exige sa Spécialisation Principale."
+		]
+	]) if (talent && !eligibleInitialTalent(draft, talent, source)) diagnostics.push({
 		level: "error",
 		step: "talents",
-		message: "Le Talent d’Ascendance doit être de niveau 1 et appartenir à un catalogue autorisé par l’Ascendance."
+		message
 	});
-	if (draft.talents.profileTalent && (draft.talents.profileTalent.level !== 1 || !catalogChoiceLabels(draft.profile.profile?.catalog.skillChoices).includes(String(draft.talents.profileTalent.catalog.skill)))) diagnostics.push({
-		level: "error",
-		step: "talents",
-		message: "Le Talent de Profil doit être de niveau 1 et relever d’une Compétence proposée par le Profil."
-	});
-	if (draft.talents.primaryTalent && (draft.talents.primaryTalent.level !== 1 || draft.talents.primaryTalent.catalog.specializationRef?.relisId !== draft.path.primarySpecialization?.relisId)) diagnostics.push({
-		level: "error",
-		step: "talents",
-		message: "Le Talent principal doit être de niveau 1 et provenir de la Spécialisation Principale."
-	});
-	const secondaryIds = new Set(draft.path.secondarySpecializations.map((entry) => entry.relisId));
 	const secondaryTalentSources = draft.talents.secondaryTalents.map((talent) => String(talent.catalog.specializationRef?.relisId ?? ""));
-	if (draft.talents.secondaryTalents.some((talent, index) => talent.level !== 1 || !secondaryIds.has(secondaryTalentSources[index] ?? "")) || distinct(secondaryTalentSources).length !== secondaryTalentSources.length) diagnostics.push({
+	if (draft.talents.secondaryTalents.some((talent) => !eligibleInitialTalent(draft, talent, "secondary")) || distinct(secondaryTalentSources).length !== secondaryTalentSources.length) diagnostics.push({
 		level: "error",
 		step: "talents",
 		message: "Chaque Talent secondaire doit être de niveau 1, provenir d’une Spécialisation secondaire choisie et rester unique dans sa branche."
@@ -17252,6 +17167,8 @@ function characterActorSource(draft) {
 				pathAttribute: draft.attributes.pathAttribute,
 				freeIncreases: draft.attributes.freeIncreases,
 				qualifiedSkills: qualifiedKeys,
+				ancestryTalentSkill: trainingSkill(draft),
+				institution: draft.talents.institution ?? "",
 				profileSkillChoices: draft.skills.profileChoices,
 				pathSkillChoices: draft.skills.pathChoices,
 				freeSkillChoices: draft.skills.freeChoices,
@@ -17400,6 +17317,282 @@ function startingPackageRows(draft) {
 		after: remaining + (selected.has(entry.id) ? entry.cost : -entry.cost),
 		affordable: selected.has(entry.id) || entry.cost <= remaining
 	}));
+}
+// src/services/creation-approval.ts
+var requested = "improvisedRequest", granted = "improvisedGrants";
+var users = () => Array.from(game.users ?? []);
+function needsImprovised(d) {
+	return d.resources.grantChoices?.choix === "194";
+}
+function matches(r, d) {
+	return r?.tool === "MAT-D3-194" && r.player === game.user?.id && r.draft === d.id && r.owner === d.frame.ownerId && r.id === d.resources.toolRequest && !!r.id;
+}
+function toolAuthorized(d) {
+	if (!needsImprovised(d)) return true;
+	return [...users(), game.user].some((u) => u?.isGM && u.getFlag?.("relis", granted)?.some((r) => matches(r, d)));
+}
+function pendingTools() {
+	if (!game.user?.isGM) return [];
+	return users().flatMap((u) => {
+		const r = u.getFlag?.(SYSTEM_ID, requested);
+		if (!r?.id || r.player !== u.id || r.tool !== "MAT-D3-194" || users().some((g) => g.isGM && g.getFlag?.("relis", granted)?.some((v) => v.id === r.id && v.player === r.player))) return [];
+		return [{
+			id: r.id,
+			player: u.id,
+			name: u.name,
+			draft: r.draft
+		}];
+	});
+}
+async function authorize(r) {
+	if (!game.user?.isGM) throw Error("Seul le MJ peut valider cet outil.");
+	const prior = game.user.getFlag("relis", granted) ?? [];
+	await game.user.setFlag(SYSTEM_ID, granted, [...prior.filter((v) => v.player !== r.player || v.draft !== r.draft), {
+		id: r.id,
+		player: r.player,
+		draft: r.draft,
+		owner: r.owner,
+		tool: "MAT-D3-194"
+	}]);
+}
+async function approveTool(player, id) {
+	const r = users().find((u) => u.id === player)?.getFlag?.(SYSTEM_ID, requested);
+	if (!r || !pendingTools().some((v) => v.player === player && v.id === id)) throw Error("Demande périmée.");
+	await authorize(r);
+}
+async function requestTool(d) {
+	if (!needsImprovised(d)) throw Error("Choisissez le levier de bris dans le socle commun.");
+	const r = {
+		id: crypto.randomUUID(),
+		player: game.user.id,
+		draft: d.id,
+		owner: d.frame.ownerId,
+		tool: "MAT-D3-194"
+	};
+	d.resources.toolRequest = r.id;
+	if (game.user.isGM) await authorize(r);
+	else await game.user.setFlag(SYSTEM_ID, requested, r);
+}
+async function withdrawTool(d) {
+	if (!d.resources.toolRequest) return;
+	if (game.user?.getFlag?.("relis", requested)?.id === d.resources.toolRequest) await game.user.unsetFlag(SYSTEM_ID, requested);
+	delete d.resources.toolRequest;
+}
+// src/rules/creation-plan.ts
+function purchaseBundle(id, n) {
+	const row = materialById.get(id);
+	if (!row || !permittedPurchase(id)) throw Error("Objet non commercialisable à la création.");
+	return bundle(row.key + "*" + n, "achat-" + row.key, "article");
+}
+function equipmentPlan(d, body = { id: "primary" }) {
+	const grants = activeGrants(d), errors = [], warnings = [], rights = [];
+	const free = [], paid = [];
+	if (d.resources.initialEquipment.length) errors.push("Réviser les anciennes dotations libres avant de créer.");
+	for (const g of grants) {
+		if (!g.chosen) {
+			errors.push("Choisir la dotation · " + g.label);
+			continue;
+		}
+		free.push(...g.chosen.lines);
+		for (const label of g.chosen.rights) rights.push({
+			source: g.id,
+			label
+		});
+	}
+	for (const [v, role] of [
+		[d.profile.profile, "profil"],
+		[d.path.path, "voie"],
+		[d.path.primarySpecialization, "principale"],
+		...d.path.secondarySpecializations.map((x) => [x, "secondaire"])
+	]) if (v && !grants.some((x) => x.id === v.relisId + "::" + role)) errors.push("Source sans correspondance · " + v.name);
+	const bought = /* @__PURE__ */ new Set();
+	let price = 0;
+	for (const item of d.resources.purchasedEquipment) {
+		if (bought.has(item.relisId) || !permittedPurchase(item.relisId) || !Number.isSafeInteger(item.catalog.creationPurchaseQuantity ?? 1) || (item.catalog.creationPurchaseQuantity ?? 1) < 1 || (item.catalog.creationPurchaseQuantity ?? 1) > 999) {
+			errors.push("Achat à retirer ou à corriger · " + item.name);
+			continue;
+		}
+		bought.add(item.relisId);
+		const purchase = purchaseBundle(item.relisId, item.catalog.creationPurchaseQuantity ?? 1);
+		price += purchase.price;
+		paid.push(...purchase.lines);
+	}
+	for (const id of d.resources.purchasedPackageIds) {
+		const kit = startingEquipmentPackage(id);
+		if (!kit || bought.has(id)) {
+			errors.push("Paquetage invalide ou sélectionné plusieurs fois.");
+			continue;
+		}
+		bought.add(id);
+		price += kit.cost;
+		paid.push(...kit.contents);
+	}
+	const all = [...free, ...paid], seen = /* @__PURE__ */ new Map();
+	for (const line of all) {
+		const before = seen.get(line.key), item = stock[line.key];
+		if (before && before.origin !== line.origin && !line.link && ![
+			"consumable",
+			"ammunition",
+			"resource"
+		].includes(item.type)) {
+			const source = grants.find((g) => g.id === line.origin);
+			const alternative = source?.opts.find((x) => !x.lines.some((y) => y.key === line.key));
+			const msg = item.name + " · " + (source?.label || "achat personnel") + " déjà présent. " + (alternative ? "Autre choix de la même source disponible · " + alternative.summary : "Occurrences distinctes conservées.");
+			if (line.key === "229") errors.push(msg);
+			else warnings.push(msg);
+		}
+		seen.set(line.key, line);
+	}
+	function project(lines) {
+		return carriedMass(lines.map((x) => {
+			const row = stock[x.key];
+			return {
+				id: x.occurrence,
+				name: row.name,
+				type: row.type,
+				system: { physical: {
+					massEach: row.g === null ? null : row.g / 1e3,
+					quantity: x.quantity,
+					unit: "count"
+				} }
+			};
+		}), body);
+	}
+	return {
+		price,
+		free,
+		paid,
+		all,
+		grants,
+		errors,
+		warnings,
+		rights,
+		freeMass: project(free).mass,
+		paidMass: project(paid).mass,
+		total: project(all),
+		overloaded: project(all).status === "Surchargé"
+	};
+}
+// src/rules/optional-purchases.ts
+function atCreation(entry) {
+	const ref = materialById.get(entry.relisId);
+	return !!ref && permittedPurchase(entry.relisId) && entry.type === ref.type && entry.packId === ref.packId && entry.catalog.selectable !== false && entry.catalog.saleAtCreation === true && (entry.level === 0 || entry.level === 1) && entry.referencePrice?.amount === ref.price;
+}
+function compatibleAccessories(host, offers) {
+	const result = [], targets = [host];
+	const add = (id, group) => {
+		if (id !== host.id && !result.some((r) => r.id === id)) result.push({
+			id,
+			group
+		});
+	};
+	for (const part of offers) {
+		if (part.id === host.id || !equipmentStates(part).includes("installed")) continue;
+		const profile = part.system.physical?.equipmentProfile;
+		if (profile?.installable && !part.system.energyProfile?.kind && !part.system.magazineProfile && ![
+			profile.hostTypes,
+			profile.compatibleInterfaces,
+			profile.compatibleSizes,
+			profile.compatibleFamilies
+		].some((x) => x?.length) && !Object.keys(profile.requiredSlots ?? {}).length) continue;
+		if (equipmentPlan$1([host, part], {
+			id: "primary",
+			carrying: { hands: 2 }
+		}, {
+			state: "installed",
+			hostId: host.id,
+			itemId: part.id
+		}).errors.length) continue;
+		if (part.type === "container" && part.system.containerKind === "magazine") {
+			add(part.id, "Chargeurs et cassettes");
+			targets.push(part);
+		} else if (["battery", "pranaCrystal"].includes(part.system.energyProfile?.kind)) add(part.id, "Alimentations");
+		else add(part.id, "Modules et accessoires");
+	}
+	for (const part of offers) {
+		if (part.type !== "ammunition" || part.id === host.id) continue;
+		if (targets.some((t) => !ammunitionCompatibility(part, t).length)) add(part.id, "Munitions et projectiles");
+	}
+	const dart = stock["DARD-9"].relisId;
+	if (host.id === dart || result.some((r) => r.id === dart)) for (const key of medicalAgents) {
+		const id = stock[key].relisId;
+		if (offers.some((p) => p.id === id)) add(id, "Agents pour les dards médicaux");
+	}
+	return result;
+}
+function quoteOrder(main, n, extras, compatible, catalog, previous, budget) {
+	const rows = [];
+	let price = 0, grams = 0;
+	function add(s, q) {
+		if (!atCreation(s) || catalog.get(s.relisId)?.uuid !== s.uuid) throw Error("Article indisponible à la création.");
+		if (!purchaseAllowed(q, 0, 0, previous.get(s.relisId) ?? 0)) throw Error("Quantité invalide · " + s.name + " (limite cumulée de 999 unités).");
+		const part = purchaseBundle(s.relisId, q);
+		price += part.price;
+		grams += part.grams;
+		rows.push({
+			selection: s,
+			quantity: q
+		});
+	}
+	add(main, n);
+	for (const [id, q] of extras) {
+		if (q === 0) continue;
+		const entry = catalog.get(id);
+		if (id === main.relisId || !entry || !compatible.some((x) => x.id === id)) throw Error("Accessoire incompatible ou indisponible.");
+		add(entry, q);
+	}
+	const balance = budget - price;
+	if (!Number.isFinite(balance)) throw Error("Budget indisponible.");
+	const required = materialById.get(main.relisId);
+	const warnings = [];
+	const includes = (group) => compatible.some((c) => c.group === group && (extras.get(c.id) ?? 0) > 0);
+	if (required.feed?.[0] && !includes("Chargeurs et cassettes")) warnings.push("chargeur ou cassette");
+	if ((required.feed || compatible.some((c) => c.group === "Munitions et projectiles")) && !includes("Munitions et projectiles")) warnings.push("munitions");
+	if ((required.battery || compatible.some((c) => c.group === "Alimentations")) && !includes("Alimentations")) warnings.push("alimentation");
+	if (compatible.some((c) => c.group === "Agents pour les dards médicaux") && !includes("Agents pour les dards médicaux")) warnings.push("agent médical");
+	return {
+		rows,
+		price,
+		grams,
+		balance,
+		warnings
+	};
+}
+function mergeOrder(current, rows, budget) {
+	const next = current.slice();
+	let total = 0;
+	for (const { selection, quantity } of rows) {
+		const id = selection.relisId;
+		if (!atCreation(selection)) throw Error("Article devenu indisponible.");
+		const i = next.findIndex((x) => x.relisId === id);
+		const count = quantity + (i < 0 ? 0 : next[i].catalog.creationPurchaseQuantity ?? 1);
+		if (!purchaseAllowed(quantity, 0, 0, count - quantity)) throw Error("Quantité cumulée invalide.");
+		total += purchaseBundle(id, quantity).price;
+		const item = {
+			...selection,
+			catalog: {
+				...selection.catalog,
+				creationPurchaseQuantity: count,
+				creationPurchaseUnitPrice: materialById.get(id).price
+			}
+		};
+		if (i < 0) next.push(item);
+		else next[i] = item;
+	}
+	if (!Number.isFinite(budget) || total > budget) throw Error("Solde insuffisant.");
+	return next;
+}
+function repriceCart(items) {
+	const changed = [];
+	for (const item of items) {
+		const ref = materialById.get(item.relisId);
+		if (!ref || !permittedPurchase(item.relisId)) continue;
+		if (item.catalog.creationPurchaseUnitPrice !== ref.price) {
+			changed.push(item.name);
+			item.catalog.creationPurchaseUnitPrice = ref.price;
+		}
+	}
+	return changed;
 }
 // src/ui/compatible-purchases.ts
 function renderCompatible(panel, parts, catalog, counts, owned, refresh, read) {
@@ -18226,10 +18419,11 @@ async function selectedItemSources(draft, plan) {
 		const host = items.get(line.link);
 		if (!host) throw Error("Hôte manquant · " + data.name);
 		if (line.relation === "internal") {
-			const load = assertAmmunitionLoad(data, host, line.quantity, []);
+			const chamber = host.system.weaponProfile?.feedKind === "chamber";
+			const load = assertAmmunitionLoad(data, host, line.quantity, [], chamber ? "chamber" : "magazine");
 			if (!load || load.sequence.length) throw Error("Magasin interne déjà chargé.");
 			const ammo = data.system.ammunitionProfile;
-			host.system.weaponProfile.loadSequence = [{
+			host.system.weaponProfile[load.sequenceKey] = [{
 				ammunitionRef: {
 					relisId: line.relisId,
 					uuid: data.flags.core.sourceId,
@@ -18266,8 +18460,8 @@ function verifyOccurrences(sources, items) {
 			if (!Array.isArray(actual) || actual.length !== data.flags.relis.origins.length || data.flags.relis.origins.some((line, i) => Object.entries(line).some(([k, v]) => actual[i]?.[k] !== v))) throw Error("Provenance du lot incomplète · " + data.name);
 			if (item.system.physical.massEach !== data.system.physical.massEach) throw Error("Masse incohérente · " + data.name);
 		}
-		for (const [index, segment] of (data.system.weaponProfile?.loadSequence ?? []).entries()) {
-			const observed = item.system.weaponProfile?.loadSequence?.[index];
+		for (const location of ["chamberLoad", "loadSequence"]) for (const [index, segment] of (data.system.weaponProfile?.[location] ?? []).entries()) {
+			const observed = item.system.weaponProfile?.[location]?.[index];
 			if (observed?.quantity !== segment.quantity || observed.massEach !== segment.massEach || observed.ammunitionRef?.relisId !== segment.ammunitionRef.relisId) throw Error("Charge interne incorrecte · " + data.name);
 		}
 	}
@@ -18651,6 +18845,9 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 		for (const key of pathSkills.required) sourceBySkill.set(key, sourceBySkill.has(key) ? "Profil + Voie obligatoire" : "Voie obligatoire");
 		for (const key of this.draft.skills.pathChoices) sourceBySkill.set(key, "Choix de Voie");
 		for (const key of this.draft.skills.freeChoices) sourceBySkill.set(key, "Choix libre");
+		const training = trainingOptions(this.draft);
+		const extra = this.draft.talents.ancestrySkill;
+		if (extra && training.includes(extra) && qualifiedSkills.includes(extra) && !sourceBySkill.has(extra)) sourceBySkill.set(extra, "Talent d’Ascendance");
 		const qualifiedSkillRows = qualifiedSkills.map((key) => ({
 			key,
 			label: skillLabel(key),
@@ -18806,6 +19003,11 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 			remainingCredits: remainingCredits.toLocaleString("fr-FR"),
 			hitPointSources: derived.hitPointSources,
 			requiredQualifiedSkills: derived.requiredQualifiedSkills ?? "—",
+			trainingChoices: training.map((key) => ({
+				key,
+				label: skillLabel(key) + (grantedBeforeFree.has(key) || freeSelected.has(key) ? " · déjà acquise" : "")
+			})),
+			institutionNeeded: this.draft.talents.ancestryTalent?.relisId === "PRO-TAL-ANC-HUMAIN-015",
 			selectedQualifiedSkills: derived.qualifiedSkillCount,
 			art: {
 				ancestry: illustration(this.draft.body.ancestry),
@@ -18880,6 +19082,12 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 				ui.notifications.warn("Retirez les Spécialisations secondaires en trop avant de changer de schéma.");
 				return;
 			}
+			if (path.startsWith("talents.") || path.startsWith("attributes.") || path.startsWith("profile.") || path === "path.secondaryScheme") {
+				const proposed = clone(this.draft);
+				setDraftValue(proposed, path, value);
+				this.applyChange(proposed).catch((error) => ui.notifications.error(error.message));
+				return;
+			}
 			setDraftValue(this.draft, path, value);
 			if (path === "body.ancestryProfileId") setDraftValue(this.draft, "resources.energyProfileId", value);
 			if (path === "resources.energyProfileId") setDraftValue(this.draft, "body.ancestryProfileId", value);
@@ -18899,13 +19107,9 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 			if (Number.isFinite(maximum) && maximum >= 0) {
 				for (const peer of root.querySelectorAll("[data-draft-array]")) if (peer.dataset.draftArray === path && !peer.checked && values.length >= maximum) peer.disabled = true;
 			}
-			setDraftValue(this.draft, path, values);
-			if (path.startsWith("skills.") && path !== "skills.favorites") {
-				Object.assign(this.draft.skills, reconcileSkills(this.draft.skills.profileChoices, pathSkillKeys(this.draft).required, this.draft.skills.pathChoices, this.draft.skills.freeChoices));
-				const qualified = new Set(qualifiedSkillKeys(this.draft));
-				this.draft.skills.favorites = this.draft.skills.favorites.filter((key) => qualified.has(key));
-			}
-			this.saveAndRender();
+			const proposed = clone(this.draft);
+			setDraftValue(proposed, path, values);
+			this.applyChange(proposed).catch((error) => ui.notifications.error(error.message));
 		});
 		for (const textarea of root.querySelectorAll("textarea[data-auto-grow]")) {
 			const resize = () => {
@@ -18998,55 +19202,38 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 				await this.saveAndRender();
 				return;
 			}
+			const proposed = clone(this.draft);
 			if (action === "clear-selection") {
 				const path = button.dataset.selectionPath;
 				if (path) {
-					setDraftValue(this.draft, path, button.dataset.multiple === "true" ? [] : null);
+					setDraftValue(proposed, path, button.dataset.multiple === "true" ? [] : null);
 					if (path === "body.ancestry") {
-						this.draft.body.nature = "biological";
-						this.draft.body.ancestryAttributeChoices = [];
-						this.draft.body.ancestryProfileId = "";
-						this.draft.resources.energyProfileId = "";
-						this.draft.talents.ancestryTalent = null;
-						this.draft.profile.drawbacks = this.draft.profile.drawbacks.filter((entry) => entry.catalog.creationAutomatic !== true);
+						proposed.body.nature = "biological";
+						proposed.body.ancestryAttributeChoices = [];
+						proposed.body.ancestryProfileId = "";
+						proposed.resources.energyProfileId = "";
+						proposed.talents.ancestryTalent = null;
+						proposed.profile.drawbacks = proposed.profile.drawbacks.filter((entry) => entry.catalog.creationAutomatic !== true);
 					}
-					if (path === "profile.profile") {
-						this.draft.profile.profileAttributeChoices = [];
-						this.draft.profile.profilePenalty = "";
-						this.draft.talents.profileTalent = null;
-						this.draft.skills.profileChoices = [];
-						this.draft.skills.pathChoices = [];
-						this.draft.skills.freeChoices = [];
-					}
-					if (path === "path.path") {
-						this.draft.attributes.pathAttribute = "";
-						this.draft.path.primarySpecialization = null;
-						this.draft.path.secondarySpecializations = [];
-						this.draft.talents.primaryTalent = null;
-						this.draft.talents.secondaryTalents = [];
-						this.draft.skills.pathChoices = [];
-						this.draft.skills.freeChoices = [];
-					}
-					if (path === "path.primarySpecialization") this.draft.talents.primaryTalent = null;
 				}
-				await this.saveAndRender();
+				await this.applyChange(proposed);
 				return;
 			}
 			if (action === "remove-selection") {
 				const path = button.dataset.selectionPath;
 				const relisId = button.dataset.relisId;
 				if (path && relisId) {
-					const values = path.split(".").reduce((value, key) => value[key], this.draft);
-					setDraftValue(this.draft, path, Array.from(values ?? []).filter((entry) => entry.relisId !== relisId));
-					if (path === "profile.advantages") delete this.draft.profile.advantageAttributeChoices[relisId];
+					const values = path.split(".").reduce((value, key) => value[key], proposed);
+					setDraftValue(proposed, path, Array.from(values ?? []).filter((entry) => entry.relisId !== relisId));
+					if (path === "profile.advantages") delete proposed.profile.advantageAttributeChoices[relisId];
 					if (path === "profile.advantages" || path === "profile.drawbacks") {
-						delete this.draft.profile.selectionDetails[relisId];
-						for (const key of Object.keys(this.draft.profile.selectionChoices)) if (key.startsWith(`${relisId}:`)) delete this.draft.profile.selectionChoices[key];
+						delete proposed.profile.selectionDetails[relisId];
+						for (const key of Object.keys(proposed.profile.selectionChoices)) if (key.startsWith(`${relisId}:`)) delete proposed.profile.selectionChoices[key];
 					}
-					if (path === "path.secondarySpecializations") this.draft.talents.secondaryTalents = this.draft.talents.secondaryTalents.filter((talent) => talent.catalog.specializationRef?.relisId !== relisId);
-					if (path === "resources.initialEquipment" && this.draft.resources.initialEquipment.length === 0) this.draft.resources.equipmentPending = true;
+					if (path === "path.secondarySpecializations") proposed.talents.secondaryTalents = proposed.talents.secondaryTalents.filter((talent) => talent.catalog.specializationRef?.relisId !== relisId);
+					if (path === "resources.initialEquipment" && proposed.resources.initialEquipment.length === 0) proposed.resources.equipmentPending = true;
 				}
-				await this.saveAndRender();
+				await this.applyChange(proposed);
 				return;
 			}
 			if (action === "adjust-purchase") {
@@ -19106,6 +19293,7 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 			this.draft.resources.grantChoices,
 			this.draft.path,
 			this.draft.talents,
+			this.draft.skills,
 			this.draft.profile.advantages,
 			this.draft.profile.drawbacks,
 			this.draft.assignments,
@@ -19132,8 +19320,6 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 			}
 			return;
 		}
-		const ancestry = this.draft.body.ancestry;
-		const profile = this.draft.profile.profile;
 		const path = this.draft.path.path;
 		const primary = this.draft.path.primarySpecialization;
 		const configuration = {
@@ -19189,26 +19375,19 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 				title: "Choisir le Talent d’Ascendance de niveau 1",
 				packId: "relis.progression-ancestry-talents",
 				path: "talents.ancestryTalent",
-				predicate: (entry) => {
-					const allowed = /* @__PURE__ */ new Set([
-						ancestry?.name,
-						...ancestry?.catalog.talentCatalogs ?? [],
-						"Universel"
-					]);
-					return entry.level === 1 && allowed.has(String(entry.catalog.ancestry));
-				}
+				predicate: (entry) => eligibleInitialTalent(this.draft, entry, "ancestry")
 			},
 			profileTalent: {
 				title: "Choisir le Talent de compétence du Profil",
 				packId: "relis.progression-skill-talents",
 				path: "talents.profileTalent",
-				predicate: (entry) => entry.level === 1 && Boolean(profile && (profile.catalog.skillChoices ?? []).includes(entry.catalog.skill))
+				predicate: (entry) => eligibleInitialTalent(this.draft, entry, "profile")
 			},
 			primaryTalent: {
 				title: "Choisir le Talent de Spécialisation Principale",
 				packId: "relis.progression-specialization-talents",
 				path: "talents.primaryTalent",
-				predicate: (entry) => entry.level === 1 && entry.catalog.specializationRef?.relisId === primary?.relisId
+				predicate: (entry) => eligibleInitialTalent(this.draft, entry, "primary")
 			},
 			secondaryTalent: {
 				title: "Ajouter un Talent de Spécialisation secondaire",
@@ -19217,7 +19396,7 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 				multiple: true,
 				predicate: (entry) => {
 					const specializationId = String(entry.catalog.specializationRef?.relisId ?? "");
-					const allowed = this.draft.path.secondarySpecializations.some((specialization) => specialization.relisId === specializationId);
+					const allowed = eligibleInitialTalent(this.draft, entry, "secondary");
 					const alreadyFilled = this.draft.talents.secondaryTalents.some((talent) => talent.catalog.specializationRef?.relisId === specializationId);
 					return entry.level === 1 && allowed && !alreadyFilled;
 				}
@@ -19301,6 +19480,7 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 			await this.render({ force: true });
 			return;
 		}
+		if (configuration.predicate && !configuration.predicate(choice)) throw Error("Ce choix n’est plus admissible.");
 		const automaticDrawbacks = [];
 		if (kind === "ancestry") {
 			for (const automatic of choice.catalog.automaticDrawbacks ?? []) {
@@ -19312,35 +19492,70 @@ var RelisCharacterCreationAssistant = class extends HandlebarsApplicationMixin$2
 			}
 			ensureCurrent();
 		}
-		setDraftValue(this.draft, configuration.path, configuration.multiple ? [...Array.from(current ?? []), choice] : choice);
+		const proposed = clone(this.draft);
+		setDraftValue(proposed, configuration.path, configuration.multiple ? [...Array.from(current ?? []), choice] : choice);
 		if (kind === "ancestry") {
-			this.draft.body.nature = String(choice.catalog.bodyNature ?? "biological");
-			this.draft.body.ancestryAttributeChoices = [];
-			this.draft.body.ancestryProfileId = "";
-			this.draft.resources.energyProfileId = "";
-			this.draft.talents.ancestryTalent = null;
-			this.draft.profile.drawbacks = this.draft.profile.drawbacks.filter((entry) => entry.catalog.creationAutomatic !== true);
-			this.draft.profile.drawbacks.push(...automaticDrawbacks);
+			proposed.body.nature = String(choice.catalog.bodyNature ?? "biological");
+			proposed.body.ancestryProfileId = "";
+			proposed.resources.energyProfileId = "";
+			proposed.profile.drawbacks = proposed.profile.drawbacks.filter((entry) => entry.catalog.creationAutomatic !== true);
+			proposed.profile.drawbacks.push(...automaticDrawbacks);
 		}
-		if (kind === "primarySpecialization") this.draft.talents.primaryTalent = null;
-		if (kind === "profile") {
-			this.draft.profile.profileAttributeChoices = [];
-			this.draft.profile.profilePenalty = "";
-			this.draft.talents.profileTalent = null;
-			this.draft.skills.profileChoices = [];
-			this.draft.skills.pathChoices = [];
-			this.draft.skills.freeChoices = [];
+		await this.applyChange(proposed);
+	}
+	async applyChange(next) {
+		const previous = this.draft, revision = previous.revision;
+		reconcileCreationChoices(next);
+		const after = new Set(draftSelections(next).map((x) => x.relisId));
+		const lost = draftSelections(previous).filter((x) => !after.has(x.relisId)).map((x) => x.name);
+		if (previous.talents.ancestrySkill && previous.talents.ancestrySkill !== next.talents.ancestrySkill) lost.push("Qualification d’Ascendance — " + SKILL_DEFINITIONS[previous.talents.ancestrySkill][0]);
+		const sources = activeGrants(next);
+		for (const g of activeGrants(previous)) if (g.chosen && !sources.some((x) => x.id === g.id)) lost.push(g.label + " — " + g.chosen.summary);
+		for (const field of [
+			"profileChoices",
+			"pathChoices",
+			"freeChoices",
+			"favorites"
+		]) for (const key of previous.skills[field]) if (!next.skills[field].includes(key)) lost.push((field === "favorites" ? "Favori" : "Choix de compétence") + " — " + SKILL_DEFINITIONS[key][0]);
+		for (const k of [
+			...previous.body.ancestryAttributeChoices.filter((x) => !next.body.ancestryAttributeChoices.includes(x)),
+			...previous.profile.profileAttributeChoices.filter((x) => !next.profile.profileAttributeChoices.includes(x)),
+			previous.attributes.pathAttribute && !next.attributes.pathAttribute ? previous.attributes.pathAttribute : "",
+			previous.profile.profilePenalty && !next.profile.profilePenalty ? previous.profile.profilePenalty : ""
+		]) if (k) lost.push("Attribut — " + ATTRIBUTE_LABELS[k]);
+		const oldBalance = remainingPhysicalCredits(previous), newBalance = remainingPhysicalCredits(next);
+		if (lost.length || oldBalance !== newBalance) {
+			const summary = document.createElement("div");
+			for (const label of lost) {
+				const line = document.createElement("p");
+				line.textContent = "Retrait · " + label;
+				summary.append(line);
+			}
+			const totals = document.createElement("p");
+			totals.textContent = "Solde " + oldBalance + " → " + newBalance + " crédits. Masse " + equipmentPlan(previous).total.mass + " → " + equipmentPlan(next).total.mass + " kg. Les achats indépendants sont conservés. En cas de dépassement, choisissez les retraits avant finalisation.";
+			summary.append(totals);
+			if (!await foundry.applications.api.DialogV2.confirm({
+				window: { title: "Confirmer les conséquences du changement" },
+				content: summary.outerHTML,
+				yes: { label: "Confirmer" },
+				no: { label: "Annuler" },
+				modal: true,
+				rejectClose: false
+			})) {
+				await this.render({ force: true });
+				return;
+			}
 		}
-		if (kind === "path") {
-			this.draft.attributes.pathAttribute = "";
-			this.draft.path.primarySpecialization = null;
-			this.draft.path.secondarySpecializations = [];
-			this.draft.talents.primaryTalent = null;
-			this.draft.talents.secondaryTalents = [];
-			this.draft.skills.pathChoices = [];
-			this.draft.skills.freeChoices = [];
+		if (this.draft !== previous || previous.revision !== revision || !this.element?.isConnected) throw Error("Le brouillon a changé. Vérifiez à nouveau vos choix.");
+		this.draft = next;
+		try {
+			await this.save();
+		} catch (error) {
+			if (this.draft === next) this.draft = previous;
+			await this.render({ force: true });
+			throw error;
 		}
-		await this.saveAndRender();
+		await this.render({ force: true });
 	}
 	pendingSave = Promise.resolve();
 	save() {

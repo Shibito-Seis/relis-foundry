@@ -85,3 +85,13 @@ Le code et les documents sont construits et contrôlés localement. Cela ne vaut
 Les dotations restent complètes et gratuites, les huit paquetages complets et remisés. Le catalogue libre ne fournit que la quantité demandée ou le contenu commercial du conditionnement. Les compléments commencent à zéro. Le moteur d’équipement et les règles de munitions déterminent la compatibilité. Le catalogue de création filtre séparément l’admissibilité. Aucune relation ne se déduit d’un nom ou d’une simple absence de restriction. L’Ancrage de parade (138) sans hôte documenté ne devient donc pas un accessoire universel.
 
 Une commande valide ajoute ensemble les lignes facturées et éditables séparément. Aucune installation, liaison ou charge automatique. Une dépendance manquante avertit sans bloquer. Tester l’annulation, les cumuls, le budget, la masse, les quantités déjà acquises et la reprise d’un ancien panier. Couverture par optional-purchases.test.js, creation-loadout.test.ts et illustrations.test.js, puis contrôle graphique et fonctionnel en MJ. Reprise ciblée E4 et images, directement E6 puis F. D3 et ses sous-tests restent reportés. 10-D3 ouvert.
+
+## 0.9.8 — Consolidation de la création
+
+- Réunir les catalogues des 26 Ascendances, contrôler le parent et les prérequis individuels au niveau 1, vérifier la qualification effective du Talent de Profil.
+- Prévisualiser les pertes au changement de parcours. Conserver les choix compatibles, les appoints indépendants et les achats payants. Laisser les retraits en surnombre au joueur.
+- Charger un carreau de l’arbalète de dotation et laisser deux réserves. Donner un pistolet automatique compact avec deux chargeurs pleins en appoint et deux doses injectables distinctes en Médecine de terrain.
+- Compter les crédits physiques à masse nulle, y compris les anciennes piles sans masse, sans modifier la valeur ni les masses personnalisées.
+- Contenu personnel 1.4.4, schéma Item 7 conservé. Recette ciblée D3 sur un brouillon, sans migration ni extension de la création après le niveau 1.
+
+§5.195, §117 et §21.8 · character-creation et sélecteurs · tests creation-098, contrôles A et B. Dotations et monnaie · creation-loadout, character-build et ResourceData · tests creation-098 et credit-mass, contrôles C à E. Qualifications des sept Talents d’Ascendance explicitement attributifs contrôlées séparément du quota libre. Persistance et présentation à vérifier en monde. 10-D3 ouvert.
